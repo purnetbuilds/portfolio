@@ -5,10 +5,11 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { SplitText } from 'gsap/SplitText';
 import type { Destroy, MotionEnv, MotionInit } from './types';
 import { initNav } from './nav';
+import { initHero } from './hero';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav];
+const MODULES: MotionInit[] = [initNav, initHero];
 
 export function readEnv(): MotionEnv {
   return {

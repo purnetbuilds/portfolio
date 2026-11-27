@@ -35,3 +35,29 @@ test.describe('reduced motion', () => {
     expect(await activeTweens(page)).toBe(0);
   });
 });
+
+test.describe('hero motion', () => {
+  test('entrance plays once per session and ends fully visible', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });
+    const opacities = await page.locator('[data-motion="hero-letter"]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+    expect(new Set(opacities)).toEqual(new Set(['1']));
+    expect(await page.locator('.hero__line').count()).toBe(0); // SplitText reverted
+  });
+
+  test('entrance is skipped on reload in the same session', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });
+    await page.reload();
+    const firstLetter = page.locator('[data-motion="hero-letter"]').first();
+    expect(await firstLetter.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  });
+
+  test('icons drift toward the cursor on desktop', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });
+    await page.mouse.move(1400, 880);
+    await expect.poll(() => page.locator('[data-motion="hero-icon"]').first().evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+  });
+});
