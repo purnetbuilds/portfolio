@@ -123,6 +123,7 @@ export const initCaseIndex: MotionInit = (env) => {
     return chipRow ? restingTop + nav.offsetHeight + s2 : restingTop + s2;
   };
 
+  const NAV_HIDE_SCROLL = 120; // keep in sync with nav.ts (the nav never hides below this scroll position)
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-motion="case-index-link"]');
@@ -135,7 +136,13 @@ export const initCaseIndex: MotionInit = (env) => {
     const hidden = hiddenNavOffset();
     const top = pair.section.getBoundingClientRect().top + window.scrollY;
     landOffset = null;
-    if (hidden !== null && top - hidden > window.scrollY + 1) {
+    // nav.ts only hides the nav for a downward scroll that ends at 120px or more, with the menu closed and no
+    // keyboard focus inside the nav. Otherwise the nav stays, so the normal CSS scroll-margin (nav + index) applies.
+    const navEl = document.querySelector<HTMLElement>('[data-motion="nav"]');
+    const navStays = !navEl
+      || document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded') === 'true'
+      || navEl.querySelector(':focus-visible') !== null;
+    if (hidden !== null && !navStays && top - hidden >= NAV_HIDE_SCROLL && top - hidden > window.scrollY + 1) {
       // Downward: the nav will hide, so land under the hidden-nav index instead of the CSS scroll-margin.
       landOffset = hidden;
       window.scrollTo({ top: top - hidden, behavior });
