@@ -10,12 +10,28 @@ import type { MotionInit } from './types';
  * Enter on a focused link, and ignores clicks that never navigate (modifier-click opens a new tab, which
  * a click handler would wrongly strip names for). No JS, no change: all names stay and the browser copes.
  *
- * The names are restored on init (init runs again on a bfcache restore) and on `pagereveal`/`pageshow`.
+ * The names are restored on init (init runs again on a bfcache restore), on `pageshow`, and on a module-level `pagereveal` listener.
  * destroy() deliberately does not restore: it runs on pagehide, after pageswap, while the snapshot is taken.
  */
 const KEY = 'vtName';
 
+/**
+ * Restores every stripped name from the live DOM. Registered once at module level, outside the init/destroy cycle:
+ * on a bfcache return, `pagereveal` fires before `pageshow` (where start() re-inits), and Chrome captures the
+ * new state right after it, so the restore must already be listening even though destroy() ran at pagehide.
+ */
+const restoreAll = () => {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-motion="tile-media"]')) {
+    if (el.dataset[KEY] !== undefined) el.style.viewTransitionName = el.dataset[KEY];
+  }
+};
+let revealRestoreRegistered = false;
+
 export const initTileMorph: MotionInit = () => {
+  if (!revealRestoreRegistered) {
+    revealRestoreRegistered = true;
+    window.addEventListener('pagereveal', restoreAll);
+  }
   const medias = Array.from(document.querySelectorAll<HTMLElement>('[data-motion="tile-media"]'))
     .filter((el) => el.style.viewTransitionName && el.style.viewTransitionName !== 'none');
   const stripped = Array.from(document.querySelectorAll<HTMLElement>('[data-motion="tile-media"]')).filter((el) => el.dataset[KEY]);
@@ -38,11 +54,9 @@ export const initTileMorph: MotionInit = () => {
   };
   const onShow = () => restore();
   window.addEventListener('pageswap', onSwap);
-  window.addEventListener('pagereveal', onShow);
   window.addEventListener('pageshow', onShow);
   return () => {
     window.removeEventListener('pageswap', onSwap);
-    window.removeEventListener('pagereveal', onShow);
     window.removeEventListener('pageshow', onShow);
   };
 };
