@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test';
 
+// Playwright's loader cannot import projects.ts (it pulls in .png assets), so mirror the
+// fields the tests need. tests/unit/data.test.ts covers the real data module.
+const projects: { title: string; href?: string; metric?: string }[] = [
+  { title: 'Auto QA', href: '/work/auto-qa.html', metric: '100% WORKFLOW ADOPTION' },
+  { title: 'Employee Experience', href: '/work/employee-experience.html', metric: '~25% TEAM EFFICIENCY' },
+  { title: 'WiseWay', href: '/work/wiseway.html', metric: 'ACADEMIC CASE STUDY' },
+  { title: 'Website Redesign' },
+];
+
 test.describe('hero', () => {
   test('shows name as one accessible heading', async ({ page }) => {
     await page.goto('/');
@@ -24,5 +33,53 @@ test.describe('without JavaScript', () => {
     const opacity = await page.locator('[data-motion="hero-letter"]').first().evaluate((el) => getComputedStyle(el).opacity);
     expect(opacity).toBe('1');
     await expect(page.locator('[data-motion="hero-pitch"]')).toBeVisible();
+  });
+});
+
+test.describe('work grid', () => {
+  test('renders four tiles; the first three link, tile 04 is coming soon', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.locator('[data-motion="tile"]');
+    await expect(tiles).toHaveCount(4);
+    for (const [i, p] of projects.entries()) {
+      const tile = tiles.nth(i);
+      await expect(tile).toContainText(p.title);
+      if (p.href) {
+        await expect(tile.getByRole('link')).toHaveAttribute('href', p.href);
+        await expect(tile.locator('[data-motion="tile-arrow"]')).toHaveCount(1);
+      } else {
+        await expect(tile.getByRole('link')).toHaveCount(0);
+        await expect(tile.locator('[data-motion="tile-arrow"]')).toHaveCount(0);
+      }
+      if (p.metric) {
+        await expect(tile.locator('[data-motion="tile-metric"]')).toHaveText(p.metric);
+      } else {
+        await expect(tile.locator('[data-motion="tile-metric"]')).toHaveCount(0);
+      }
+    }
+    await expect(tiles.nth(3)).toContainText('Case study coming soon');
+  });
+
+  test('shows the section header and counter', async ({ page }) => {
+    await page.goto('/');
+    const work = page.locator('#work');
+    await expect(work).toContainText(/selected work/i);
+    await expect(work).toContainText('01 — 04');
+  });
+
+  test('tile images have explicit dimensions', async ({ page }) => {
+    await page.goto('/');
+    const imgs = page.locator('[data-motion="tile-screen"] img');
+    await expect(imgs).toHaveCount(4);
+    for (const img of await imgs.all()) {
+      await expect(img).toHaveAttribute('width', /\d+/);
+      await expect(img).toHaveAttribute('height', /\d+/);
+    }
+  });
+
+  test('grid is 2 columns on desktop and 1 on mobile', async ({ page }, info) => {
+    await page.goto('/');
+    const cols = await page.locator('.work__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(cols).toBe(info.project.name === 'desktop' ? 2 : 1);
   });
 });

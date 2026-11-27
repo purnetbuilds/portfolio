@@ -1,0 +1,25 @@
+---
+import WorkTile from './WorkTile.astro';
+import type { Project } from '../data/projects';
+
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+const last = String(projects.length).padStart(2, '0');
+---
+<section id="work" class="work container" aria-labelledby="work-title">
+  <div class="work__header">
+    <h2 id="work-title" class="label">Selected work</h2>
+    <span class="label" aria-hidden="true">01 — {last}</span>
+  </div>
+  <div class="work__grid">
+    {projects.map((p, i) => <WorkTile project={p} eager={i < 2} />)}
+  </div>
+</section>
+
+<style>
+  .work { padding-bottom: var(--s-8); scroll-margin-top: 88px; }
+  .work__header { display: flex; justify-content: space-between; margin-bottom: var(--s-3); }
+  .work__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-3); }
+  @media (max-width: 1023px) { .work__grid { gap: var(--s-5) var(--s-2); } }
+  @media (max-width: 639px) { .work__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

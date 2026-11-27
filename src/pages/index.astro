@@ -1,12 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import WorkGrid from '../components/WorkGrid.astro';
 import ContactCta from '../components/ContactCta.astro';
+import { projects } from '../data/projects';
 ---
 <Base
   title="Purnet Moirangthem — Product Designer"
   description="Senior product designer for agentic AI platforms and enterprise SaaS. Systems thinking, craft, and code-literate prototyping."
 >
   <Hero />
+  <WorkGrid projects={projects} />
   <ContactCta />
 </Base>
