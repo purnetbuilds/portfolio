@@ -7,10 +7,11 @@ import type { Destroy, MotionEnv, MotionInit } from './types';
 import { initNav } from './nav';
 import { initHero } from './hero';
 import { initTiles } from './tiles';
+import { initBuilds } from './builds-drag';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav, initHero, initTiles];
+const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds];
 
 export function readEnv(): MotionEnv {
   return {

@@ -117,3 +117,47 @@ test.describe('tile motion', () => {
     await expect.poll(countText, { timeout: 3000 }).toBe('100');
   });
 });
+
+test.describe('builds strip motion', () => {
+  test('mouse drag scrolls the strip and does not trigger a card click', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const track = page.locator('[data-motion="builds-track"]');
+    await track.scrollIntoViewIfNeeded();
+    const box = (await track.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 60, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 300, y, { steps: 12 });
+    await page.mouse.move(box.x + 60, y, { steps: 12 });
+    await page.mouse.up();
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('vertical wheel over the strip scrolls it horizontally', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const track = page.locator('[data-motion="builds-track"]');
+    await track.scrollIntoViewIfNeeded();
+    await track.hover();
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test('a plain click on a card is not suppressed', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const card = page.locator('a[data-motion="build-card"]').first();
+    await card.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      (window as unknown as { __clicks: boolean[] }).__clicks = [];
+      window.addEventListener('click', (e) => {
+        (window as unknown as { __clicks: boolean[] }).__clicks.push(e.defaultPrevented);
+        e.preventDefault(); // recorded first; stop the external navigation
+      });
+    });
+    await card.click();
+    expect(await page.evaluate(() => (window as unknown as { __clicks: boolean[] }).__clicks)).toEqual([false]);
+  });
+});
