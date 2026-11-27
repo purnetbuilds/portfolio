@@ -1,0 +1,28 @@
+---
+import type { TileColor } from '../../data/projects';
+
+interface Props { slug: string; title: string; tile: TileColor }
+const { slug, title, tile } = Astro.props;
+---
+<nav class="container next" aria-label="Next project">
+  <a class={`next__link next__link--${tile}`} href={`/work/${slug}`} data-motion="next-project">
+    <span class="label next__label">Next project</span>
+    <span class="next__title">{title} <span class="next__arrow" aria-hidden="true">→</span></span>
+  </a>
+</nav>
+
+<style>
+  .next { padding-block: var(--s-8) var(--s-10); }
+  .next__link {
+    display: flex; flex-direction: column; gap: var(--s-1);
+    padding: var(--s-5) var(--s-4); border-radius: var(--radius-tile);
+  }
+  .next__link--butter { background: var(--tile-butter); }
+  .next__link--peach { background: var(--tile-peach); }
+  .next__link--blush { background: var(--tile-blush); }
+  .next__link--sand { background: var(--tile-sand); }
+  .next__label { color: var(--ink); }
+  .next__title { font-size: var(--fs-case-heading); font-weight: 600; letter-spacing: -0.015em; }
+  .next__arrow { display: inline-block; transition: color 150ms ease; }
+  .next__link:hover .next__arrow { color: var(--accent); }
+</style>

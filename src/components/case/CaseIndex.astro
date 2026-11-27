@@ -1,0 +1,48 @@
+---
+import type { IndexItem } from '../../lib/case';
+
+interface Props { items: IndexItem[] }
+const { items } = Astro.props;
+---
+<nav class="case-index" aria-label="On this page" data-motion="case-index">
+  <ol class="case-index__list" data-motion="case-index-list">
+    {items.map((it) => (
+      <li>
+        <a class="case-index__link" href={`#${it.id}`} data-motion="case-index-link" data-target={it.id}>{it.label}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .case-index { position: sticky; top: calc(var(--nav-h) + var(--s-3)); align-self: start; }
+  .case-index__list { position: relative; display: grid; gap: 2px; border-left: 1px solid var(--line); }
+  .case-index__link {
+    display: block; margin-left: -1px; padding: 6px 0 6px var(--s-2);
+    border-left: 2px solid transparent;
+    font-size: 14px; line-height: 1.35; color: var(--ink-muted);
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .case-index__link:hover { color: var(--ink); }
+  .case-index__link[aria-current='true'] { color: var(--ink); border-left-color: var(--accent); }
+  @media (max-width: 639px) {
+    .case-index {
+      top: var(--nav-h); z-index: 40;
+      box-sizing: border-box; height: var(--case-index-h); display: flex; align-items: center;
+      margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter);
+      background: var(--bg); border-bottom: 1px solid var(--line);
+    }
+    .case-index__list {
+      display: flex; gap: var(--s-1); overflow-x: auto; min-width: 0; width: 100%;
+      border-left: 0; scrollbar-width: none;
+    }
+    .case-index__list::-webkit-scrollbar { display: none; }
+    .case-index__link {
+      margin: 0; padding: 7px 12px; white-space: nowrap;
+      border: 1px solid var(--line); border-radius: var(--radius-pill);
+      font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; color: var(--ink);
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .case-index__link[aria-current='true'] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  }
+</style>

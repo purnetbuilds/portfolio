@@ -22,6 +22,6 @@ const { id, heading, eyebrow } = Astro.props;
   .case-section__body > :global(p + p) { margin-top: var(--s-2); }
   @media (max-width: 639px) {
     /* The index becomes a sticky chip row below the nav, so leave room for it too. */
-    .case-section { scroll-margin-top: calc(var(--nav-h) + 72px); }
+    .case-section { scroll-margin-top: calc(var(--nav-h) + var(--case-index-h) + var(--s-2)); }
   }
 </style>

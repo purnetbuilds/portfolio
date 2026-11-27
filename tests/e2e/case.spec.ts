@@ -157,3 +157,52 @@ for (const c of CASES) {
     });
   });
 }
+
+for (const c of CASES) {
+  test.describe(`case index and next project: ${c.slug}`, () => {
+    test('index lists every section and each entry targets its section', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+      await expect(links).toHaveText(c.index);
+      for (const link of await links.all()) {
+        const id = (await link.getAttribute('href'))!.slice(1);
+        await expect(page.locator(`section#${id}`)).toHaveCount(1);
+      }
+    });
+
+    test('index stays on screen while reading (sidebar on desktop, chip row on mobile)', async ({ page }, info) => {
+      await page.goto(`/work/${c.slug}`);
+      await page.locator('#outcome').scrollIntoViewIfNeeded();
+      const nav = page.getByRole('navigation', { name: 'On this page' });
+      const box = (await nav.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeLessThan(200);
+      if (info.project.name === 'mobile') {
+        const row = nav.locator('[data-motion="case-index-list"]');
+        expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+        expect(box.height).toBeLessThan(80);
+      }
+    });
+
+    test('next project links to the following case study', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const link = page.getByRole('navigation', { name: 'Next project' }).getByRole('link');
+      await expect(link).toHaveAttribute('href', c.next.href);
+      await expect(link).toContainText(c.next.title);
+      await link.click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.next.title);
+    });
+  });
+}
+
+test.describe('case index without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('index links jump to their sections natively', async ({ page }) => {
+    const c = CASES[0];
+    await page.goto(`/work/${c.slug}`);
+    await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Outcome' }).click();
+    await expect(page).toHaveURL(/#outcome$/);
+    await expect(page.locator('#outcome')).toBeInViewport();
+  });
+});

@@ -3,11 +3,13 @@ import { getCollection } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../layouts/Base.astro';
 import CaseHero from '../../components/case/CaseHero.astro';
+import CaseIndex from '../../components/case/CaseIndex.astro';
 import CaseSection from '../../components/case/CaseSection.astro';
 import CaseSummary from '../../components/case/CaseSummary.astro';
 import DecisionVisual from '../../components/case/DecisionVisual.astro';
 import OutcomeStats from '../../components/case/OutcomeStats.astro';
-import { decisionId, nextInOrder, pad2 } from '../../lib/case';
+import NextProject from '../../components/case/NextProject.astro';
+import { decisionId, nextInOrder, pad2, sectionIndex } from '../../lib/case';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work');
@@ -22,7 +24,8 @@ export async function getStaticPaths() {
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { data: d } = Astro.props;
+const { data: d, next } = Astro.props;
+const index = sectionIndex(d.decisions.map((x) => x.label));
 ---
 <Base title={`${d.title} — Case study · Purnet Moirangthem`} description={d.answer}>
   <CaseHero
@@ -38,6 +41,7 @@ const { data: d } = Astro.props;
     video={d.hero.video}
   />
   <div class="case-body container">
+    <CaseIndex items={index} />
     <div class="case-body__main">
       <CaseSection id="summary" heading="Summary">
         <CaseSummary problem={d.summary.problem} did={d.summary.did} result={d.summary.result} overview={d.overview} />
@@ -63,10 +67,14 @@ const { data: d } = Astro.props;
       </CaseSection>
     </div>
   </div>
+  <NextProject slug={next.slug} title={next.title} tile={next.tile} />
 </Base>
 
 <style>
-  .case-body { padding-block: var(--s-10) var(--s-8); }
+  .case-body {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--s-8); padding-block: var(--s-10) 0;
+  }
   .case-body__main { display: grid; gap: var(--s-12); min-width: 0; }
   .case-fold { max-width: 65ch; margin-top: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--line); }
   .case-fold summary {
@@ -75,8 +83,9 @@ const { data: d } = Astro.props;
     letter-spacing: 0.04em; text-transform: uppercase;
   }
   .case-fold p { margin-top: var(--s-2); font-size: var(--fs-case-body); line-height: 1.6; }
+  @media (max-width: 1023px) { .case-body { grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-5); } }
   @media (max-width: 639px) {
-    .case-body { padding-top: var(--s-6); }
+    .case-body { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-top: 0; }
     .case-body__main { gap: var(--s-8); }
   }
 </style>
