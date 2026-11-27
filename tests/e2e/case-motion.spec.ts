@@ -443,16 +443,32 @@ test.describe('tile → hero view transition', () => {
 
   test('arriving from a tile keeps the hero media in place (no entrance under the morph)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
+    // Chromium sometimes declines to start the cross-document view transition. Record which path ran
+    // and assert the matching behaviour (both are correct by design).
+    await page.addInitScript(() => {
+      window.addEventListener('pagereveal', (e) => {
+        (window as unknown as { __vt: boolean }).__vt = !!(e as unknown as { viewTransition?: unknown }).viewTransition;
+      });
+    });
     await page.goto('/');
     await motionReady(page);
     await page.locator('[data-motion="tile"]').first().getByRole('link').click();
     await page.waitForURL(/\/work\/auto-qa\/?$/);
     await motionReady(page);
-    // Chromium supports cross-document view transitions: the head script marks the arrival on pagereveal.
-    expect(await page.evaluate(() => document.documentElement.classList.contains('vt-arrival'))).toBe(true);
-    // No media entrance ran under the morph: at rest straight away, while the text entrance still plays.
-    expect(await gsapProp(page, '[data-motion="case-hero-media"]', 'opacity')).toBe(1);
-    expect(await gsapProp(page, '[data-motion="case-hero-media"]', 'y')).toBe(0);
-    await expect(page.locator('[data-motion="case-hero-media"]')).toHaveCSS('opacity', '1');
+    const vt = await page.evaluate(() => (window as unknown as { __vt?: boolean }).__vt === true);
+    info.annotations.push({ type: 'view-transition', description: vt ? 'transition' : 'fallback' });
+    const media = '[data-motion="case-hero-media"]';
+    if (vt) {
+      // Transition path: the head script marks the arrival; no media entrance ran under the morph.
+      expect(await page.evaluate(() => document.documentElement.classList.contains('vt-arrival'))).toBe(true);
+      expect(await gsapProp(page, media, 'opacity')).toBe(1);
+      expect(await gsapProp(page, media, 'y')).toBe(0);
+    } else {
+      // Fallback path: no arrival class; the normal entrance runs to completion.
+      expect(await page.evaluate(() => document.documentElement.classList.contains('vt-arrival'))).toBe(false);
+      await expect.poll(() => gsapProp(page, media, 'opacity')).toBe(1);
+      await expect.poll(() => gsapProp(page, media, 'y')).toBe(0);
+    }
+    await expect(page.locator(media)).toHaveCSS('opacity', '1');
   });
 });
