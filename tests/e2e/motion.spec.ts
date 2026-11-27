@@ -8,8 +8,11 @@ async function activeTweens(page: Page, excludeSelector?: string): Promise<numbe
       if (!t.isActive()) return false;
       if (!exclude) return true;
       const targets = ((t as unknown as { targets?: () => unknown[] }).targets?.() ?? []);
-      // Non-element tweens are the tile module's own (count-up proxy, delayedCall); element tweens inside a tile are excluded.
-      return targets.some((x) => x instanceof Element && !x.closest(exclude));
+      // Ignore only the tile module's own tweens: tagged count-up proxy / hover-leave timers, or tweens whose Element targets all sit inside the excluded selector.
+      const data = (t as unknown as { data?: unknown }).data;
+      if (data === 'tile-count' || data === 'tile-hover-leave') return false;
+      const els = targets.filter((x): x is Element => x instanceof Element);
+      return !(els.length > 0 && els.length === targets.length && els.every((x) => x.closest(exclude)));
     }).length;
   }, excludeSelector);
 }
@@ -104,8 +107,13 @@ test.describe('tile motion', () => {
       return Number(g.getProperty(el, 'rotation'));
     });
     expect(await rotation()).toBe(0);
+    await page.mouse.move(2, 2); // start clean, well away from the tile
+    const countText = () => tile.locator('[data-motion="tile-count"]').textContent();
+    expect(await countText()).toBe('100');
     await tile.locator('[data-motion="tile-media"]').hover({ position: { x: 40, y: 40 } });
     await expect.poll(rotation).toBeGreaterThan(40);
-    await expect.poll(() => tile.locator('[data-motion="tile-count"]').textContent()).toBe('100');
+    // The count must visibly run (below 100 mid-flight), then land on 100.
+    await expect.poll(async () => Number(await countText()), { intervals: [16, 16, 32, 50], timeout: 2000 }).toBeLessThan(100);
+    await expect.poll(countText, { timeout: 3000 }).toBe('100');
   });
 });

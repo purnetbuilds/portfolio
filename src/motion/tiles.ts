@@ -5,13 +5,20 @@ import type { Destroy, MotionInit } from './types';
 
 interface TileHover { enter(): void; leave(): void; move(e: PointerEvent): void; kill(): void }
 
+// Tween markers so tests can tell tile-owned target-less tweens from anything else.
+const COUNT_TAG = 'tile-count';
+const LEAVE_TAG = 'tile-hover-leave';
+
 function tileHover(tile: HTMLElement, allowTilt: boolean): TileHover {
   const media = tile.querySelector<HTMLElement>('[data-motion="tile-media"]');
   const img = tile.querySelector<HTMLElement>('[data-motion="tile-screen"] img');
   const arrow = tile.querySelector<HTMLElement>('[data-motion="tile-arrow"]');
   const count = tile.querySelector<HTMLElement>('[data-motion="tile-count"]');
-  const target = count ? Number(count.dataset.value) : 0;
+  const parsed = count ? Number(count.dataset.value) : NaN;
+  const countable = count !== null && Number.isFinite(parsed);
+  const target = countable ? parsed : 0;
   let countTween: gsap.core.Tween | undefined;
+  let destroyed = false;
 
   if (media) gsap.set(media, { transformPerspective: 900 });
   const rx = media ? gsap.quickTo(media, 'rotationX', { duration: 0.5, ease: 'power3.out' }) : () => {};
@@ -19,36 +26,39 @@ function tileHover(tile: HTMLElement, allowTilt: boolean): TileHover {
 
   return {
     enter() {
+      if (destroyed) return;
       if (media) gsap.to(media, { y: -6, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
       if (img) gsap.to(img, { scale: 1.06, yPercent: -3, duration: 0.8, ease: 'power3.out', overwrite: 'auto' });
       if (arrow) gsap.to(arrow, { rotation: 45, duration: 0.35, ease: 'back.out(2)', overwrite: 'auto' });
-      if (count) {
+      if (count && countable) {
         countTween?.kill();
         const o = { v: 0 };
         countTween = gsap.to(o, {
-          v: target, duration: 0.7, ease: 'power2.out',
+          v: target, duration: 0.7, data: COUNT_TAG, ease: 'power2.out',
           onUpdate: () => { count.textContent = String(Math.round(o.v)); },
         });
       }
     },
     leave() {
+      if (destroyed) return;
       if (media) gsap.to(media, { y: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
       rx(0);
       ry(0);
       if (img) gsap.to(img, { scale: 1, yPercent: 0, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
       if (arrow) gsap.to(arrow, { rotation: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
       countTween?.kill();
-      if (count) count.textContent = String(target);
+      if (count && countable) count.textContent = String(target);
     },
     move(e) {
-      if (!allowTilt || !media) return;
+      if (destroyed || !allowTilt || !media) return;
       const t = tiltFromPointer(e.clientX, e.clientY, media.getBoundingClientRect());
       rx(t.rotateX);
       ry(t.rotateY);
     },
     kill() {
+      destroyed = true;
       countTween?.kill();
-      if (count) count.textContent = String(target);
+      if (count && countable) count.textContent = String(target);
       const els = [media, img, arrow].filter(Boolean) as HTMLElement[];
       gsap.killTweensOf(els);
       gsap.set(els, { clearProps: 'transform' });
@@ -73,11 +83,16 @@ export const initTiles: MotionInit = (env) => {
       const h = tileHover(tile, !env.coarse);
       cleanups.push(() => h.kill());
       if (env.coarse) {
+        let leaveCall: gsap.core.Tween | undefined;
+        cleanups.push(() => leaveCall?.kill());
         ScrollTrigger.create({
           trigger: tile,
           start: 'top 70%',
           once: true,
-          onEnter: () => { h.enter(); gsap.delayedCall(1.2, () => h.leave()); },
+          onEnter: () => {
+            h.enter();
+            leaveCall = gsap.to({}, { duration: 1.2, data: LEAVE_TAG, onComplete: () => h.leave() });
+          },
         });
         continue;
       }
