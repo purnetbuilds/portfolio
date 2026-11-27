@@ -180,6 +180,70 @@ test.describe('case index', () => {
     await expect.poll(current).toEqual(['Outcome']);
   });
 
+  test('active item clears when scrolling back above the first section', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const current = () => page.locator('[data-motion="case-index-link"][aria-current="true"]').allTextContents();
+    await page.locator('#summary').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect.poll(current).toEqual(['Summary']);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => page.locator('[data-motion="case-index-link"][aria-current]').count()).toBe(0);
+  });
+
+  test('a click scroll never flickers through intermediate sections', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const seen = await page.evaluate(async (label) => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-motion="case-index-link"]'));
+      const link = links.find((a) => a.textContent === label)!;
+      const seenIds = new Set<string>();
+      const sample = () => links.forEach((a) => { if (a.hasAttribute('aria-current')) seenIds.add(a.dataset.target!); });
+      link.click();
+      sample();
+      let lastY = -1, still = 0;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 4000 && still < 30) {
+        await new Promise((r) => requestAnimationFrame(r));
+        sample();
+        still = window.scrollY === lastY ? still + 1 : 0;
+        lastY = window.scrollY;
+      }
+      // Keep sampling through the lock release.
+      const t1 = performance.now();
+      while (performance.now() - t1 < 500) { await new Promise((r) => requestAnimationFrame(r)); sample(); }
+      return Array.from(seenIds);
+    }, AUTO_QA.index[5]);
+    expect(seen).toEqual(['decision-4']);
+  });
+
+  test('mobile: the active chip stays fully visible in the chip row without moving the page', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile');
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const list = page.locator('[data-motion="case-index-list"]');
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const startLeft = await list.evaluate((el) => el.scrollLeft);
+    await page.locator('#outcome').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    const chip = page.locator('[data-motion="case-index-link"][aria-current="true"]');
+    await expect(chip).toHaveText('Outcome');
+    // Page scroll has settled; from here only the chip row may move.
+    await expect.poll(async () => {
+      const a = await page.evaluate(() => window.scrollY);
+      await page.waitForTimeout(150);
+      return a === (await page.evaluate(() => window.scrollY));
+    }).toBe(true);
+    const y0 = await page.evaluate(() => window.scrollY);
+    const fits = () => page.evaluate(() => {
+      const c = document.querySelector('[data-motion="case-index-link"][aria-current="true"]')!.getBoundingClientRect();
+      const r = document.querySelector('[data-motion="case-index-list"]')!.getBoundingClientRect();
+      return c.left >= r.left - 0.5 && c.right <= r.right + 0.5;
+    });
+    await expect.poll(fits).toBe(true);
+    expect(await list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(startLeft);
+    expect(await page.evaluate(() => window.scrollY)).toBe(y0);
+  });
+
   test('clicking an item scrolls smoothly to its section and marks it active', async ({ page }) => {
     await page.goto(`/work/${AUTO_QA.slug}`);
     await motionReady(page);
@@ -235,6 +299,19 @@ test.describe('case reveal', () => {
     await count.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     expect(await count.textContent()).toBe('100'); // once: no second count
+  });
+
+  test('screen readers get the final value even mid-count', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const card = page.locator('#outcome .outcome__big').first();
+    const count = card.locator('[data-motion="outcome-count"]');
+    await count.scrollIntoViewIfNeeded();
+    await expect.poll(async () => Number(await count.textContent()), { intervals: [16, 16, 32], timeout: 2000 }).toBeLessThan(100);
+    // Mid-count: the animated digits are hidden from assistive tech; the text it reads is the full value.
+    expect(await count.evaluate((el) => el.closest('[aria-hidden="true"]') !== null)).toBe(true);
+    expect(await card.locator('.visually-hidden').evaluate((el) => (el as HTMLElement).textContent)).toBe(AUTO_QA.outcomes[0].big);
+    expect(await card.locator('.visually-hidden').evaluate((el) => el.closest('[aria-hidden="true"]') === null)).toBe(true);
   });
 
   for (const c of CASES) {
