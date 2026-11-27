@@ -24,8 +24,7 @@ const pills = ['UI/UX Designer @ Kapture CX', 'Systems Prototyper'];
     a product designer, <span class="hero__icon" data-motion="hero-icon" aria-hidden="true">🧩</span> systems architect,
     and orchestrator <span class="hero__icon" data-motion="hero-icon" aria-hidden="true">🎛️</span> passionate about
     building intuitive <span class="hero__icon" data-motion="hero-icon" aria-hidden="true">🤖</span> AI platforms that
-    make complex work feel <span class="hero__icon" data-motion="hero-icon" aria-hidden="true">✨</span>
-    <em class="hero__impact" data-motion="hero-impact">effortless<span class="hero__shimmer" data-motion="hero-shimmer" aria-hidden="true"></span></em>
+    make complex work feel <span class="hero__icon" data-motion="hero-icon" aria-hidden="true">✨</span> <em class="hero__impact" data-motion="hero-impact">effortless<span class="hero__shimmer" data-motion="hero-shimmer" aria-hidden="true"></span></em>
   </p>
 
   <ul class="hero__pills" aria-label="Roles">
@@ -51,11 +50,16 @@ const pills = ['UI/UX Designer @ Kapture CX', 'Systems Prototyper'];
     max-width: 1060px; margin-top: var(--s-2);
     font-size: var(--fs-pitch); line-height: 1.35;
   }
-  .hero__icon { display: inline-block; font-size: 0.85em; }
+  /* Emoji sit on the text line: raised so the glyph's centre meets the x-height/cap centre, with equal margins either side
+     (the markup keeps one plain space on each side of every icon). */
+  .hero__icon { display: inline-block; font-size: 0.85em; line-height: 1; vertical-align: 0.06em; margin-inline: 0.15em; }
   .hero__impact {
-    position: relative; display: inline-block; overflow: hidden;
+    position: relative; display: inline-block;
+    /* overflow:hidden would move the inline-block's baseline to its bottom edge and float the word up;
+       clip keeps the same clipping box for the shimmer and leaves the baseline on the text. */
+    overflow: hidden; overflow: clip;
     font-family: var(--font-serif); font-style: italic; font-weight: 400;
-    font-size: 1.08em; line-height: 1.1;
+    font-size: 1.08em; line-height: 1;
   }
   .hero__shimmer {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;

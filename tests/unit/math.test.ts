@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clamp, tiltFromPointer, magneticOffset, parallaxOffset, iconDrift, nearestSnap, wheelToScroll, velocityTilt,
+  clamp, tiltFromPointer, magneticOffset, parallaxOffset, nearestSnap, wheelToScroll, velocityTilt,
 } from '../../src/motion/math';
 
 const box = { left: 100, top: 100, width: 200, height: 100 };
@@ -39,13 +39,6 @@ describe('parallaxOffset', () => {
     expect(parallaxOffset(500, 1000, 40)).toBe(0);
     expect(parallaxOffset(1000, 1000, 40)).toBe(40);
     expect(parallaxOffset(2000, 1000, 40)).toBe(40);
-  });
-});
-
-describe('iconDrift', () => {
-  it('drifts a few px toward the pointer, capped', () => {
-    expect(iconDrift(200, 100, 100, 100)).toEqual({ x: 2, y: 0 });
-    expect(iconDrift(5000, -5000, 0, 0)).toEqual({ x: 6, y: -6 });
   });
 });
 

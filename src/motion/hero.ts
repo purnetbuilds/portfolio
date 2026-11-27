@@ -1,6 +1,5 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { iconDrift } from './math';
 import { markFlag, readFlag } from './session';
 import type { Destroy, MotionInit } from './types';
 
@@ -10,19 +9,6 @@ const markPlayed = () => markFlag(PLAYED_KEY);
 
 function idle(root: HTMLElement): Destroy {
   const icons = Array.from(root.querySelectorAll<HTMLElement>('[data-motion="hero-icon"]'));
-  const movers = icons.map((el) => ({
-    el,
-    x: gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' }),
-    y: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' }),
-  }));
-  const onMove = (e: PointerEvent) => {
-    for (const m of movers) {
-      const r = m.el.getBoundingClientRect();
-      const d = iconDrift(e.clientX, e.clientY, r.left + r.width / 2, r.top + r.height / 2);
-      m.x(d.x);
-      m.y(d.y);
-    }
-  };
   const wobble = (e: Event) => {
     gsap.to(e.currentTarget as HTMLElement, { keyframes: { rotation: [0, -12, 10, -6, 0] }, duration: 0.6, ease: 'power1.inOut', overwrite: 'auto' });
   };
@@ -36,12 +22,10 @@ function idle(root: HTMLElement): Destroy {
     });
   };
 
-  window.addEventListener('pointermove', onMove, { passive: true });
   icons.forEach((el) => el.addEventListener('pointerenter', wobble));
   impact?.addEventListener('pointerenter', onShimmer);
 
   return () => {
-    window.removeEventListener('pointermove', onMove);
     icons.forEach((el) => el.removeEventListener('pointerenter', wobble));
     impact?.removeEventListener('pointerenter', onShimmer);
     gsap.killTweensOf([...icons, shimmer].filter(Boolean) as HTMLElement[]);

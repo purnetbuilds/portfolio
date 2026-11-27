@@ -23,10 +23,6 @@ export function parallaxOffset(clientX: number, viewportWidth: number, range = 4
   return r(clamp((clientX / viewportWidth) * 2 - 1, -1, 1) * range);
 }
 
-export function iconDrift(px: number, py: number, cx: number, cy: number, factor = 0.02, max = 6) {
-  return { x: r(clamp((px - cx) * factor, -max, max)), y: r(clamp((py - cy) * factor, -max, max)) };
-}
-
 export function nearestSnap(value: number, points: number[]) {
   if (!points.length) return value;
   return points.reduce((best, p) => (Math.abs(p - value) < Math.abs(best - value) ? p : best), points[0]);

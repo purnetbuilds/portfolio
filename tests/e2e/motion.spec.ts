@@ -100,23 +100,6 @@ test.describe('hero motion', () => {
     // Tile tweens (entrance, coarse hover) may legitimately run; the hero must add none of its own.
     expect(await activeTweens(page, '[data-motion="tile"]')).toBe(0);
   });
-
-  test('icons drift toward the cursor on desktop', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop');
-    await page.goto('/');
-    await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });
-    const icon = page.locator('[data-motion="hero-icon"]').first();
-    const offset = () => icon.evaluate((el) => {
-      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
-      return { x: Number(g.getProperty(el, 'x')), y: Number(g.getProperty(el, 'y')) };
-    });
-    const before = await offset();
-    await page.mouse.move(1400, 880);
-    await expect.poll(async () => {
-      const a = await offset();
-      return Math.hypot(a.x - before.x, a.y - before.y);
-    }).toBeGreaterThan(0.5);
-  });
 });
 
 /** Samples every frame until a tile is strictly mid-entrance: 0 < opacity < 1, or 0 < |y| < 24. */
