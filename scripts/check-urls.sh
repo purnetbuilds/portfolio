@@ -2,6 +2,7 @@
 # Usage: scripts/check-urls.sh https://<deployment-url>
 set -euo pipefail
 BASE="${1:?usage: scripts/check-urls.sh https://<deployment-url>}"
+BASE="${BASE%/}"
 fail=0
 
 check() {
@@ -10,15 +11,33 @@ check() {
   if [ "$code" = "200" ]; then echo "ok   $code $1"; else echo "FAIL $code $1"; fail=1; fi
 }
 
+# A legacy .html link must redirect and end at a 200 on the clean URL (a trailing slash is accepted).
+check_redirect() {
+  local out code final
+  out=$(curl -s -o /dev/null -L -w '%{http_code} %{url_effective}' "$BASE$1")
+  code="${out%% *}"
+  final="${out#* }"
+  final="${final%/}"
+  if [ "$code" = "200" ] && [ "$final" = "$BASE$2" ]; then
+    echo "ok   $code $1 -> $2"
+  else
+    echo "FAIL $code $1 -> ${final#"$BASE"} (want $2)"; fail=1
+  fi
+}
+
 for p in / \
-  /work/auto-qa /work/auto-qa.html \
-  /work/employee-experience /work/employee-experience.html \
-  /work/wiseway /work/wiseway.html \
+  /work/auto-qa /work/auto-qa/ \
+  /work/employee-experience /work/employee-experience/ \
+  /work/wiseway /work/wiseway/ \
   /build-lab /build-lab.html \
   /build-lab/calora /build-lab/calora.html /build-lab/pca /build-lab/pca.html /build-lab/spendsmart /build-lab/spendsmart.html \
   /contact /contact.html \
   /assets/Purnet_resume.pdf; do
   check "$p"
+done
+
+for slug in auto-qa employee-experience wiseway; do
+  check_redirect "/work/$slug.html" "/work/$slug"
 done
 
 if curl -sI "$BASE/assets/Purnet_resume.pdf" | tr -d '\r' | grep -qi '^content-disposition:.*attachment'; then

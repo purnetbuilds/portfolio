@@ -21,11 +21,11 @@ describe('projects', () => {
     ]);
   });
 
-  it('links to legacy case studies; tile 04 is coming soon with no link', () => {
+  it('links to the case-study pages; tile 04 is coming soon with no link', () => {
     expect(projects.map((p) => p.href)).toEqual([
-      '/work/auto-qa.html',
-      '/work/employee-experience.html',
-      '/work/wiseway.html',
+      '/work/auto-qa',
+      '/work/employee-experience',
+      '/work/wiseway',
       undefined,
     ]);
     expect(projects[3].note).toBe('Case study coming soon');

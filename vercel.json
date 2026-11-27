@@ -3,6 +3,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/work/:slug(auto-qa|employee-experience|wiseway).html", "destination": "/work/:slug", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -32,6 +32,17 @@ for (const path of CASE_PAGES) {
   });
 }
 
+test('contact page case-study links resolve to the new case pages', async ({ page, request }) => {
+  await page.goto('/contact.html');
+  const hrefs = await page.locator('a[href*="work/"]').evaluateAll((els) => els.map((a) => (a as HTMLAnchorElement).href));
+  expect(hrefs).toHaveLength(3);
+  for (const href of hrefs) {
+    const res = await request.get(href);
+    expect(res.status(), href).toBe(200);
+    expect(await res.text(), href).toContain('data-motion="case-hero"');
+  }
+});
+
 test('CV PDF is served', async ({ request }) => {
   const res = await request.get('/assets/Purnet_resume.pdf');
   expect(res.status()).toBe(200);

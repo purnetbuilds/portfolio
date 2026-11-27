@@ -3,9 +3,9 @@ import { test, expect } from '@playwright/test';
 // Playwright's loader cannot import projects.ts (it pulls in .png assets), so mirror the
 // fields the tests need. tests/unit/data.test.ts covers the real data module.
 const projects: { title: string; href?: string; metric?: string }[] = [
-  { title: 'Auto QA', href: '/work/auto-qa.html', metric: '100% WORKFLOW ADOPTION' },
-  { title: 'Employee Experience', href: '/work/employee-experience.html', metric: '~25% TEAM EFFICIENCY' },
-  { title: 'WiseWay', href: '/work/wiseway.html', metric: 'ACADEMIC CASE STUDY' },
+  { title: 'Auto QA', href: '/work/auto-qa', metric: '100% WORKFLOW ADOPTION' },
+  { title: 'Employee Experience', href: '/work/employee-experience', metric: '~25% TEAM EFFICIENCY' },
+  { title: 'WiseWay', href: '/work/wiseway', metric: 'ACADEMIC CASE STUDY' },
   { title: 'Website Redesign' },
 ];
 
@@ -64,6 +64,13 @@ test.describe('work grid', () => {
       }
     }
     await expect(tiles.nth(3)).toContainText('Case study coming soon');
+  });
+
+  test('clicking a tile opens its case study', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-motion="tile"]').first().getByRole('link').click();
+    await expect(page).toHaveURL(/\/work\/auto-qa\/?$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auto QA');
   });
 
   test('shows the section header and counter', async ({ page }) => {
