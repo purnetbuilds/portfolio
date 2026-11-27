@@ -244,6 +244,30 @@ test.describe('case index', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(y0);
   });
 
+  test('loading mid-page marks the right item and keeps clicks smooth', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const current = () => page.locator('[data-motion="case-index-link"][aria-current="true"]').allTextContents();
+    await page.locator('#decision-2').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect.poll(current).toEqual([AUTO_QA.index[3]]);
+    await page.reload();
+    await motionReady(page);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500); // scroll was restored
+    await expect.poll(current).toEqual([AUTO_QA.index[3]]);
+    const ys = await scrollTrace(page, AUTO_QA.index[1]);
+    expect(new Set(ys).size).toBeGreaterThan(5);
+    await expect.poll(current).toEqual([AUTO_QA.index[1]]);
+  });
+
+  test('clicking Outcome keeps it active after the scroll lock releases', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const current = () => page.locator('[data-motion="case-index-link"][aria-current="true"]').allTextContents();
+    await scrollTrace(page, 'Outcome', 1200);
+    await page.waitForTimeout(400);
+    expect(await current()).toEqual(['Outcome']);
+  });
+
   test('clicking an item scrolls smoothly to its section and marks it active', async ({ page }) => {
     await page.goto(`/work/${AUTO_QA.slug}`);
     await motionReady(page);

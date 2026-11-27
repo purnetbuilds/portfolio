@@ -26,6 +26,9 @@ export const initCaseIndex: MotionInit = (env) => {
   };
 
   let locked = false;
+  let target: HTMLAnchorElement | null = null;
+  // ScrollTrigger.create may fire onToggle synchronously (page loaded mid-scroll), before `triggers` is assigned.
+  let ready = false;
   let settleTimer = 0;
   let maxTimer = 0;
 
@@ -37,9 +40,12 @@ export const initCaseIndex: MotionInit = (env) => {
       trigger: section,
       start: 'top 45%',
       ...(next ? { endTrigger: next, end: 'top 45%' } : { end: 'max' }),
-      onToggle: () => { if (!locked) sync(); },
+      onToggle: () => { if (ready && !locked) sync(); },
     });
   });
+
+  ready = true;
+  sync();
 
   // Active item = the section whose trigger is active; none above the first section.
   function sync() {
@@ -57,7 +63,9 @@ export const initCaseIndex: MotionInit = (env) => {
     window.clearTimeout(settleTimer);
     window.clearTimeout(maxTimer);
     window.removeEventListener('scroll', onScroll);
-    sync();
+    // The clicked item stays active even when a short section's top never crosses the 45% line.
+    if (target) setActive(target);
+    target = null;
   };
   function onScroll() {
     window.clearTimeout(settleTimer);
@@ -79,6 +87,7 @@ export const initCaseIndex: MotionInit = (env) => {
     if (!pair) return;
     e.preventDefault();
     lock();
+    target = pair.link;
     pair.section.scrollIntoView({ behavior, block: 'start' });
     pair.section.focus({ preventScroll: true });
     history.replaceState(null, '', `#${pair.section.id}`);
