@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { playInView } from './video';
 import type { Destroy, MotionInit } from './types';
 
@@ -46,22 +45,19 @@ export const initCaseHero: MotionInit = (env) => {
     // The screenshot is taller than its window; travel the overflow, slowly, back and forth.
     const distance = () => Math.max(0, img.offsetHeight - media.clientHeight);
     let pan: gsap.core.Tween | undefined;
-    // The pan only runs while the hero is on screen (no work, and no wasted frames, once it has scrolled away).
-    let inView = true;
-    const view = ScrollTrigger.create({
-      trigger: root,
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (self) => { inView = self.isActive; pan?.paused(!inView); },
-    });
+    // WCAG 2.2.2: the pan is one slow pass down and back up, then it rests at y 0 and never restarts.
+    let finished = false;
     const build = () => {
       pan?.kill();
       pan = undefined;
       gsap.set(img, { y: 0 });
-      // Not laid out yet (no overflow to travel): wait for the image load or a width resize instead of looping 0 -> 0.
-      if (distance() === 0) return;
+      // Not laid out yet (no overflow to travel): wait for the image load or a width resize.
+      if (finished || distance() === 0) return;
       ctx.add(() => {
-        pan = gsap.to(img, { y: () => -distance(), duration: 12, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1, data: PAN_TAG, paused: !inView });
+        pan = gsap.to(img, {
+          y: () => -distance(), duration: 12, ease: 'sine.inOut', repeat: 1, yoyo: true, delay: 1, data: PAN_TAG,
+          onComplete: () => { finished = true; pan = undefined; },
+        });
       });
     };
     build();
@@ -75,7 +71,7 @@ export const initCaseHero: MotionInit = (env) => {
         // Height-only resizes (mobile URL bar collapsing while scrolling) must not make the pan jump.
         if (window.innerWidth === lastWidth && pan) return;
         lastWidth = window.innerWidth;
-        build();
+        build(); // no-op once the pass has finished
       });
     };
     window.addEventListener('resize', onResize);
@@ -83,7 +79,6 @@ export const initCaseHero: MotionInit = (env) => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       img.removeEventListener('load', onLoad);
-      view.kill();
       pan?.kill();
     });
   }
