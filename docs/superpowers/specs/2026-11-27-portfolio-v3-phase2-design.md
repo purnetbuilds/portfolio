@@ -16,7 +16,7 @@ Replace the three legacy case-study pages with one Astro template that a recruit
 |---|---|
 | Layout | "D · Hybrid": B's product-first hero fills the whole first screen; C's index + claim-led body starts on screen 2 |
 | Outline | One shared outline for every case study: Summary → Problem → Decisions → Outcome |
-| Copy | Template first. Pages ship with the **current** text mapped into the outline; the owner rewrites copy later (with Gemini) and updates the content files |
+| Copy | Owner-written copy is final and arrived before the build: `docs/copy/2026-11-27-case-study-copy.md` (exported from the owner's Google Doc). Pages ship with it verbatim. Future copy edits change only the content files |
 | Decision visuals | One visual per decision, cropped to what matters, with an optional caption and callouts |
 | Hero media | Product video if supplied; until then a slow motion pan over the real screenshot |
 | Hospital case study | Not built in this phase; tile 04 stays "coming soon" until copy exists |
@@ -35,7 +35,7 @@ Replace the three legacy case-study pages with one Astro template that a recruit
 - Tests.
 
 **Out:**
-- New copy. The owner supplies it later.
+- Writing or rewording copy. The owner's copy is used verbatim.
 - The Hospital case-study page.
 - Product videos. The schema supports them, but none are supplied yet.
 - About, Contact, Build Lab and 404 pages (Phase 3).
@@ -49,7 +49,7 @@ Replace the three legacy case-study pages with one Astro template that a recruit
   - eyebrow label (e.g. "Case study · Enterprise SaaS")
   - title (Instrument Sans 600, large)
   - one-line answer (problem + what I did, in one sentence)
-  - 2–4 chips (role, company, headline result)
+  - chips (role, company, year), then the scope tags
 - Right column: the hero media, rising from the bottom edge.
   - Video, if one is supplied: `<video muted autoplay loop playsinline>` with a poster.
   - Otherwise a screenshot in a slow GSAP pan.
@@ -60,14 +60,14 @@ Replace the three legacy case-study pages with one Astro template that a recruit
 - Left: a sticky index listing Summary, Problem, each Decision (by its short label) and Outcome. It highlights the section in view.
   - On mobile it becomes a horizontal, scrollable chip row that sticks below the nav.
 - Centre column (~65ch):
-  1. **Summary.** An "In 20 seconds" card with three lines: Problem / What I did / Result.
+  1. **Summary.** An "In 20 seconds" card with three lines: Problem / What I did / Result. The overview paragraph sits below it.
   2. **Problem.** A heading, 1–3 short paragraphs and an optional visual.
-  3. **Decisions.** 2–4 sections. Each has:
+  3. **Decisions.** 3–4 sections. Each has:
      - a bold claim sentence
      - a body of 2–4 sentences
      - one visual
      - an optional "Read the reasoning" fold (native `<details>`)
-  4. **Outcome.** 1–3 metric cards. Each card has a value, a label and a one-line meaning. Numeric values count up on scroll-in.
+  4. **Outcome.** 3 cards. Each card has a label and a one-line meaning. Cards with a numeric value show it large and count up on scroll-in; text-only cards show the label large instead.
 - End: a "Next project" link to the next case study, in homepage order, wrapping around.
 
 **Decision visual types**
@@ -92,7 +92,9 @@ title: Auto QA
 eyebrow: Case study · Enterprise SaaS
 answer: "<one sentence>"
 tile: butter                  # butter | peach | blush | sand
-chips: ["UI/UX Designer", "Kapture CX", "100% adoption"]
+chips: ["UX Designer", "Kapture CX", "2025"]
+scope: ["0-to-1 Product Design", "Human-in-the-Loop AI", "Enterprise SaaS"]
+overview: "<Summary paragraph>"
 hero:
   image: ../../assets/work/auto-qa/hero.png   # required (poster / fallback)
   imageAlt: "<alt>"
@@ -115,27 +117,38 @@ decisions:
       video: null             # motion only: path under public/
     reasoning: ["<optional paragraph>"]
 outcome:
-  - { value: 100, prefix: "", suffix: "%", label: "workflow adoption", meaning: "<one line>" }
+  - { value: 100, prefix: "", suffix: "%", label: "workflow adoption", meaning: "<rest of bullet>" }
+  - { label: "Trusted human-in-the-loop AI", meaning: "<rest of bullet>" }   # text-only card, no count-up
 ```
+
+`reasoning`, `problem.visual`, `hero.video`, `callouts`, `before` and the visual `video` are all optional.
 
 The homepage tile data (`src/data/projects.ts`) stays the source for tiles. It must agree with the content files on title, order and tile colour, and a unit test enforces that.
 
-## Migrating the current copy
+## Copy source and mapping
 
-The legacy pages share one structure (accordion items `.cs-acc-title`). Map it as follows. Keep the owner's wording; only split and trim it to fit the fields. Don't invent claims or numbers.
+The copy source is `docs/copy/2026-11-27-case-study-copy.md`. For each project it has:
+- a title line
+- Role | Scope | Year
+- Summary, Problem, Decisions (bold title: sentence) and Outcome bullets
+- a separate section with the Hero one-liner and the "In 20 seconds" card
 
-| Legacy section | → New field |
+Use the wording **verbatim**. Don't trim, reword or add claims or numbers. Typographic fixes only: un-escape `\~` → `~`, and strip Markdown bold.
+
+| Copy | → Field |
 |---|---|
-| Hero h1 + lead paragraph | `answer`, plus `summary.problem` |
-| Meta items (role, team, timeline…) | `chips`, max 4 |
-| Project Overview / The Problem | `problem.body` |
-| Design Approach | `summary.did`, plus `reasoning` on the matching decision |
-| Solution items (`.cs-item`) | One `decisions[]` entry per major item: the first sentence becomes `claim`, the rest becomes `body`. Group minor items, max 4 decisions |
-| Designed to Scale / Designing for Growth | A final decision, or `reasoning` |
-| Outcome / Design Takeaway | `outcome[]` (numbers only where the page states them) + `summary.result` |
-| Screenshot gallery | Assigned to the decision each image best supports; leftovers dropped |
+| Title line (e.g. "Auto QA — Kapture CX") | `title` = the product name before the dash. The company goes into the chips |
+| Role / Year | `chips`: role, company, year |
+| Scope | `scope`: list of tags shown under the chips (new field) |
+| Hero one-liner | `answer` |
+| "In 20 seconds" Problem / What I did / Result | `summary.problem` / `summary.did` / `summary.result` |
+| Summary paragraph | `overview` (new field), shown as a lead paragraph directly under the 20-second card |
+| Problem paragraph | `problem.body` (one paragraph) |
+| Each Decisions bullet | `decisions[]`: the bold title becomes both `label` (index) and `claim`, and the sentence becomes `body`. No `reasoning` (none supplied), so no folds render |
+| Each Outcome bullet | `outcome[]`. If the bold part starts with a number ("~25% boost in team efficiency", "100% workflow adoption", "100% WCAG AA…"), use `prefix`/`value`/`suffix` + `label`, and the rest becomes `meaning`. Otherwise it's a text-only card: the bold part becomes `label`, the rest becomes `meaning`, and there's no `value` and no count-up |
+| Screenshots | Not in the copy. Assign existing screens (`public/assets/QA-opt`, `EX-opt`, `Wiseway`) to the decision each best supports, plus one hero image per project (default: the homepage tile image) |
 
-Where a field has no source text, it gets a short neutral placeholder starting with `TODO(copy):`. The build allows these, and a unit test lists them so the owner can see what to write.
+Homepage order stays Auto QA → Employee Experience → WiseWay, even though the doc lists EX first.
 
 ## URLs
 
@@ -185,7 +198,7 @@ Each component takes its data through props. Motion modules target `data-motion`
   - The schema accepts the three content files.
   - `projects.ts` and the content files agree on title, order and tile.
   - The "Next project" order wraps.
-  - A list of `TODO(copy):` fields is printed, without failing.
+  - Copy fidelity: for each project, the one-liner, 20-second card, overview, problem, decision titles and sentences, and outcome text appear verbatim in `docs/copy/2026-11-27-case-study-copy.md` (after un-escaping).
 - **E2E (Playwright), per case study:**
   - Loads with zero console errors.
   - The hero shows the title and media.

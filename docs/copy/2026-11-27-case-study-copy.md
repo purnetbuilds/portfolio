@@ -1,4 +1,4 @@
-<!-- Source: owner's Google Doc (1gDVdhbz…), exported 2026-11-27. Source of truth for case-study copy; content files in src/content/work/ are derived from this. -->
+<!-- Source: owner's Google Doc (1gDVdhbz…), exported 2026-11-27 (tab 1: case-study copy; tab 2: hero one-liners + 20-second cards). Source of truth for case-study copy; content files in src/content/work/ are derived from this. -->
 
 **Employee Experience Platform — Kapture CX** 
 
@@ -72,4 +72,34 @@ Mainstream ride-hailing apps optimize for speed over accessibility, creating fou
 * **Validated 3-step booking flow in usability testing:** Tested interactive Figma prototypes with senior participants (aged 65–82), confirming users could complete end-to-end bookings independently without mid-flow abandonment.  
 * **100% WCAG AA accessible UI system:** Delivered a senior-first Figma component library enforcing 56px+ tap targets, high-contrast typography, and reduced-motion defaults across all core screens.  
 * **End-to-end dual-sided prototype:** Translated research insights into high-fidelity wireframes and clickable flows bridging senior voice booking, human dispatcher fallback, and live caregiver monitoring.
+
+### **1\. Employee Experience Platform — Kapture CX**
+
+**Hero one-liner** Unified fragmented HR, messaging, and workflow tools into a single role-adaptive AI workspace built for four distinct employee personas.
+
+**"In 20 seconds" card**
+
+* **Problem:** Employees lost time switching across disconnected tools for HR, messaging, and approvals, while surfacing every feature to four different roles risked severe cognitive overload.  
+* **What I did:** Led multi-persona research and IA to design a role-adaptive dashboard, natural-language automation builder, HR hub, and messaging center—backed by a 60+ component Figma system.  
+* **Result:** Boosted team efficiency by \~25% and cut design-to-engineering handoff time by \~30% across all four product surfaces.
+
+### **2\. Auto QA — Kapture CX**
+
+**Hero one-liner** Replaced manual, inconsistent conversation audits with a transparent, human-in-the-loop AI quality platform built for both evaluators and support agents.
+
+**"In 20 seconds" card**
+
+* **Problem:** Manual QA audits were sporadic, biased, and delivered too late to coach agents, while black-box AI scores risked distrust from evaluators and frontline teams.  
+* **What I did:** Owned the 0-to-1 design of transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow.  
+* **Result:** Achieved 100% workflow adoption across QA and support teams, turning opaque AI evaluations into trusted, auditable coaching loops.
+
+### **3\. WiseWay — Senior-Focused Mobility Platform**
+
+**Hero one-liner** Redesigned ride-hailing from the ground up for older adults—prioritizing cognitive ease, human fallback, and caregiver visibility over speed.
+
+**"In 20 seconds" card**
+
+* **Problem:** Mainstream ride apps rely on dense UIs, small tap targets, and pure automation—causing high booking anxiety, low trust, and mid-flow abandonment among seniors (aged 65–82).  
+* **What I did:** Designed a WCAG AA mobile prototype featuring a linear 3-step booking flow, voice-to-destination input, one-tap medical shortcuts, live caregiver tracking, and a human dispatcher line.  
+* **Result:** Validated independent, end-to-end bookings with zero mid-flow abandonment in usability testing with senior participants (65–82) and delivered a full WCAG AA Figma component library.
 
