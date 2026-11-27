@@ -1,8 +1,8 @@
 # Portfolio v3 — Phase 1: Foundation & Homepage
 
 **Date:** 2026-11-26
-**Branch:** `v3`
-**Status:** Approved design, pending implementation plan
+**Branch:** `v3-astro`
+**Status:** Approved 2026-11-27. Plan: `docs/superpowers/plans/2026-11-27-portfolio-v3-phase1.md`
 
 ## Goal
 
@@ -23,15 +23,15 @@ Rebuild the portfolio so recruiters and hiring managers grasp who Purnet is and 
 | Grid | Equal 2×2 (per wireframe), not asymmetric 60/40 |
 | Motion | Expressive |
 | Stack | Astro + GSAP, static output on Vercel |
-| 4th tile | Healthcare website redesign; links to live site, "case study coming soon" |
+| 4th tile | Healthcare website redesign as a non-link "case study coming soon" card, no metric chip (Behance page is UI-only; rebuild as a case study in Phase 2) |
 | Build Lab | Becomes "Between the Builds" horizontal strip on homepage |
 
 ## Phase plan (context)
 
 1. **Foundation + homepage** — this spec.
-2. Case-study template + rewrite of Auto QA, Employee Experience, WiseWay.
+2. Case-study template + rewrite of Auto QA, Employee Experience, WiseWay, plus a new Hospital Website Redesign case study (activates tile 04).
 3. About, Contact, Build Lab pages, 404.
-4. Launch: performance/a11y pass, OG images, swap `v3` → `main`.
+4. Launch: performance/a11y pass, OG images, swap `v3-astro` → `main`.
 
 Each phase gets its own spec → plan → build cycle.
 
@@ -43,8 +43,8 @@ Each phase gets its own spec → plan → build cycle.
 
 ## Rollout
 
-- Astro project lives in the existing repo on branch `v3`. Current static site stays live on `main` until Phase 4.
-- Every push to `v3` produces a Vercel preview URL for review.
+- Astro project lives in the existing repo on branch `v3-astro`. Current static site stays live on `main` until Phase 4.
+- Every push to `v3-astro` produces a Vercel preview URL for review.
 - URLs are preserved: `/work/auto-qa`, `/work/employee-experience`, `/work/wiseway`, `/build-lab/*`, `/contact`, `/assets/Purnet_Resume.pdf`. Shared LinkedIn/CV links must keep working.
 - Legacy pages (case studies, Build Lab pages, contact, 404) are copied into `public/` unchanged so every link resolves from day one. Phases 2–3 replace them.
 - Existing `vercel.json` headers (incl. CV `Content-Disposition`) are carried over and verified.
@@ -105,7 +105,7 @@ Fonts self-hosted (woff2, `font-display: swap`), subset to Latin.
    | 01 | Auto QA | 100% WORKFLOW ADOPTION | Dashboard screen (`assets/QA-opt`) | Enterprise SaaS · Human-in-the-loop | `/work/auto-qa` |
    | 02 | Employee Experience | ~25% TEAM EFFICIENCY | Workspace screen (`assets/EX-opt`) | Autonomous Workflows · LLM Architecture · Multi-persona | `/work/employee-experience` |
    | 03 | WiseWay | ACADEMIC CASE STUDY | Phone mockup (`assets/Wiseway`) | Mobile UX · Senior-focused · Cognitive ease | `/work/wiseway` |
-   | 04 | Website Redesign | ~18% REDUCED DROP-OFF | Hospital site screen (from Figma) | Complex IA · Cross-Platform UX | Live site ↗ + "Case study coming soon" marker |
+   | 04 | Website Redesign | — (no chip; 18% figure dropped until a case study backs it) | Hospital site screen (from Figma) | Complex IA · Cross-Platform UX | No link: "Case study coming soon" card (decided 2026-11-27; full case study moves to Phase 2) |
 
    Tile anatomy: colored media panel (chip top-left, screen centered) → title + ↗ arrow → tag row.
 4. **Between the Builds** — section label + one-line intro. Horizontal strip of cards: Calora, PCA, SpendSmart (app visual, one-line description, "Live ↗" label, links to `/build-lab/<app>`), plus a "How I build" card (Claude Code → Figma → GitHub → Vercel) that is informational and not a link. Cards use the bold build colors.
