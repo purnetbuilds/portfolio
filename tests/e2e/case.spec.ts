@@ -84,6 +84,23 @@ for (const c of CASES) {
       await expect(page.locator('#outcome .outcome__meaning')).toHaveCount(3);
     });
 
+    test('outcome: exactly 3 cards, numeric labels, and count elements carry the stated number', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      await expect(page.locator('#outcome .outcome__card')).toHaveCount(3);
+      await expect(page.locator('#outcome [data-outcome-big]')).toHaveText(c.outcomes.map((o) => o.big));
+      const numeric = c.outcomes.filter((o) => o.value !== undefined);
+      const counts = page.locator('#outcome [data-motion="outcome-count"]');
+      await expect(counts).toHaveCount(numeric.length);
+      expect(await counts.evaluateAll((els) => els.map((el) => Number((el as HTMLElement).dataset.value)))).toEqual(numeric.map((o) => o.value));
+    });
+
+    test('canonical and og:url have no trailing slash', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+      expect(canonical).toMatch(new RegExp(`/work/${c.slug}$`));
+      expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toBe(canonical);
+    });
+
     test('every reasoning fold opens', async ({ page }) => {
       await page.goto(`/work/${c.slug}`);
       const folds = page.locator('details.case-fold');

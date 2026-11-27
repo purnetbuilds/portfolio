@@ -92,12 +92,27 @@ describe('workSchema', () => {
     expect(r.success).toBe(true);
   });
 
+  it('still accepts before on beforeAfter and video on motion, and an absolute public video path', () => {
+    const r = withChange((d) => {
+      d.hero.video = '/video/demo/hero.mp4' as unknown as null;
+      d.decisions[0].visual = { ...visual, type: 'beforeAfter', before: { src: 'old.png', alt: 'The old spreadsheet workflow' } } as typeof visual;
+      d.decisions[1].visual = { ...visual, type: 'motion', video: '/video/demo/flow.mp4' } as typeof visual;
+    });
+    expect(r.success).toBe(true);
+  });
+
   it.each([
     ['beforeAfter without before', (d: Draft) => { d.decisions[0].visual.type = 'beforeAfter'; }],
     ['motion without video', (d: Draft) => { d.decisions[0].visual.type = 'motion'; }],
     ['callouts on a diagram', (d: Draft) => { Object.assign(d.decisions[0].visual, { type: 'diagram', callouts: [{ x: 10, y: 10, text: 'Note' }] }); }],
     ['a callout outside 0–100%', (d: Draft) => { Object.assign(d.decisions[0].visual, { callouts: [{ x: 120, y: 10, text: 'Note' }] }); }],
     ['a video path outside public/', (d: Draft) => { d.hero.video = 'clip.mp4' as unknown as null; }],
+    ['before on a screen visual', (d: Draft) => { Object.assign(d.decisions[0].visual, { before: { src: 'old.png', alt: 'The old spreadsheet workflow' } }); }],
+    ['video on a screen visual', (d: Draft) => { Object.assign(d.decisions[0].visual, { video: '/video/demo/flow.mp4' }); }],
+    ['video on a diagram visual', (d: Draft) => { Object.assign(d.decisions[0].visual, { type: 'diagram', video: '/video/demo/flow.mp4' }); }],
+    ['a protocol-relative video path (//host/x.mp4)', (d: Draft) => { d.hero.video = '//host/x.mp4' as unknown as null; }],
+    ['a video path that climbs out (/../x.mp4)', (d: Draft) => { d.hero.video = '/../x.mp4' as unknown as null; }],
+    ['a video path with .. in the middle', (d: Draft) => { d.hero.video = '/video/../secret/x.mp4' as unknown as null; }],
     ['fewer than 3 decisions', (d: Draft) => { d.decisions.pop(); }],
     ['more than 3 outcomes', (d: Draft) => { d.outcome.push({ label: 'Fourth', meaning: 'Meaning.' }); }],
     ['an unknown tile colour', (d: Draft) => { d.tile = 'lime'; }],

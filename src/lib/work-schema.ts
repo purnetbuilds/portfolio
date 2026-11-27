@@ -6,7 +6,7 @@ export const VISUAL_TYPES = ['screen', 'motion', 'beforeAfter', 'diagram'] as co
 const text = z.string().trim().min(1);
 const altText = z.string().trim().min(10, 'alt text must describe the image (10+ characters)');
 /** A file under public/, e.g. /video/auto-qa/hero.mp4 */
-const videoPath = z.string().regex(/^\/[\w/.-]+\.mp4$/, 'video must be an absolute path to an .mp4 under public/');
+const videoPath = z.string().regex(/^\/(?!\/)(?!.*\.\.)[\w/.-]+\.mp4$/, 'video must be an absolute path to an .mp4 under public/');
 
 /**
  * Case-study frontmatter schema. `image` is Astro's image() helper (src/content.config.ts).
@@ -32,6 +32,12 @@ export function workSchema<I extends z.ZodType>(image: () => I) {
       }
       if (v.type === 'motion' && !v.video) {
         ctx.addIssue({ code: 'custom', path: ['video'], message: 'motion visuals need a `video`' });
+      }
+      if (v.before && v.type !== 'beforeAfter') {
+        ctx.addIssue({ code: 'custom', path: ['before'], message: '`before` is for beforeAfter visuals only' });
+      }
+      if (v.video && v.type !== 'motion') {
+        ctx.addIssue({ code: 'custom', path: ['video'], message: '`video` is for motion visuals only' });
       }
       if (v.callouts?.length && v.type !== 'screen') {
         ctx.addIssue({ code: 'custom', path: ['callouts'], message: 'callouts are for screen visuals only' });
