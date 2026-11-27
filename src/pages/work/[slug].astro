@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import CaseHero from '../../components/case/CaseHero.astro';
+import { nextInOrder } from '../../lib/case';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work');
+  const all = entries.map((e) => e.data);
+  return entries.map((entry) => {
+    const next = nextInOrder(all, entry.data.slug);
+    return {
+      params: { slug: entry.data.slug },
+      props: { data: entry.data, next: { slug: next.slug, title: next.title, tile: next.tile } },
+    };
+  });
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { data: d } = Astro.props;
+---
+<Base title={`${d.title} — Case study · Purnet Moirangthem`} description={d.answer}>
+  <CaseHero
+    slug={d.slug}
+    title={d.title}
+    eyebrow={d.eyebrow}
+    answer={d.answer}
+    chips={d.chips}
+    scope={d.scope}
+    tile={d.tile}
+    image={d.hero.image}
+    imageAlt={d.hero.imageAlt}
+    video={d.hero.video}
+  />
+</Base>

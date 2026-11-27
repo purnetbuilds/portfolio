@@ -1,0 +1,128 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { TileColor } from '../../data/projects';
+
+interface Props {
+  slug: string;
+  title: string;
+  eyebrow: string;
+  answer: string;
+  chips: string[];
+  scope: string[];
+  tile: TileColor;
+  image: ImageMetadata;
+  imageAlt: string;
+  video?: string | null;
+}
+const { slug, title, eyebrow, answer, chips, scope, tile, image, imageAlt, video } = Astro.props;
+// Portrait screens (WiseWay) sit in a phone frame; wide screens in a browser-style window.
+const frame = image.height > image.width ? 'phone' : 'screen';
+const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
+---
+<section class={`case-hero case-hero--${tile}`} data-motion="case-hero" aria-labelledby="case-title">
+  <div class="container case-hero__grid">
+    <div class="case-hero__text">
+      <p class="case-hero__eyebrow label" data-motion="case-hero-text">{eyebrow}</p>
+      <h1 id="case-title" class="case-hero__title" data-motion="case-hero-text">{title}</h1>
+      <p class="case-hero__answer" data-motion="case-hero-text">{answer}</p>
+      <ul class="case-hero__chips" aria-label="Role, company and year">
+        {chips.map((c) => <li class="chip case-hero__chip" data-motion="case-hero-chip">{c}</li>)}
+      </ul>
+      <ul class="case-hero__scope" aria-label="Scope">
+        {scope.map((s) => <li data-motion="case-hero-chip">{s}</li>)}
+      </ul>
+      <a class="case-hero__cue" href="#summary">Scroll for the story <span aria-hidden="true">↓</span></a>
+    </div>
+    <div
+      class={`case-hero__media case-hero__media--${frame}`}
+      data-motion="case-hero-media"
+    >
+      {video && poster ? (
+        <video
+          class="case-hero__video"
+          data-motion="case-hero-video"
+          src={video}
+          poster={poster.src}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label={imageAlt}
+        ></video>
+      ) : (
+        <div class="case-hero__pan" data-motion="case-hero-pan">
+          <Image
+            src={image}
+            alt={imageAlt}
+            widths={frame === 'phone' ? [320, 640] : [960, 1440, 2000]}
+            sizes={frame === 'phone' ? '288px' : '(min-width: 1024px) 940px, 130vw'}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .case-hero {
+    display: flex; flex-direction: column;
+    min-height: calc(100svh - var(--nav-h));
+    overflow: hidden;
+  }
+  .case-hero--butter { background: var(--tile-butter); }
+  .case-hero--peach { background: var(--tile-peach); }
+  .case-hero--blush { background: var(--tile-blush); }
+  .case-hero--sand { background: var(--tile-sand); }
+  .case-hero__grid {
+    flex: 1;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-6); align-items: end;
+    padding-top: var(--s-8);
+  }
+  .case-hero__text { align-self: center; padding-bottom: var(--s-8); }
+  /* --ink-muted fails AA on tile colours, so hero labels use --ink. */
+  .case-hero__eyebrow { color: var(--ink); }
+  .case-hero__title {
+    margin-top: var(--s-2);
+    font-size: var(--fs-case-title); font-weight: 600; line-height: 1.02; letter-spacing: -0.03em;
+  }
+  .case-hero__answer { margin-top: var(--s-3); max-width: 36ch; font-size: var(--fs-case-answer); line-height: 1.4; }
+  .case-hero__chips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-4); }
+  .case-hero__chip { background: var(--chip-on-tile); border-color: var(--chip-line-on-tile); }
+  .case-hero__scope {
+    display: flex; flex-wrap: wrap; gap: 4px var(--s-1); margin-top: var(--s-2);
+    font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .case-hero__scope li + li::before { content: '·'; margin-right: var(--s-1); }
+  .case-hero__cue {
+    display: inline-block; margin-top: var(--s-6);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--chip-line-on-tile);
+  }
+  .case-hero__media {
+    align-self: end; overflow: hidden;
+    background: var(--surface);
+    box-shadow: 0 -12px 40px rgba(27, 27, 26, 0.12);
+  }
+  .case-hero__media--screen { aspect-ratio: 16 / 10; border-radius: 16px 16px 0 0; }
+  /* 140% wide so the screenshot is taller than its window: the pan has room to travel. */
+  .case-hero__media--screen .case-hero__pan :global(img) { width: 140%; max-width: none; height: auto; }
+  .case-hero__media--phone {
+    justify-self: center; width: min(300px, 72vw); aspect-ratio: 9 / 16;
+    border: 6px solid var(--ink); border-bottom: 0; border-radius: 36px 36px 0 0;
+  }
+  .case-hero__media--phone .case-hero__pan :global(img) { width: 100%; height: auto; }
+  .case-hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  @media (max-width: 1023px) { .case-hero__grid { gap: var(--s-4); } }
+  @media (max-width: 639px) {
+    .case-hero__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-top: var(--s-5); }
+    .case-hero__text { padding-bottom: 0; }
+    .case-hero__cue { margin-top: var(--s-4); }
+  }
+  /* Short landscape screens: never taller than the content needs. */
+  @media (max-height: 600px) and (min-width: 640px) { .case-hero { min-height: 0; } }
+</style>

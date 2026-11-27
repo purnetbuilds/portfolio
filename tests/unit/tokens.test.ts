@@ -35,6 +35,10 @@ describe('tokens', () => {
     expect(contrast(tokens[fg], tokens.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(['ink', 'ink-muted'])('%s on surface (case-study cards) meets AA body', (fg) => {
+    expect(contrast(tokens[fg], tokens.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(['build-sage', 'build-plum', 'build-orange', 'build-ink'])('white on %s meets AA body', (bg) => {
     expect(contrast('#FFFFFF', tokens[bg])).toBeGreaterThanOrEqual(4.5);
   });
