@@ -1,6 +1,18 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { collectErrors, gsapProp, motionReady } from './helpers';
 import { CASES } from './cases';
+
+/** Rest = no running tween on the nav or the case index, and scrollY unchanged across 2 animation frames. */
+async function waitForRest(page: Page) {
+  await page.waitForFunction(() => {
+    const g = (window as unknown as { __motion?: { gsap: { isTweening(t: Element | null): boolean } } }).__motion?.gsap;
+    const busy = ['nav', 'case-index'].some((k) => g?.isTweening(document.querySelector(`[data-motion="${k}"]`)));
+    const w = window as unknown as { __restY?: number; __restN?: number };
+    w.__restN = !busy && w.__restY === window.scrollY ? (w.__restN ?? 0) + 1 : 0;
+    w.__restY = window.scrollY;
+    return w.__restN >= 2;
+  }, undefined, { polling: 'raf' });
+}
 
 for (const c of CASES) {
   test.describe(`case hero: ${c.slug}`, () => {
@@ -197,6 +209,10 @@ for (const c of CASES) {
       for (let i = 0; i < c.index.length; i++) {
         const link = links.nth(i);
         const id = (await link.getAttribute('href'))!.slice(1);
+        // Bring the link on screen first, then wait for rest: the scroll hides the nav, which slides the sticky
+        // index up for 0.35s, and a click aimed mid-slide lands below the moving chip.
+        await link.scrollIntoViewIfNeeded();
+        await waitForRest(page);
         await link.click();
         await expect(page).toHaveURL(new RegExp(`#${id}$`));
         await expect(page.locator(`section#${id}`)).toBeInViewport();
