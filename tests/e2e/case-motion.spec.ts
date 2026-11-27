@@ -257,6 +257,28 @@ test.describe('case index', () => {
     const ys = await scrollTrace(page, AUTO_QA.index[1]);
     expect(new Set(ys).size).toBeGreaterThan(5);
     await expect.poll(current).toEqual([AUTO_QA.index[1]]);
+    await page.waitForTimeout(400); // lock released: still the clicked item
+    expect(await current()).toEqual([AUTO_QA.index[1]]);
+  });
+
+  test('an interrupted click scroll does not leave the clicked item active', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    await page.evaluate((label) => {
+      Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-motion="case-index-link"]')).find((a) => a.textContent === label)!.click();
+    }, AUTO_QA.index[5]);
+    await page.waitForTimeout(150);
+    // Interrupt the smooth scroll. Mobile emulation can keep the animation alive after one instant jump, so hold the page at the top for a moment.
+    await page.evaluate(async () => {
+      const t0 = performance.now();
+      while (performance.now() - t0 < 250) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+    });
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
+    expect(await page.locator('[data-motion="case-index-link"][aria-current]').count()).toBe(0);
   });
 
   test('clicking Outcome keeps it active after the scroll lock releases', async ({ page }) => {

@@ -63,8 +63,15 @@ export const initCaseIndex: MotionInit = (env) => {
     window.clearTimeout(settleTimer);
     window.clearTimeout(maxTimer);
     window.removeEventListener('scroll', onScroll);
-    // The clicked item stays active even when a short section's top never crosses the 45% line.
-    if (target) setActive(target);
+    // Keep the clicked item only if the page actually landed on it (a short section's top may never
+    // cross the 45% line); if the user interrupted the scroll, fall back to the computed section.
+    const pair = target && pairs.find((p) => p.link === target);
+    const atMax = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2;
+    const landed = pair && (
+      Math.abs(pair.section.getBoundingClientRect().top) < window.innerHeight * 0.5 ||
+      (atMax && pair === pairs[pairs.length - 1])
+    );
+    if (landed) setActive(target); else sync();
     target = null;
   };
   function onScroll() {
