@@ -72,12 +72,15 @@ export const initTiles: MotionInit = (env) => {
 
   const cleanups: Destroy[] = [];
   const ctx = gsap.context(() => {
-    gsap.set(tiles, { y: 24, opacity: 0 });
-    ScrollTrigger.batch(tiles, {
-      start: 'top 92%',
-      once: true,
-      onEnter: (batch) => gsap.to(batch, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08 }),
-    });
+    // Already revealed (late bundle after the safety timeout): don't re-hide and replay.
+    if (!env.revealed) {
+      gsap.set(tiles, { y: 24, opacity: 0 });
+      ScrollTrigger.batch(tiles, {
+        start: 'top 92%',
+        once: true,
+        onEnter: (batch) => gsap.to(batch, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08 }),
+      });
+    }
 
     for (const tile of tiles) {
       const h = tileHover(tile, !env.coarse);

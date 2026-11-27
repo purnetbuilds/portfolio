@@ -34,7 +34,10 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
           var d = document.documentElement;
           d.classList.add('motion-pending');
           if (!sessionStorage.getItem('pm-hero-played')) d.classList.add('hero-pending');
-          setTimeout(function () { d.classList.remove('motion-pending', 'hero-pending'); }, 2500);
+          window.__motionRevealTimer = setTimeout(function () {
+            d.dataset.motionTimedOut = '1';
+            d.classList.remove('motion-pending', 'hero-pending');
+          }, 2500);
         } catch (e) {}
       })();
     </script>

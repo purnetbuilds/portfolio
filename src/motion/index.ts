@@ -19,11 +19,15 @@ export function readEnv(): MotionEnv {
   return {
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     coarse: matchMedia('(pointer: coarse)').matches || !matchMedia('(hover: hover)').matches,
+    revealed:
+      document.documentElement.dataset.motionTimedOut === '1' ||
+      !document.documentElement.classList.contains('motion-pending'),
   };
 }
 
 export function start(): Destroy {
   const env = readEnv();
+  clearTimeout((window as unknown as { __motionRevealTimer?: number }).__motionRevealTimer);
   const destroys: Destroy[] = [];
   for (const init of MODULES) {
     try {
@@ -33,7 +37,8 @@ export function start(): Destroy {
     }
   }
   document.documentElement.classList.remove('motion-pending', 'hero-pending');
-  (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger };
+  // Test hook only: exposed solely under automation (Playwright sets navigator.webdriver) so visitors get no global.
+  if (navigator.webdriver) (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger };
   return () => {
     for (const d of destroys.splice(0).reverse()) {
       try { d(); } catch (err) { console.warn('[motion] destroy failed', err); }

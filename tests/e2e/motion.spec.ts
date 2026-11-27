@@ -35,6 +35,42 @@ test('nav hides on scroll down and returns on scroll up', async ({ page }) => {
   await expect.poll(async () => (await nav.boundingBox())?.y ?? -100).toBeGreaterThanOrEqual(-1);
 });
 
+test('nav stays visible while focus is inside it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  const nav = page.locator('[data-motion="nav"]');
+  await page.keyboard.press('Tab');
+  await page.locator('[data-motion="nav"] a').first().focus();
+  await page.evaluate(() => window.scrollBy(0, 800));
+  await page.waitForTimeout(800);
+  expect((await nav.boundingBox())!.y).toBeGreaterThanOrEqual(-1);
+});
+
+test.describe('slow JS', () => {
+  test('late bundle after the safety timeout does not hide and replay the entrance', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.route('**/_astro/*.js', async (route) => {
+      await new Promise((r) => setTimeout(r, 3500));
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.waitForTimeout(3000);
+    const samples = await page.evaluate(async () => {
+      const out: number[] = [];
+      const t0 = performance.now();
+      while (performance.now() - t0 < 2500) {
+        const l = document.querySelector('[data-motion="hero-letter"]');
+        const t = document.querySelector('[data-motion="tile"]');
+        if (l && t) out.push(Math.min(parseFloat(getComputedStyle(l).opacity), parseFloat(getComputedStyle(t).opacity)));
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      return out;
+    });
+    expect(samples.length).toBeGreaterThan(20);
+    expect(Math.min(...samples)).toBe(1);
+  });
+});
+
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('no GSAP tween is running after load', async ({ page }) => {
@@ -141,8 +177,9 @@ test.describe('builds strip motion', () => {
     await page.mouse.up();
     await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
     const clicks = await page.evaluate(() => (window as unknown as { __clicks: boolean[] }).__clicks);
-    // Either the click never reached bubble listeners, or it arrived already cancelled.
-    console.log('CLICKS', JSON.stringify(clicks)); expect(clicks.every((prevented) => prevented)).toBe(true);
+    // An empty array is the expected path: Draggable swallows the post-drag click before it reaches bubble listeners.
+    // If one does arrive, it must already be cancelled.
+    expect(clicks.length === 0 || clicks.every(Boolean)).toBe(true);
     expect(new URL(page.url()).pathname).toBe('/');
   });
 

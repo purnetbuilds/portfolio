@@ -61,36 +61,56 @@ export const initHero: MotionInit = (env) => {
   const cleanups: Destroy[] = [];
   const startIdle = () => { if (!env.coarse) cleanups.push(idle(root)); };
   const ctx = gsap.context(() => {}, root);
+  let destroyed = false;
 
-  if (readPlayed()) {
+  if (env.revealed || readPlayed()) {
+    // Content is already visible (played this session, or revealed by the safety timeout): idle only.
+    if (env.revealed) markPlayed();
     startIdle();
   } else {
-    ctx.add(() => {
-      const letters = root.querySelectorAll('[data-motion="hero-letter"]');
-      const underline = root.querySelector('[data-motion="hero-underline"]');
-      const pitch = root.querySelector<HTMLElement>('[data-motion="hero-pitch"]');
-      const pills = root.querySelectorAll('[data-motion="hero-pill"]');
-      if (!pitch) return;
-      const split = new SplitText(pitch, { type: 'lines', linesClass: 'hero__line' });
-      const icons = pitch.querySelectorAll('[data-motion="hero-icon"]');
+    const letters = root.querySelectorAll('[data-motion="hero-letter"]');
+    const underline = root.querySelector('[data-motion="hero-underline"]');
+    const pitch = root.querySelector<HTMLElement>('[data-motion="hero-pitch"]');
+    const pills = root.querySelectorAll('[data-motion="hero-pill"]');
+    if (pitch) {
+      // start() removes the pending classes right after init, but SplitText waits for webfonts.
+      // Apply the hidden entrance states synchronously so nothing flashes in the meantime.
+      ctx.add(() => {
+        gsap.set(letters, { yPercent: 100, opacity: 0 });
+        gsap.set(underline, { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set(pills, { x: -16, opacity: 0 });
+        gsap.set(pitch, { opacity: 0 });
+      });
+      const fontsReady = document.fonts?.ready ?? Promise.resolve();
+      fontsReady.then(() => {
+        if (destroyed) return;
+        ctx.add(() => {
+          const split = new SplitText(pitch, { type: 'lines', linesClass: 'hero__line' });
+          const icons = pitch.querySelectorAll('[data-motion="hero-icon"]');
+          gsap.set(split.lines, { y: 16, opacity: 0 });
+          gsap.set(icons, { scale: 0 });
+          gsap.set(pitch, { opacity: 1 });
 
-      gsap.timeline({
-        defaults: { ease: 'power3.out' },
-        onComplete: () => {
-          split.revert();
-          markPlayed();
-          startIdle();
-        },
-      })
-        .from(letters, { yPercent: 100, opacity: 0, duration: 0.5, stagger: 0.015 })
-        .from(underline, { scaleX: 0, transformOrigin: 'left center', duration: 0.4 }, '-=0.3')
-        .from(split.lines, { y: 16, opacity: 0, duration: 0.5, stagger: 0.06 }, '-=0.25')
-        .from(icons, { scale: 0, duration: 0.45, ease: 'back.out(2.5)', stagger: 0.06 }, '-=0.4')
-        .from(pills, { x: -16, opacity: 0, duration: 0.35, stagger: 0.06 }, '-=0.3');
-    });
+          gsap.timeline({
+            defaults: { ease: 'power3.out' },
+            onComplete: () => {
+              split.revert();
+              markPlayed();
+              startIdle();
+            },
+          })
+            .to(letters, { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.015 })
+            .to(underline, { scaleX: 1, duration: 0.4 }, '-=0.3')
+            .to(split.lines, { y: 0, opacity: 1, duration: 0.5, stagger: 0.06 }, '-=0.25')
+            .to(icons, { scale: 1, duration: 0.45, ease: 'back.out(2.5)', stagger: 0.06 }, '-=0.4')
+            .to(pills, { x: 0, opacity: 1, duration: 0.35, stagger: 0.06 }, '-=0.3');
+        });
+      });
+    }
   }
 
   return () => {
+    destroyed = true;
     cleanups.splice(0).forEach((c) => c());
     ctx.revert();
   };
