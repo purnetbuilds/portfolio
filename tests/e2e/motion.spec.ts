@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { activeTweens, collectErrors, motionReady } from './helpers';
+import { activeTweens, collectErrors } from './helpers';
 
 test('motion boots without console errors and clears pending classes', async ({ page }) => {
   const errors = collectErrors(page);

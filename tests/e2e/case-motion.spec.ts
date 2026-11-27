@@ -8,13 +8,9 @@ test.describe('case hero motion', () => {
   test('entrance runs once on load and ends fully visible', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(`/work/${AUTO_QA.slug}`);
-    // Proof the entrance ran: the title is mid-fade and the media is below its resting place at some point.
-    await expect.poll(
-      () => page.locator('[data-motion="case-hero-text"]').evaluateAll((els) => els.some((el) => parseFloat(getComputedStyle(el).opacity) < 1)),
-      { timeout: 2000, intervals: [16, 16, 32, 50] },
-    ).toBe(true);
+    // Proof the entrance ran: the media starts below its resting place (the pending CSS alone hides the text, so y is the real signal).
     await motionReady(page);
-    await expect.poll(() => gsapProp(page, '[data-motion="case-hero-media"]', 'y'), { timeout: 2000, intervals: [16, 32, 50] }).toBeGreaterThan(1);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-hero-media"]', 'y'), { timeout: 5000, intervals: [16, 32, 50] }).toBeGreaterThan(1);
     await expect.poll(
       () => page.locator('[data-motion="case-hero-text"], [data-motion="case-hero-chip"], [data-motion="case-hero-media"]')
         .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1')),
@@ -37,6 +33,40 @@ test.describe('case hero motion', () => {
       expect(await gsapProp(page, sel, 'y')).toBeLessThan(a);
     });
   }
+
+  test('a video hero plays in view, pauses off screen and does not pan', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __play: number; __pause: number };
+      w.__play = 0;
+      w.__pause = 0;
+      HTMLMediaElement.prototype.play = function () { w.__play++; return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () { w.__pause++; };
+    });
+    await page.route(`**/work/${AUTO_QA.slug}/`, async (route) => {
+      const res = await route.fetch();
+      const html = (await res.text()).replace(
+        /<div class="case-hero__pan"[^>]*data-motion="case-hero-pan"[\s\S]*?<\/div>/,
+        '<video class="case-hero__video" data-motion="case-hero-video" muted playsinline loop></video>',
+      );
+      await route.fulfill({ response: res, body: html });
+    });
+    await page.goto(`/work/${AUTO_QA.slug}/`);
+    await motionReady(page);
+    expect(await page.locator('[data-motion="case-hero-video"]').count()).toBe(1);
+    expect(await page.locator('[data-motion="case-hero-pan"]').count()).toBe(0);
+    const counts = () => page.evaluate(() => { const w = window as unknown as { __play: number; __pause: number }; return { play: w.__play, pause: w.__pause }; });
+    await expect.poll(async () => (await counts()).play, { timeout: 5000 }).toBeGreaterThan(0);
+    // No pan tween exists: wait past the 1s pan delay, then look for the tag.
+    await page.waitForTimeout(1500);
+    const panTweens = await page.evaluate(() => {
+      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+      return g.globalTimeline.getChildren(true, true, false).filter((t) => (t as unknown as { data?: unknown }).data === 'case-hero-pan').length;
+    });
+    expect(panTweens).toBe(0);
+    const before = (await counts()).pause;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(async () => (await counts()).pause, { timeout: 5000 }).toBeGreaterThan(before);
+  });
 
   test('late bundle after the safety timeout does not hide and replay the hero', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');

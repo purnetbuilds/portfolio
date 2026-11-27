@@ -40,9 +40,9 @@ test('contact page case-study links resolve to the new case pages', async ({ pag
   for (const [i, href] of hrefs.entries()) {
     const res = await request.get(href);
     expect(res.status(), href).toBe(200);
-    const body = await res.text();
-    expect(body, href).toContain('data-motion="case-hero"');
-    expect(body, href).toMatch(new RegExp(`<h1[^>]*>[^]*?${titles[i]}`));
+    expect(await res.text(), href).toContain('data-motion="case-hero"');
+    await page.goto(href);
+    await expect(page.getByRole('heading', { level: 1 }), href).toHaveText(new RegExp(titles[i]));
   }
 });
 
