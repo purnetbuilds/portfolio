@@ -26,6 +26,14 @@ for (const c of CASES) {
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     });
 
+    test('hero fills the first screen below the nav', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const vh = page.viewportSize()!.height;
+      const nav = (await page.locator('[data-motion="nav"]').boundingBox())!;
+      const hero = (await page.locator('[data-motion="case-hero"]').boundingBox())!;
+      expect(hero.height).toBeGreaterThanOrEqual(vh - nav.height - 1);
+    });
+
     test('hero stacks text above media on mobile and sits beside it on desktop', async ({ page }, info) => {
       await page.goto(`/work/${c.slug}`);
       const text = (await page.locator('.case-hero__text').boundingBox())!;
@@ -35,3 +43,59 @@ for (const c of CASES) {
     });
   });
 }
+
+for (const c of CASES) {
+  test.describe(`case body: ${c.slug}`, () => {
+    test('body has the 20-second card, overview, problem, every decision and the outcome', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const summary = page.locator('#summary');
+      await expect(summary).toContainText('In 20 seconds');
+      await expect(summary.locator('dt')).toHaveText(['Problem', 'What I did', 'Result']);
+      for (const dd of await summary.locator('dd').all()) await expect(dd).not.toBeEmpty();
+      await expect(summary.locator('.summary__overview')).not.toBeEmpty();
+      await expect(page.locator('#problem h2')).toHaveText('Problem');
+      await expect(page.locator('#problem p').first()).not.toBeEmpty();
+      const decisions = c.index.slice(2, -1);
+      for (const [i, label] of decisions.entries()) {
+        const s = page.locator(`#decision-${i + 1}`);
+        await expect(s.locator('h2')).toHaveText(label);
+        await expect(s).toContainText(`Decision ${String(i + 1).padStart(2, '0')}`);
+        await expect(s.locator('.case-section__body > p').first()).not.toBeEmpty();
+      }
+      await expect(page.locator(`#decision-${decisions.length + 1}`)).toHaveCount(0);
+      await expect(page.locator('#outcome h2')).toHaveText('Outcome');
+    });
+
+    test('outcome cards show their stated values and labels', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      await expect(page.locator('#outcome [data-outcome-big]')).toHaveText(c.outcomes.map((o) => o.big));
+      await expect(page.locator('#outcome .outcome__meaning')).toHaveCount(3);
+    });
+
+    test('every reasoning fold opens', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const folds = page.locator('details.case-fold');
+      await expect(folds).toHaveCount(c.folds);
+      for (const fold of await folds.all()) {
+        await fold.locator('summary').click();
+        await expect(fold).toHaveAttribute('open', '');
+      }
+    });
+  });
+}
+
+test.describe('case study without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const c of CASES) {
+    test(`${c.slug}: all content is visible and values are final`, async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const hidden = await page
+        .locator('[data-motion^="case-"], [data-motion="callout"], [data-motion="next-project"]')
+        .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+      expect(hidden).toBe(0);
+      for (const id of ['summary', 'problem', 'decision-1', 'outcome']) await expect(page.locator(`#${id}`)).toBeVisible();
+      await expect(page.locator('#outcome [data-outcome-big]')).toHaveText(c.outcomes.map((o) => o.big));
+    });
+  }
+});

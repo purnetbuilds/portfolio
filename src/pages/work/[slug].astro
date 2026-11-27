@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../layouts/Base.astro';
 import CaseHero from '../../components/case/CaseHero.astro';
-import { nextInOrder } from '../../lib/case';
+import CaseSection from '../../components/case/CaseSection.astro';
+import CaseSummary from '../../components/case/CaseSummary.astro';
+import OutcomeStats from '../../components/case/OutcomeStats.astro';
+import { decisionId, nextInOrder, pad2 } from '../../lib/case';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work');
@@ -33,4 +36,44 @@ const { data: d } = Astro.props;
     imageAlt={d.hero.imageAlt}
     video={d.hero.video}
   />
+  <div class="case-body container">
+    <div class="case-body__main">
+      <CaseSection id="summary" heading="Summary">
+        <CaseSummary problem={d.summary.problem} did={d.summary.did} result={d.summary.result} overview={d.overview} />
+      </CaseSection>
+      <CaseSection id="problem" heading="Problem">
+        {d.problem.body.map((p) => <p>{p}</p>)}
+      </CaseSection>
+      {d.decisions.map((dec, i) => (
+        <CaseSection id={decisionId(i)} eyebrow={`Decision ${pad2(i + 1)}`} heading={dec.claim}>
+          {dec.body.map((p) => <p>{p}</p>)}
+          {dec.reasoning && dec.reasoning.length > 0 && (
+            <details class="case-fold">
+              <summary>Read the reasoning</summary>
+              {dec.reasoning.map((p) => <p>{p}</p>)}
+            </details>
+          )}
+        </CaseSection>
+      ))}
+      <CaseSection id="outcome" heading="Outcome">
+        <OutcomeStats items={d.outcome} tile={d.tile} />
+      </CaseSection>
+    </div>
+  </div>
 </Base>
+
+<style>
+  .case-body { padding-block: var(--s-10) var(--s-8); }
+  .case-body__main { display: grid; gap: var(--s-12); min-width: 0; }
+  .case-fold { max-width: 65ch; margin-top: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--line); }
+  .case-fold summary {
+    cursor: pointer; width: fit-content;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .case-fold p { margin-top: var(--s-2); font-size: var(--fs-case-body); line-height: 1.6; }
+  @media (max-width: 639px) {
+    .case-body { padding-top: var(--s-6); }
+    .case-body__main { gap: var(--s-8); }
+  }
+</style>

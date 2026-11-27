@@ -1,0 +1,43 @@
+---
+import type { TileColor } from '../../data/projects';
+
+interface Outcome { value?: number; prefix: string; suffix: string; label: string; meaning: string }
+interface Props { items: Outcome[]; tile: TileColor }
+const { items, tile } = Astro.props;
+---
+<ul class={`outcome outcome--${tile}`}>
+  {items.map((o) => (
+    <li class="outcome__card">
+      {o.value !== undefined ? (
+        <Fragment>
+          <p class="outcome__big">
+            <span class="visually-hidden">{o.prefix}{o.value}{o.suffix}</span>
+            <span aria-hidden="true" data-outcome-big>{o.prefix}<span data-motion="outcome-count" data-value={o.value}>{o.value}</span>{o.suffix}</span>
+          </p>
+          <p class="outcome__label">{o.label}</p>
+        </Fragment>
+      ) : (
+        <p class="outcome__big outcome__big--text" data-outcome-big>{o.label}</p>
+      )}
+      <p class="outcome__meaning">{o.meaning}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .outcome { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .outcome__card { display: flex; flex-direction: column; padding: var(--s-3); border-radius: var(--radius-card); }
+  .outcome--butter .outcome__card { background: var(--tile-butter); }
+  .outcome--peach .outcome__card { background: var(--tile-peach); }
+  .outcome--blush .outcome__card { background: var(--tile-blush); }
+  .outcome--sand .outcome__card { background: var(--tile-sand); }
+  .outcome__big {
+    font-size: var(--fs-outcome); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .outcome__big--text { font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
+  .outcome__label { margin-top: var(--s-1); font-size: 17px; font-weight: 500; }
+  /* Ink, not --ink-muted: muted text fails AA on tile colours. */
+  .outcome__meaning { margin-top: var(--s-2); font-size: 15px; line-height: 1.5; }
+  @media (max-width: 1023px) { .outcome { grid-template-columns: minmax(0, 1fr); } }
+</style>

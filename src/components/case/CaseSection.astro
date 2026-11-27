@@ -1,0 +1,27 @@
+---
+interface Props { id: string; heading: string; eyebrow?: string }
+const { id, heading, eyebrow } = Astro.props;
+---
+<section id={id} class="case-section" aria-labelledby={`${id}-title`} tabindex="-1">
+  {eyebrow && <p class="label case-section__eyebrow">{eyebrow}</p>}
+  <h2 id={`${id}-title`} class="case-section__heading">{heading}</h2>
+  <div class="case-section__body"><slot /></div>
+</section>
+
+<style>
+  .case-section { scroll-margin-top: calc(var(--nav-h) + var(--s-3)); }
+  /* Focus lands here after an index click; the section itself needs no ring. */
+  .case-section:focus { outline: none; }
+  .case-section__eyebrow { margin-bottom: var(--s-1); }
+  .case-section__heading {
+    max-width: 30ch;
+    font-size: var(--fs-case-heading); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em;
+  }
+  .case-section__body { margin-top: var(--s-3); }
+  .case-section__body > :global(p) { max-width: 65ch; font-size: var(--fs-case-body); line-height: 1.6; }
+  .case-section__body > :global(p + p) { margin-top: var(--s-2); }
+  @media (max-width: 639px) {
+    /* The index becomes a sticky chip row below the nav, so leave room for it too. */
+    .case-section { scroll-margin-top: calc(var(--nav-h) + 72px); }
+  }
+</style>

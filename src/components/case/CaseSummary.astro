@@ -1,0 +1,40 @@
+---
+interface Props { problem: string; did: string; result: string; overview: string }
+const { problem, did, result, overview } = Astro.props;
+const rows = [
+  { term: 'Problem', text: problem },
+  { term: 'What I did', text: did },
+  { term: 'Result', text: result },
+];
+---
+<div class="summary">
+  <aside class="summary__card" aria-labelledby="summary-card-title">
+    <p id="summary-card-title" class="label">In 20 seconds</p>
+    <dl class="summary__rows">
+      {rows.map((r) => (
+        <div class="summary__row">
+          <dt class="label summary__term">{r.term}</dt>
+          <dd>{r.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </aside>
+  <p class="summary__overview">{overview}</p>
+</div>
+
+<style>
+  .summary__card {
+    max-width: 760px; padding: var(--s-4);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+  }
+  .summary__rows { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+  .summary__row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--s-2); }
+  .summary__term { padding-top: 4px; }
+  .summary__row dd { font-size: 17px; line-height: 1.5; }
+  .summary__overview { max-width: 65ch; margin-top: var(--s-4); font-size: 20px; line-height: 1.55; }
+  @media (max-width: 639px) {
+    .summary__card { padding: var(--s-3); }
+    .summary__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .summary__overview { font-size: 18px; }
+  }
+</style>
