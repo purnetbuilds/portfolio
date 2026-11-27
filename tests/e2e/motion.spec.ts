@@ -123,16 +123,40 @@ test.describe('builds strip motion', () => {
     test.skip(info.project.name !== 'desktop');
     await page.goto('/');
     const track = page.locator('[data-motion="builds-track"]');
-    await track.scrollIntoViewIfNeeded();
-    const box = (await track.boundingBox())!;
+    const card = page.locator('a[data-motion="build-card"]').first();
+    await card.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      (window as unknown as { __clicks: boolean[] }).__clicks = [];
+      window.addEventListener('click', (e) => {
+        (window as unknown as { __clicks: boolean[] }).__clicks.push(e.defaultPrevented);
+        e.preventDefault(); // never navigate away, whatever happens
+      });
+    });
+    const box = (await card.boundingBox())!;
     const y = box.y + box.height / 2;
-    await page.mouse.move(box.x + box.width - 60, y);
+    const startX = box.x + box.width - 20;
+    await page.mouse.move(startX, y);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width - 300, y, { steps: 12 });
-    await page.mouse.move(box.x + 60, y, { steps: 12 });
+    await page.mouse.move(startX - 200, y, { steps: 20 });
     await page.mouse.up();
     await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const clicks = await page.evaluate(() => (window as unknown as { __clicks: boolean[] }).__clicks);
+    // Either the click never reached bubble listeners, or it arrived already cancelled.
+    console.log('CLICKS', JSON.stringify(clicks)); expect(clicks.every((prevented) => prevented)).toBe(true);
     expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('ctrl+wheel (pinch-zoom) is not blocked and does not scroll the strip', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const track = page.locator('[data-motion="builds-track"]');
+    await track.scrollIntoViewIfNeeded();
+    const res = await track.evaluate((el) => {
+      const ev = new WheelEvent('wheel', { ctrlKey: true, deltaY: 100, bubbles: true, cancelable: true });
+      el.dispatchEvent(ev);
+      return { prevented: ev.defaultPrevented, left: el.scrollLeft };
+    });
+    expect(res).toEqual({ prevented: false, left: 0 });
   });
 
   test('vertical wheel over the strip scrolls it horizontally', async ({ page }, info) => {

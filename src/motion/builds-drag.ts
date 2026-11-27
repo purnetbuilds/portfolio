@@ -10,9 +10,12 @@ export const initBuilds: MotionInit = (env) => {
   const cleanups: Destroy[] = [];
 
   const onWheel = (e: WheelEvent) => {
-    const res = wheelToScroll(track.scrollLeft, track.scrollWidth - track.clientWidth, e.deltaX, e.deltaY);
+    if (e.ctrlKey) return; // trackpad pinch-zoom
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? track.clientWidth : 1;
+    const res = wheelToScroll(track.scrollLeft, track.scrollWidth - track.clientWidth, e.deltaX * k, e.deltaY * k);
     if (!res.consume) return;
     e.preventDefault();
+    gsap.killTweensOf(track);
     track.scrollLeft = res.next;
   };
   track.addEventListener('wheel', onWheel, { passive: false });
@@ -50,6 +53,10 @@ export const initBuilds: MotionInit = (env) => {
     onPress() { gsap.killTweensOf(track); last = track.scrollLeft; dragged = false; },
     onDrag() { dragged = true; onScrollUpdate(); },
     onThrowUpdate: onScrollUpdate,
+    onRelease() {
+      if (dragged) setTimeout(() => { dragged = false; }, 0);
+      else if (!this.isThrowing) settle();
+    },
     onDragEnd() { if (!this.isThrowing) settle(); },
     onThrowComplete: settle,
   });
