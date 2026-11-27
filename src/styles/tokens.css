@@ -1,0 +1,61 @@
+:root {
+  /* Color */
+  --bg: #F4F3EF;
+  --ink: #1B1B1A;
+  --ink-muted: #6E6C66;
+  --line: #E3E1DA;
+  --accent: #5E7357;
+  --tile-butter: #F2E7B6;
+  --tile-peach: #F2D6C9;
+  --tile-blush: #F0D3DD;
+  --tile-sand: #F1DFC3;
+  --build-sage: #5E7357;
+  --build-plum: #5B3A5E;
+  --build-orange: #B54E26; /* spec #C8582C fails AA with white (4.30:1) */
+  --build-ink: #1B1B1A;
+  --chip-on-tile: rgba(255, 255, 255, 0.72);
+  --wordmark: rgba(27, 27, 26, 0.06);
+
+  /* Type */
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
+  --fs-name: 44px;
+  --fs-pitch: 26px;
+  --fs-cta: 28px;
+  --fs-tile: 22px;
+  --fs-body: 16px;
+  --fs-label: 11px;
+
+  /* Space (8px grid) */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 40px;
+  --s-6: 48px;
+  --s-8: 64px;
+  --s-10: 80px;
+  --s-12: 96px;
+
+  /* Shape + layout */
+  --radius-tile: 24px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --max-w: 1280px;
+  --gutter: 80px;
+}
+
+@media (max-width: 1023px) {
+  :root { --gutter: 40px; }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --gutter: 20px;
+    --fs-name: 32px;
+    --fs-pitch: 20px;
+    --fs-cta: 24px;
+    --fs-tile: 20px;
+  }
+}
