@@ -17,6 +17,8 @@
   --wordmark: rgba(27, 27, 26, 0.06);
   --surface: #FFFFFF;
   --chip-line-on-tile: rgba(27, 27, 26, 0.18);
+  --shot-shadow: rgba(27, 27, 26, 0.12);
+  --callout-halo: rgba(244, 243, 239, 0.75);
 
   /* Type */
   --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;

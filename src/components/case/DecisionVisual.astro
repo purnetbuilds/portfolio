@@ -75,9 +75,9 @@ const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, wid
   .visual--diagram .visual__frame { background: var(--bg); border: 1px solid var(--line); }
   .visual__shot {
     position: relative; overflow: hidden;
-    border-radius: 10px; box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12);
+    border-radius: 10px; box-shadow: 0 12px 32px var(--shot-shadow);
   }
-  .visual__shot :global(img) { width: 100%; height: auto; }
+  .visual__shot :global(img) { display: block; width: 100%; height: auto; }
   .visual__frame--phone .visual__shot {
     width: min(290px, 100%); margin-inline: auto;
     border: 5px solid var(--ink); border-radius: 30px;

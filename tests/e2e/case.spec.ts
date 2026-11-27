@@ -123,19 +123,36 @@ for (const c of CASES) {
       const visual = page.locator('#decision-1 [data-motion="case-visual"]');
       const dots = visual.locator('[data-motion="callout"]');
       await expect(dots).toHaveCount(c.callouts.length);
-      if (!c.callouts.length) return;
+      if (!c.callouts.length) {
+        await expect(visual.locator('[data-motion="callout-legend"]')).toHaveCount(0);
+        await expect(visual.locator('.callouts')).toHaveCount(0);
+        return;
+      }
       await expect(dots).toHaveText(c.callouts.map((_, i) => String(i + 1)));
       await expect(visual.locator('[data-motion="callout-legend"] li')).toHaveText(c.callouts.map((t, i) => `${i + 1}${t}`));
       await visual.scrollIntoViewIfNeeded();
       const shot = (await visual.locator('.visual__shot').boundingBox())!;
-      for (const dot of await dots.all()) {
+      const centres: { x: number; y: number }[] = [];
+      for (const [i, dot] of (await dots.all()).entries()) {
         const b = (await dot.boundingBox())!;
         const cx = b.x + b.width / 2;
         const cy = b.y + b.height / 2;
-        expect(cx).toBeGreaterThan(shot.x);
-        expect(cx).toBeLessThan(shot.x + shot.width);
-        expect(cy).toBeGreaterThan(shot.y);
-        expect(cy).toBeLessThan(shot.y + shot.height);
+        centres.push({ x: cx, y: cy });
+        // Whole dot inside the screenshot.
+        expect(b.x).toBeGreaterThanOrEqual(shot.x - 0.5);
+        expect(b.y).toBeGreaterThanOrEqual(shot.y - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(shot.x + shot.width + 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(shot.y + shot.height + 0.5);
+        // Placed where the content says (within 2px of x%/y% of the screenshot).
+        const { x, y } = c.calloutPos[i];
+        expect(Math.abs(cx - (shot.x + (shot.width * x) / 100))).toBeLessThanOrEqual(2);
+        expect(Math.abs(cy - (shot.y + (shot.height * y) / 100))).toBeLessThanOrEqual(2);
+      }
+      const diameter = (await dots.first().boundingBox())!.width;
+      for (let i = 0; i < centres.length; i++) {
+        for (let j = i + 1; j < centres.length; j++) {
+          expect(Math.hypot(centres[i].x - centres[j].x, centres[i].y - centres[j].y)).toBeGreaterThanOrEqual(diameter);
+        }
       }
     });
   });

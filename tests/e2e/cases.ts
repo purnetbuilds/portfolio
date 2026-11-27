@@ -14,6 +14,8 @@ export interface CaseFixture {
   next: { href: string; title: string };
   /** Callout legend text on decision 1 (empty when it has none). */
   callouts: string[];
+  /** x/y (% of the screenshot) of each callout, same order as `callouts`. */
+  calloutPos: { x: number; y: number }[];
   /** Decision visuals are portrait phone screens. */
   portrait: boolean;
   /** Number of "Read the reasoning" folds. */
@@ -38,6 +40,7 @@ export const CASES: CaseFixture[] = [
     outcomes: [{ big: '100%', value: 100 }, { big: 'Trusted human-in-the-loop AI' }, { big: 'Multi-unit enterprise scalability' }],
     next: { href: '/work/employee-experience', title: 'Employee Experience Platform' },
     callouts: ['Conversation Transcript', 'Score', 'Evaluation Report'],
+    calloutPos: [{ x: 25, y: 40 }, { x: 55, y: 16 }, { x: 70, y: 62 }],
     portrait: false,
     folds: 0,
   },
@@ -57,6 +60,7 @@ export const CASES: CaseFixture[] = [
     outcomes: [{ big: '~25%', value: 25 }, { big: '~30%', value: 30 }, { big: 'Scalable multi-persona foundation' }],
     next: { href: '/work/wiseway', title: 'WiseWay' },
     callouts: [],
+    calloutPos: [],
     portrait: false,
     folds: 0,
   },
@@ -76,6 +80,7 @@ export const CASES: CaseFixture[] = [
     outcomes: [{ big: 'Validated 3-step booking flow in usability testing' }, { big: '100%', value: 100 }, { big: 'End-to-end dual-sided prototype' }],
     next: { href: '/work/auto-qa', title: 'Auto QA' },
     callouts: [],
+    calloutPos: [],
     portrait: true,
     folds: 0,
   },
