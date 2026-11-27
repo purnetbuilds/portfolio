@@ -44,5 +44,13 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
     <Nav />
     <main id="main"><slot /></main>
     <Footer />
+    <script>
+      import { start } from '../motion/index';
+      let destroy = start();
+      addEventListener('pagehide', () => destroy());
+      addEventListener('pageshow', (e) => {
+        if ((e as PageTransitionEvent).persisted) destroy = start();
+      });
+    </script>
   </body>
 </html>

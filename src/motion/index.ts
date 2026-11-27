@@ -1,0 +1,37 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Draggable } from 'gsap/Draggable';
+import { InertiaPlugin } from 'gsap/InertiaPlugin';
+import { SplitText } from 'gsap/SplitText';
+import type { Destroy, MotionEnv, MotionInit } from './types';
+import { initNav } from './nav';
+
+gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
+
+const MODULES: MotionInit[] = [initNav];
+
+export function readEnv(): MotionEnv {
+  return {
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    coarse: matchMedia('(pointer: coarse)').matches || !matchMedia('(hover: hover)').matches,
+  };
+}
+
+export function start(): Destroy {
+  const env = readEnv();
+  const destroys: Destroy[] = [];
+  for (const init of MODULES) {
+    try {
+      destroys.push(init(env));
+    } catch (err) {
+      console.warn('[motion] init failed', err);
+    }
+  }
+  document.documentElement.classList.remove('motion-pending', 'hero-pending');
+  (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger };
+  return () => {
+    for (const d of destroys.splice(0).reverse()) {
+      try { d(); } catch (err) { console.warn('[motion] destroy failed', err); }
+    }
+  };
+}
