@@ -67,13 +67,22 @@ export const initCaseIndex: MotionInit = (env) => {
     // cross the 45% line); if the user interrupted the scroll, fall back to the computed section.
     const pair = target && pairs.find((p) => p.link === target);
     const atMax = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2;
+    // Landed = the section's top sits at its scroll-margin offset (where scrollIntoView puts it), or the page is
+    // at the very bottom and the target is the last section (which may be too short to reach the offset).
+    const offset = pair ? parseFloat(getComputedStyle(pair.section).scrollMarginTop) || 0 : 0;
     const landed = pair && (
-      Math.abs(pair.section.getBoundingClientRect().top) < window.innerHeight * 0.5 ||
+      Math.abs(pair.section.getBoundingClientRect().top - offset) <= 4 ||
       (atMax && pair === pairs[pairs.length - 1])
     );
-    if (landed) setActive(target); else sync();
+    if (landed) {
+      setActive(target);
+      // The forced item can go stale (a short section stays "active" while the user scrolls on):
+      // hand control back to the section triggers on the next user scroll.
+      window.addEventListener('scroll', onUserScroll, { passive: true, once: true });
+    } else sync();
     target = null;
   };
+  function onUserScroll() { sync(); }
   function onScroll() {
     window.clearTimeout(settleTimer);
     settleTimer = window.setTimeout(release, SETTLE);
@@ -93,6 +102,7 @@ export const initCaseIndex: MotionInit = (env) => {
     const pair = link && pairs.find((p) => p.link === link);
     if (!pair) return;
     e.preventDefault();
+    window.removeEventListener('scroll', onUserScroll);
     lock();
     target = pair.link;
     pair.section.scrollIntoView({ behavior, block: 'start' });
@@ -108,6 +118,7 @@ export const initCaseIndex: MotionInit = (env) => {
     window.clearTimeout(settleTimer);
     window.clearTimeout(maxTimer);
     window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('scroll', onUserScroll);
     triggers.forEach((t) => t.kill());
     pairs.forEach(({ link }) => link.removeAttribute('aria-current'));
   };

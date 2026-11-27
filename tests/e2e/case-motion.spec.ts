@@ -34,6 +34,27 @@ test.describe('case hero motion', () => {
     });
   }
 
+  test('the hero pan pauses while the hero is off screen and resumes when it returns', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const sel = '[data-motion="case-hero-pan"] img';
+    const paused = () => page.evaluate(() => {
+      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+      const t = g.globalTimeline.getChildren(true, true, false).find((x) => (x as unknown as { data?: unknown }).data === 'case-hero-pan');
+      return t ? t.paused() : null;
+    });
+    await expect.poll(() => gsapProp(page, sel, 'y'), { timeout: 4000 }).toBeLessThan(-1);
+    expect(await paused()).toBe(false);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(paused).toBe(true);
+    const frozen = await gsapProp(page, sel, 'y');
+    await page.waitForTimeout(400);
+    expect(await gsapProp(page, sel, 'y')).toBe(frozen); // y stopped changing
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(paused).toBe(false);
+    await expect.poll(() => gsapProp(page, sel, 'y')).not.toBe(frozen); // resumed
+  });
+
   test('a video hero plays in view, pauses off screen and does not pan', async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __play: number; __pause: number };
@@ -44,16 +65,17 @@ test.describe('case hero motion', () => {
     });
     await page.route(`**/work/${AUTO_QA.slug}/`, async (route) => {
       const res = await route.fetch();
+      // Keep the pan <img> and ADD the <video>: the video must win over the image, or the pan would still start.
       const html = (await res.text()).replace(
-        /<div class="case-hero__pan"[^>]*data-motion="case-hero-pan"[\s\S]*?<\/div>/,
-        '<video class="case-hero__video" data-motion="case-hero-video" muted playsinline loop></video>',
+        /(<div class="case-hero__pan"[^>]*data-motion="case-hero-pan"[\s\S]*?<\/div>)/,
+        '<video class="case-hero__video" data-motion="case-hero-video" muted playsinline loop></video>$1', // video first so it is in view
       );
       await route.fulfill({ response: res, body: html });
     });
     await page.goto(`/work/${AUTO_QA.slug}/`);
     await motionReady(page);
     expect(await page.locator('[data-motion="case-hero-video"]').count()).toBe(1);
-    expect(await page.locator('[data-motion="case-hero-pan"]').count()).toBe(0);
+    expect(await page.locator('[data-motion="case-hero-pan"] img').count()).toBe(1); // the pan image is still in the DOM
     const counts = () => page.evaluate(() => { const w = window as unknown as { __play: number; __pause: number }; return { play: w.__play, pause: w.__pause }; });
     await expect.poll(async () => (await counts()).play, { timeout: 5000 }).toBeGreaterThan(0);
     // No pan tween exists: wait past the 1s pan delay, then look for the tag.
@@ -75,7 +97,7 @@ test.describe('case hero motion', () => {
       await route.continue();
     });
     await page.goto(`/work/${AUTO_QA.slug}`, { waitUntil: 'commit' });
-    await page.waitForTimeout(3000);
+    await page.waitForFunction(() => document.documentElement.dataset.motionTimedOut === '1');
     const samples = await page.evaluate(async () => {
       const out: number[] = [];
       const t0 = performance.now();
@@ -290,6 +312,19 @@ test.describe('case index', () => {
     expect(await current()).toEqual(['Outcome']);
   });
 
+  test('a forced item hands back to the section in view on the next scroll', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const current = () => page.locator('[data-motion="case-index-link"][aria-current="true"]').allTextContents();
+    await scrollTrace(page, 'Problem', 1200);
+    await page.waitForTimeout(400); // lock released
+    expect(await current()).toEqual(['Problem']); // the short section stays forced
+    await page.mouse.wheel(0, 600);
+    // Problem is short: 600px further down, a different section is in view.
+    await expect.poll(async () => (await current())[0], { timeout: 3000 }).not.toBe('Problem');
+    expect((await current()).length).toBe(1);
+  });
+
   test('clicking an item scrolls smoothly to its section and marks it active', async ({ page }) => {
     await page.goto(`/work/${AUTO_QA.slug}`);
     await motionReady(page);
@@ -389,6 +424,7 @@ test.describe('case reveal and index with reduced motion', () => {
     const ys = await scrollTrace(page, 'Outcome', 300);
     expect(new Set(ys).size).toBeLessThanOrEqual(2);
     expect((await page.locator('#outcome').boundingBox())!.y).toBeLessThan(200);
+    await expect(page.locator('[data-motion="case-index-link"][aria-current="true"]')).toHaveText('Outcome');
   });
 });
 
