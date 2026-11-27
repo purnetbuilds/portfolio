@@ -16,6 +16,7 @@ export const initNav: MotionInit = (env) => {
     start: 0,
     end: 'max',
     onUpdate: (self) => {
+      if (nav.contains(document.activeElement)) return setVisible(true);
       if (menuOpen() || self.scroll() < 120) return setVisible(true);
       setVisible(self.direction !== 1);
     },
