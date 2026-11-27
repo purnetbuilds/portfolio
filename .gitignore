@@ -1,14 +1,23 @@
 .claude/
 .DS_Store
-assets/.DS_Store
-assets/Thumbnails/.DS_Store
-assets/Mockups/.agents/
-assets/Mockups/skills-lock.json
+**/.DS_Store
+public/assets/Mockups/.agents/
+public/assets/Mockups/skills-lock.json
 node_modules/
 .vercel
 
 # Local-only image masters (originals of EX-opt/QA-opt)
-assets/Uncompressed images/
+design-masters/
 
 # Stray export, intentionally untracked
-assets/ChatGPT Image *.png
+public/assets/ChatGPT Image *.png
+
+# Build + test output
+dist/
+.astro/
+test-results/
+playwright-report/
+.lighthouse/
+
+# Agent scratch (progress ledger, task briefs)
+.superpowers/
