@@ -73,6 +73,6 @@
     --fs-case-body: 17px;
     --fs-outcome: 44px;
     --nav-h: 64px;
-    --case-index-h: 56px; /* sticky chip row height; CaseIndex sets it, CaseSection scroll-margin uses it */
+    --case-index-h: 56px; /* sticky chip row min-height; defined here, consumed by CaseIndex (mobile row) and CaseSection (scroll-margin) */
   }
 }

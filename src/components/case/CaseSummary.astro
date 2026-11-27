@@ -8,7 +8,7 @@ const rows = [
 ];
 ---
 <div class="summary">
-  <aside class="summary__card" aria-labelledby="summary-card-title">
+  <div class="summary__card" role="group" aria-labelledby="summary-card-title">
     <p id="summary-card-title" class="label">In 20 seconds</p>
     <dl class="summary__rows">
       {rows.map((r) => (
@@ -18,7 +18,7 @@ const rows = [
         </div>
       ))}
     </dl>
-  </aside>
+  </div>
   <p class="summary__overview">{overview}</p>
 </div>
 

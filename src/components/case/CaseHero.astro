@@ -26,7 +26,7 @@ const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
       <p class="case-hero__eyebrow label" data-motion="case-hero-text">{eyebrow}</p>
       <h1 id="case-title" class="case-hero__title" data-motion="case-hero-text">{title}</h1>
       <p class="case-hero__answer" data-motion="case-hero-text">{answer}</p>
-      <ul class="case-hero__chips" aria-label="Role, company and year">
+      <ul class="case-hero__chips" aria-label="Project details">
         {chips.map((c) => <li class="chip case-hero__chip" data-motion="case-hero-chip">{c}</li>)}
       </ul>
       <ul class="case-hero__scope" aria-label="Scope">
@@ -107,7 +107,7 @@ const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
   .case-hero__media {
     align-self: end; overflow: hidden;
     background: var(--surface);
-    box-shadow: 0 -12px 40px rgba(27, 27, 26, 0.12);
+    box-shadow: 0 -12px 40px var(--shot-shadow);
   }
   .case-hero__media--screen { aspect-ratio: 16 / 10; border-radius: 16px 16px 0 0; }
   /* 140% wide so the screenshot is taller than its window: the pan has room to travel. */

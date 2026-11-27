@@ -28,7 +28,7 @@ const { items } = Astro.props;
   @media (max-width: 639px) {
     .case-index {
       top: var(--nav-h); z-index: 40;
-      box-sizing: border-box; height: var(--case-index-h); display: flex; align-items: center;
+      box-sizing: border-box; min-height: var(--case-index-h); display: flex; align-items: center;
       margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter);
       background: var(--bg); border-bottom: 1px solid var(--line);
     }

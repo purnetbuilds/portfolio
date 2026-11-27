@@ -119,14 +119,26 @@ test.describe('hero motion', () => {
   });
 });
 
+/** Samples every frame until a tile is strictly mid-entrance: 0 < opacity < 1, or 0 < |y| < 24. */
+async function expectMidFade(page: import('@playwright/test').Page) {
+  await expect.poll(
+    () => page.locator('[data-motion="tile"]').evaluateAll((els) => {
+      const g = (window as unknown as { __motion?: { gsap: typeof import('gsap').gsap } }).__motion?.gsap;
+      return els.some((el) => {
+        const o = parseFloat(getComputedStyle(el).opacity);
+        const y = g ? Math.abs(Number(g.getProperty(el, 'y'))) : 0;
+        return (o > 0 && o < 1) || (y > 0 && y < 24);
+      });
+    }),
+    { timeout: 3000, intervals: [16, 16, 32, 50] },
+  ).toBe(true);
+}
+
 test.describe('tile motion', () => {
   test('entrance plays on the first visit and ends fully visible', async ({ page }) => {
     await page.goto('/');
-    // Proof the entrance ran: some tile is mid-fade at some point.
-    await expect.poll(
-      () => page.locator('[data-motion="tile"]').evaluateAll((els) => els.some((el) => parseFloat(getComputedStyle(el).opacity) < 1)),
-      { timeout: 2000, intervals: [16, 16, 32, 50] },
-    ).toBe(true);
+    // Proof the entrance ran: some tile is caught mid-fade (strictly between hidden and shown) or mid-slide.
+    await expectMidFade(page);
     await page.locator('[data-motion="tile"]').last().scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator('[data-motion="tile"]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).join(','))).toBe('1,1,1,1');
     expect(await page.evaluate(() => sessionStorage.getItem('pm-tiles-played'))).toBe('1');
@@ -167,17 +179,14 @@ test.describe('tile motion', () => {
     await expectNoEntrance(page);
   });
 
-  test('a fresh session plays the entrance again', async ({ page, browser }) => {
+  test('a fresh session plays the entrance again', async ({ page, browser }, info) => {
     await page.goto('/');
     await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
-    const ctx = await browser.newContext(); // new context = new sessionStorage
+    const { viewport, isMobile, hasTouch } = info.project.use;
+    const ctx = await browser.newContext({ viewport, isMobile, hasTouch }); // new context = new sessionStorage
     const fresh = await ctx.newPage();
     await fresh.goto(new URL('/', page.url()).href);
-    expect(await fresh.evaluate(() => document.documentElement.classList.contains('tiles-pending') || sessionStorage.getItem('pm-tiles-played') === '1')).toBe(true);
-    await expect.poll(
-      () => fresh.locator('[data-motion="tile"]').evaluateAll((els) => els.some((el) => parseFloat(getComputedStyle(el).opacity) < 1)),
-      { timeout: 2000, intervals: [16, 16, 32, 50] },
-    ).toBe(true);
+    await expectMidFade(fresh);
     await ctx.close();
   });
 
