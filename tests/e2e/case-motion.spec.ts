@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { activeTweens, collectErrors, gsapProp, motionReady } from './helpers';
 import { CASES } from './cases';
 
@@ -147,5 +147,124 @@ test.describe('case study with reduced motion', () => {
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
     expect(opacities.length).toBeGreaterThan(0);
     expect(opacities.every((o) => o === '1')).toBe(true);
+  });
+});
+
+/** Records window.scrollY on every frame for `ms` after clicking the index link `label` (clicked in-page). */
+async function scrollTrace(page: Page, label: string, ms = 1000): Promise<number[]> {
+  return page.evaluate(async ([text, duration]) => {
+    const link = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-motion="case-index-link"]'))
+      .find((a) => a.textContent === text)!;
+    const ys: number[] = [window.scrollY];
+    link.click();
+    const t0 = performance.now();
+    while (performance.now() - t0 < Number(duration)) {
+      await new Promise((r) => requestAnimationFrame(r));
+      ys.push(window.scrollY);
+    }
+    return ys;
+  }, [label, String(ms)] as const);
+}
+
+test.describe('case index', () => {
+  test('active item follows the section in view', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const current = () => page.locator('[data-motion="case-index-link"][aria-current="true"]').allTextContents();
+    expect(await current()).toEqual([]); // hero in view: nothing active yet
+    await page.locator('#summary').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect.poll(current).toEqual(['Summary']);
+    await page.locator('#decision-2').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect.poll(current).toEqual([AUTO_QA.index[3]]);
+    await page.locator('#outcome').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect.poll(current).toEqual(['Outcome']);
+  });
+
+  test('clicking an item scrolls smoothly to its section and marks it active', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const target = page.locator('#decision-4');
+    expect((await target.boundingBox())!.y).toBeGreaterThan(900);
+    const ys = await scrollTrace(page, AUTO_QA.index[5]);
+    // Smooth: several distinct intermediate positions, not a single jump.
+    expect(new Set(ys).size).toBeGreaterThan(5);
+    await expect.poll(async () => (await target.boundingBox())!.y).toBeLessThan(200);
+    expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+    await expect(page).toHaveURL(/#decision-4$/);
+    await expect(page.locator('[data-motion="case-index-link"][aria-current="true"]')).toHaveText(AUTO_QA.index[5]);
+  });
+
+  test('keyboard: Enter on an index link moves to the section', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const link = page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Outcome' });
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#outcome')).toBeFocused();
+    await expect.poll(async () => (await page.locator('#outcome').boundingBox())!.y).toBeLessThan(200);
+  });
+});
+
+test.describe('case reveal', () => {
+  test('decision visuals rise in on scroll and callouts pop in after them', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const visual = '#decision-1 [data-motion="case-visual"]';
+    const dot = '#decision-1 [data-motion="callout"]';
+    expect(await gsapProp(page, visual, 'opacity')).toBe(0);
+    expect(await gsapProp(page, visual, 'y')).toBe(24);
+    expect(await gsapProp(page, dot, 'scale')).toBe(0);
+    await page.locator(visual).scrollIntoViewIfNeeded();
+    await expect.poll(() => gsapProp(page, visual, 'opacity')).toBe(1);
+    expect(await gsapProp(page, visual, 'y')).toBe(0);
+    for (let i = 0; i < AUTO_QA.callouts.length; i++) {
+      await expect.poll(() => gsapProp(page, dot, 'scale', i)).toBe(1);
+    }
+  });
+
+  test('outcome values count up once on scroll-in and end at the stated number', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const count = page.locator('#outcome [data-motion="outcome-count"]').first();
+    expect(await count.textContent()).toBe('100');
+    await count.scrollIntoViewIfNeeded();
+    await expect.poll(async () => Number(await count.textContent()), { intervals: [16, 16, 32, 50], timeout: 2000 }).toBeLessThan(100);
+    await expect.poll(() => count.textContent(), { timeout: 3000 }).toBe('100');
+    await page.locator('#summary').scrollIntoViewIfNeeded();
+    await count.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await count.textContent()).toBe('100'); // once: no second count
+  });
+
+  for (const c of CASES) {
+    test(`${c.slug}: every outcome value ends at its stated number`, async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      await page.locator('#outcome').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('#outcome [data-outcome-big]').allTextContents(), { timeout: 3000 })
+        .toEqual(c.outcomes.map((o) => o.big));
+    });
+  }
+});
+
+test.describe('case reveal and index with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('visuals are visible and values final without scrolling animation', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    await page.locator('#outcome').scrollIntoViewIfNeeded();
+    expect(await page.locator('#outcome [data-outcome-big]').allTextContents()).toEqual(AUTO_QA.outcomes.map((o) => o.big));
+    expect(await activeTweens(page)).toBe(0);
+    const hidden = await page.locator('[data-motion="case-visual"], [data-motion="callout"]').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+    expect(hidden).toBe(0);
+  });
+
+  test('index click jumps instantly', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const ys = await scrollTrace(page, 'Outcome', 300);
+    expect(new Set(ys).size).toBeLessThanOrEqual(2);
+    expect((await page.locator('#outcome').boundingBox())!.y).toBeLessThan(200);
   });
 });

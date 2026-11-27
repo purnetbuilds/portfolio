@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { countUp } from './count-up';
 import { tiltFromPointer } from './math';
 import type { Destroy, MotionInit } from './types';
 
@@ -32,11 +33,7 @@ function tileHover(tile: HTMLElement, allowTilt: boolean): TileHover {
       if (arrow) gsap.to(arrow, { rotation: 45, duration: 0.35, ease: 'back.out(2)', overwrite: 'auto' });
       if (count && countable) {
         countTween?.kill();
-        const o = { v: 0 };
-        countTween = gsap.to(o, {
-          v: target, duration: 0.7, data: COUNT_TAG, ease: 'power2.out',
-          onUpdate: () => { count.textContent = String(Math.round(o.v)); },
-        });
+        countTween = countUp(count, target, { duration: 0.7, tag: COUNT_TAG });
       }
     },
     leave() {

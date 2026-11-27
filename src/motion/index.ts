@@ -11,11 +11,16 @@ import { initBuilds } from './builds-drag';
 import { initMagnetic } from './magnetic';
 import { initFooter } from './footer';
 import { initCaseHero } from './case-hero';
+import { initCaseIndex } from './case-index';
+import { initCaseReveal } from './case-reveal';
 import { playInView } from './video';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter, initCaseHero];
+const MODULES: MotionInit[] = [
+  initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter,
+  initCaseHero, initCaseIndex, initCaseReveal,
+];
 
 export function readEnv(): MotionEnv {
   return {

@@ -75,7 +75,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .motion-pending [data-motion="tile"],
 .motion-pending [data-motion="case-hero-text"],
 .motion-pending [data-motion="case-hero-chip"],
-.motion-pending [data-motion="case-hero-media"] { opacity: 0; }
+.motion-pending [data-motion="case-hero-media"],
+.motion-pending [data-motion="case-visual"] { opacity: 0; }
 
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) {

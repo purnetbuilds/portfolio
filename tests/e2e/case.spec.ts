@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { collectErrors } from './helpers';
+import { collectErrors, gsapProp, motionReady } from './helpers';
 import { CASES } from './cases';
 
 for (const c of CASES) {
@@ -131,6 +131,12 @@ for (const c of CASES) {
       await expect(dots).toHaveText(c.callouts.map((_, i) => String(i + 1)));
       await expect(visual.locator('[data-motion="callout-legend"] li')).toHaveText(c.callouts.map((t, i) => `${i + 1}${t}`));
       await visual.scrollIntoViewIfNeeded();
+      // Measure at rest: wait for the scroll reveal (rise and dot pop) to finish.
+      await motionReady(page);
+      await expect.poll(() => gsapProp(page, '#decision-1 [data-motion="case-visual"]', 'y')).toBe(0);
+      for (let i = 0; i < c.callouts.length; i++) {
+        await expect.poll(() => gsapProp(page, '#decision-1 [data-motion="callout"]', 'scale', i)).toBe(1);
+      }
       const shot = (await visual.locator('.visual__shot').boundingBox())!;
       const centres: { x: number; y: number }[] = [];
       for (const [i, dot] of (await dots.all()).entries()) {
