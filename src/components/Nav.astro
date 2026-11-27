@@ -34,15 +34,30 @@ const links = [
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   if (toggle && menu) {
+    const desktop = window.matchMedia('(min-width: 640px)');
+    const inertTargets = () => document.querySelectorAll<HTMLElement>('#main, footer, .skip-link');
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const set = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       toggle.textContent = open ? 'Close' : 'Menu';
       menu.hidden = !open;
       document.body.style.overflow = open ? 'hidden' : '';
+      inertTargets().forEach((el) => { el.toggleAttribute('inert', open); });
     };
-    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
-    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    const close = (returnFocus: boolean) => {
+      set(false);
+      if (returnFocus) toggle.focus();
+    };
+    toggle.addEventListener('click', () => {
+      if (isOpen()) close(true);
+      else {
+        set(true);
+        menu.querySelector<HTMLElement>('a')?.focus();
+      }
+    });
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) close(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) close(true); });
+    desktop.addEventListener('change', (e) => { if (e.matches && isOpen()) close(false); });
   }
 </script>
 
