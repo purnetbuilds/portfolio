@@ -10,7 +10,11 @@ const Wrapper = p.href ? 'a' : 'div';
 ---
 <article class={`tile tile--${p.tile}`} data-motion="tile">
   <Wrapper class="tile__link" href={p.href}>
-    <div class="tile__media" data-motion="tile-media">
+    <div
+      class="tile__media"
+      data-motion="tile-media"
+      style={p.href ? `view-transition-name: work-${p.id}` : undefined}
+    >
       {m && (
         <span class="tile__metric" data-motion="tile-metric">{m.value === undefined
           ? m.label

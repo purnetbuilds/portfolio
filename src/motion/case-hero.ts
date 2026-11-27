@@ -13,17 +13,30 @@ export const initCaseHero: MotionInit = (env) => {
   const media = root.querySelector<HTMLElement>('[data-motion="case-hero-media"]');
   const img = root.querySelector<HTMLElement>('[data-motion="case-hero-pan"] img');
   const video = root.querySelector<HTMLVideoElement>('[data-motion="case-hero-video"]');
+  const doc = document.documentElement;
   const cleanups: Destroy[] = [];
   const ctx = gsap.context(() => {}, root);
+
+  // Arriving through the tile -> hero view transition: the media must stay in place for the new-page snapshot.
+  const viaTransition = () => doc.classList.contains('vt-arrival');
 
   if (!env.revealed) {
     ctx.add(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
         .from(text, { y: 24, opacity: 0, duration: 0.6, stagger: 0.08 })
         .from(chips, { x: -16, opacity: 0, duration: 0.4, stagger: 0.04 }, '-=0.35');
-      if (media) tl.from(media, { y: 80, opacity: 0, duration: 0.9 }, 0.05);
+      if (media && !viaTransition()) tl.from(media, { y: 80, opacity: 0, duration: 0.9 }, 0.05);
     });
   }
+
+  // pagereveal can fire after init (deferred module scripts). If it brings a view transition, undo the media entrance.
+  const onReveal = (e: Event) => {
+    if (!media || !(e as Event & { viewTransition?: unknown }).viewTransition) return;
+    gsap.killTweensOf(media);
+    gsap.set(media, { clearProps: 'transform,opacity' });
+  };
+  window.addEventListener('pagereveal', onReveal);
+  cleanups.push(() => window.removeEventListener('pagereveal', onReveal));
 
   if (video) {
     cleanups.push(playInView([video]));

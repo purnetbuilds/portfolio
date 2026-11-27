@@ -33,12 +33,15 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           var d = document.documentElement;
           d.classList.add('motion-pending');
+          // Tile → case hero view transition: keep the hero media visible for the new page's snapshot.
+          addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('vt-arrival'); });
           window.__motionRevealTimer = setTimeout(function () {
             d.dataset.motionTimedOut = '1';
-            d.classList.remove('motion-pending', 'hero-pending');
+            d.classList.remove('motion-pending', 'hero-pending', 'tiles-pending');
           }, 2500);
           try {
             if (!sessionStorage.getItem('pm-hero-played')) d.classList.add('hero-pending');
+            if (!sessionStorage.getItem('pm-tiles-played')) d.classList.add('tiles-pending');
           } catch (e) {}
         } catch (e) {}
       })();

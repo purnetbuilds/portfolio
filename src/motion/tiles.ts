@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { countUp } from './count-up';
 import { tiltFromPointer } from './math';
+import { markFlag, readFlag } from './session';
 import type { Destroy, MotionInit } from './types';
 
 interface TileHover { enter(): void; leave(): void; move(e: PointerEvent): void; kill(): void }
@@ -9,6 +10,7 @@ interface TileHover { enter(): void; leave(): void; move(e: PointerEvent): void;
 // Tween markers so tests can tell tile-owned target-less tweens from anything else.
 const COUNT_TAG = 'tile-count';
 const LEAVE_TAG = 'tile-hover-leave';
+const PLAYED_KEY = 'pm-tiles-played';
 
 function tileHover(tile: HTMLElement, allowTilt: boolean): TileHover {
   const media = tile.querySelector<HTMLElement>('[data-motion="tile-media"]');
@@ -69,13 +71,17 @@ export const initTiles: MotionInit = (env) => {
 
   const cleanups: Destroy[] = [];
   const ctx = gsap.context(() => {
-    // Already revealed (late bundle after the safety timeout): don't re-hide and replay.
-    if (!env.revealed) {
+    // Entrance plays once per session. Skip it when already revealed (late bundle after the safety timeout)
+    // or already played this session: the tiles then render in place.
+    if (!env.revealed && !readFlag(PLAYED_KEY)) {
       gsap.set(tiles, { y: 24, opacity: 0 });
       ScrollTrigger.batch(tiles, {
         start: 'top 92%',
         once: true,
-        onEnter: (batch) => gsap.to(batch, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08 }),
+        onEnter: (batch) => {
+          markFlag(PLAYED_KEY);
+          gsap.to(batch, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08 });
+        },
       });
     }
 

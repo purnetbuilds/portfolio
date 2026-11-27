@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { activeTweens, collectErrors } from './helpers';
+import { activeTweens, collectErrors, motionReady } from './helpers';
 
 test('motion boots without console errors and clears pending classes', async ({ page }) => {
   const errors = collectErrors(page);
@@ -120,10 +120,76 @@ test.describe('hero motion', () => {
 });
 
 test.describe('tile motion', () => {
-  test('tiles fade in on scroll and end fully visible', async ({ page }) => {
+  test('entrance plays on the first visit and ends fully visible', async ({ page }) => {
     await page.goto('/');
+    // Proof the entrance ran: some tile is mid-fade at some point.
+    await expect.poll(
+      () => page.locator('[data-motion="tile"]').evaluateAll((els) => els.some((el) => parseFloat(getComputedStyle(el).opacity) < 1)),
+      { timeout: 2000, intervals: [16, 16, 32, 50] },
+    ).toBe(true);
     await page.locator('[data-motion="tile"]').last().scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator('[data-motion="tile"]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).join(','))).toBe('1,1,1,1');
+    expect(await page.evaluate(() => sessionStorage.getItem('pm-tiles-played'))).toBe('1');
+  });
+
+  // Scroll through the grid sampling every frame: no tile may dip below full opacity or move.
+  async function expectNoEntrance(page: import('@playwright/test').Page) {
+    expect(await page.evaluate(() => document.documentElement.classList.contains('tiles-pending'))).toBe(false);
+    await motionReady(page);
+    const samples = await page.evaluate(async () => {
+      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+      const tiles = Array.from(document.querySelectorAll('[data-motion="tile"]'));
+      const out: { opacity: number; y: number }[] = [];
+      const t0 = performance.now();
+      tiles[tiles.length - 1].scrollIntoView({ block: 'end' });
+      while (performance.now() - t0 < 1200) {
+        for (const t of tiles) out.push({ opacity: parseFloat(getComputedStyle(t).opacity), y: Number(g.getProperty(t, 'y')) });
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      return out;
+    });
+    expect(samples.length).toBeGreaterThan(40);
+    expect(Math.min(...samples.map((s) => s.opacity))).toBe(1);
+    expect(Math.max(...samples.map((s) => Math.abs(s.y)))).toBe(0);
+  }
+
+  test('entrance does not replay on a second visit in the same session', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
+    await page.goto('/');
+    await expectNoEntrance(page);
+  });
+
+  test('entrance does not replay on reload in the same session', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
+    await page.reload();
+    await expectNoEntrance(page);
+  });
+
+  test('a fresh session plays the entrance again', async ({ page, browser }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
+    const ctx = await browser.newContext(); // new context = new sessionStorage
+    const fresh = await ctx.newPage();
+    await fresh.goto(new URL('/', page.url()).href);
+    expect(await fresh.evaluate(() => document.documentElement.classList.contains('tiles-pending') || sessionStorage.getItem('pm-tiles-played') === '1')).toBe(true);
+    await expect.poll(
+      () => fresh.locator('[data-motion="tile"]').evaluateAll((els) => els.some((el) => parseFloat(getComputedStyle(el).opacity) < 1)),
+      { timeout: 2000, intervals: [16, 16, 32, 50] },
+    ).toBe(true);
+    await ctx.close();
+  });
+
+  test('back from a case page leaves the tiles visible with no replay', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
+    await page.locator('[data-motion="tile"]').first().getByRole('link').click();
+    await page.waitForURL(/\/work\/auto-qa\/?$/);
+    await page.goBack();
+    await page.waitForURL((u) => u.pathname === '/');
+    await expectNoEntrance(page);
   });
 
   test('hover rotates the arrow and counts the metric up', async ({ page }, info) => {

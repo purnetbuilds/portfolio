@@ -391,3 +391,32 @@ test.describe('case reveal and index with reduced motion', () => {
     expect((await page.locator('#outcome').boundingBox())!.y).toBeLessThan(200);
   });
 });
+
+test.describe('tile → hero view transition', () => {
+  test('tile media and case hero media share a view-transition name', async ({ page }) => {
+    await page.goto('/');
+    for (const c of CASES) {
+      await expect(page.locator(`[data-motion="tile"] a[href="/work/${c.slug}"] [data-motion="tile-media"]`))
+        .toHaveCSS('view-transition-name', `work-${c.slug}`);
+    }
+    for (const c of CASES) {
+      await page.goto(`/work/${c.slug}`);
+      await expect(page.locator('[data-motion="case-hero-media"]')).toHaveCSS('view-transition-name', `work-${c.slug}`);
+    }
+  });
+
+  test('arriving from a tile keeps the hero media in place (no entrance under the morph)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    await motionReady(page);
+    await page.locator('[data-motion="tile"]').first().getByRole('link').click();
+    await page.waitForURL(/\/work\/auto-qa\/?$/);
+    await motionReady(page);
+    // Chromium supports cross-document view transitions: the head script marks the arrival on pagereveal.
+    expect(await page.evaluate(() => document.documentElement.classList.contains('vt-arrival'))).toBe(true);
+    // No media entrance ran under the morph: at rest straight away, while the text entrance still plays.
+    expect(await gsapProp(page, '[data-motion="case-hero-media"]', 'opacity')).toBe(1);
+    expect(await gsapProp(page, '[data-motion="case-hero-media"]', 'y')).toBe(0);
+    await expect(page.locator('[data-motion="case-hero-media"]')).toHaveCSS('opacity', '1');
+  });
+});

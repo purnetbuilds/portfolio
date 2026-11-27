@@ -1,16 +1,12 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { iconDrift } from './math';
+import { markFlag, readFlag } from './session';
 import type { Destroy, MotionInit } from './types';
 
 const PLAYED_KEY = 'pm-hero-played';
-
-function readPlayed(): boolean {
-  try { return sessionStorage.getItem(PLAYED_KEY) === '1'; } catch { return false; }
-}
-function markPlayed() {
-  try { sessionStorage.setItem(PLAYED_KEY, '1'); } catch { /* storage blocked: entrance replays, harmless */ }
-}
+const readPlayed = () => readFlag(PLAYED_KEY);
+const markPlayed = () => markFlag(PLAYED_KEY);
 
 function idle(root: HTMLElement): Destroy {
   const icons = Array.from(root.querySelectorAll<HTMLElement>('[data-motion="hero-icon"]'));

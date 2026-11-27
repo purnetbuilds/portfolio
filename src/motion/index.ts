@@ -43,7 +43,7 @@ export function start(): Destroy {
       console.warn('[motion] init failed', err);
     }
   }
-  document.documentElement.classList.remove('motion-pending', 'hero-pending');
+  document.documentElement.classList.remove('motion-pending', 'hero-pending', 'tiles-pending');
   // Test hook only: exposed solely under automation (Playwright sets navigator.webdriver) so visitors get no global.
   if (navigator.webdriver) (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger, playInView };
   return () => {
