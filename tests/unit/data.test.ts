@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { projects, metricText } from '../../src/data/projects';
+import { builds } from '../../src/data/builds';
+
+describe('projects', () => {
+  it('has the four tiles in spec order', () => {
+    expect(projects.map((p) => [p.index, p.title])).toEqual([
+      ['01', 'Auto QA'],
+      ['02', 'Employee Experience'],
+      ['03', 'WiseWay'],
+      ['04', 'Website Redesign'],
+    ]);
+  });
+
+  it('renders spec chip text, with no chip on tile 04', () => {
+    expect(projects.map((p) => (p.metric ? metricText(p.metric) : null))).toEqual([
+      '100% WORKFLOW ADOPTION',
+      '~25% TEAM EFFICIENCY',
+      'ACADEMIC CASE STUDY',
+      null,
+    ]);
+  });
+
+  it('links to legacy case studies; tile 04 is coming soon with no link', () => {
+    expect(projects.map((p) => p.href)).toEqual([
+      '/work/auto-qa.html',
+      '/work/employee-experience.html',
+      '/work/wiseway.html',
+      undefined,
+    ]);
+    expect(projects[3].note).toBe('Case study coming soon');
+  });
+
+  it('has spec tags and tile colors', () => {
+    expect(projects.map((p) => p.tags)).toEqual([
+      ['Enterprise SaaS', 'Human-in-the-loop'],
+      ['Autonomous Workflows', 'LLM Architecture', 'Multi-persona'],
+      ['Mobile UX', 'Senior-focused', 'Cognitive ease'],
+      ['Complex IA', 'Cross-Platform UX'],
+    ]);
+    expect(projects.map((p) => p.tile)).toEqual(['butter', 'peach', 'blush', 'sand']);
+  });
+
+  it('gives every image alt text', () => {
+    for (const p of projects) expect(p.imageAlt.length).toBeGreaterThan(10);
+  });
+});
+
+describe('builds', () => {
+  it('lists Calora, PCA, SpendSmart, then How I build', () => {
+    expect(builds.map((b) => b.id)).toEqual(['calora', 'pca', 'spendsmart', 'how-i-build']);
+  });
+
+  it('links each app to its legacy Build Lab page', () => {
+    const apps = builds.filter((b) => b.kind === 'app');
+    expect(apps.map((b) => b.href)).toEqual([
+      '/build-lab/calora.html',
+      '/build-lab/pca.html',
+      '/build-lab/spendsmart.html',
+    ]);
+    expect(apps.map((b) => b.color)).toEqual(['sage', 'plum', 'orange']);
+  });
+
+  it('makes How I build informational with the four tools', () => {
+    const card = builds.find((b) => b.kind === 'process');
+    expect(card && 'href' in card).toBe(false);
+    expect(card?.steps).toEqual(['Claude Code', 'Figma', 'GitHub', 'Vercel']);
+  });
+});
