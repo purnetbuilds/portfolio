@@ -78,10 +78,13 @@ const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, wid
     border-radius: 10px; box-shadow: 0 12px 32px var(--shot-shadow);
   }
   .visual__shot :global(img) { display: block; width: 100%; height: auto; }
+  .visual__frame--phone { container-type: inline-size; }
+  /* 5px / 30px on the 290px desktop phone; on a narrower frame the phone shrinks and its frame shrinks with it. */
   .visual__frame--phone .visual__shot {
-    width: min(290px, 100%); margin-inline: auto;
-    border: 5px solid var(--ink); border-radius: 30px;
+    width: min(290px, 100cqw); margin-inline: auto;
+    padding: min(5px, 1.724cqw); background: var(--ink); border-radius: min(30px, 10.345cqw); /* padding, not border: see WorkTile */
   }
+  .visual__frame--phone .visual__shot :global(img) { border-radius: min(25px, 8.62cqw); }
   .visual__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .visual__half { padding: var(--s-2); border-radius: var(--radius-card); }
   .visual__half :global(img) { width: 100%; height: auto; border-radius: 8px; }

@@ -46,6 +46,7 @@ const Wrapper = p.href ? 'a' : 'div';
   .tile__media {
     position: relative; display: grid; place-items: center;
     aspect-ratio: 628 / 378; overflow: hidden;
+    container-type: inline-size; /* the phone frame's border and radius scale with the tile (cqw) */
     border-radius: var(--radius-tile);
   }
   .tile--butter .tile__media { background: var(--tile-butter); }
@@ -62,8 +63,10 @@ const Wrapper = p.href ? 'a' : 'div';
   .tile__screen { overflow: hidden; box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12); }
   .tile__screen--screen { width: 81.5%; aspect-ratio: 16 / 9; border-radius: 10px; }
   .tile__screen--screen :global(img) { width: 100%; height: auto; transform-origin: 50% 0; }
-  .tile__screen--phone { height: 81%; aspect-ratio: 521 / 1128; border: 5px solid var(--ink); border-radius: 26px; }
-  .tile__screen--phone :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* The bezel is padding on an ink background, not a border: Chrome snaps border widths to whole device
+     pixels, so a border could not scale smoothly with the tile. 5px / 26px at the 628px desktop tile (0.8cqw / 4.14cqw). */
+  .tile__screen--phone { height: 81%; aspect-ratio: 521 / 1128; padding: 0.8cqw; background: var(--ink); border-radius: 4.14cqw; }
+  .tile__screen--phone :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 3.34cqw; }
   .tile__head { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--s-2); }
   .tile__title { font-size: var(--fs-tile); font-weight: 500; letter-spacing: -0.01em; }
   .tile__arrow { display: inline-block; font-size: 24px; line-height: 1; }
