@@ -35,11 +35,14 @@ for (const path of CASE_PAGES) {
 test('contact page case-study links resolve to the new case pages', async ({ page, request }) => {
   await page.goto('/contact.html');
   const hrefs = await page.locator('a[href*="work/"]').evaluateAll((els) => els.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs).toHaveLength(3);
-  for (const href of hrefs) {
+  expect(hrefs.map((h) => new URL(h).pathname)).toEqual(['/work/employee-experience', '/work/auto-qa', '/work/wiseway']);
+  const titles = ['Employee Experience Platform', 'Auto QA', 'WiseWay'];
+  for (const [i, href] of hrefs.entries()) {
     const res = await request.get(href);
     expect(res.status(), href).toBe(200);
-    expect(await res.text(), href).toContain('data-motion="case-hero"');
+    const body = await res.text();
+    expect(body, href).toContain('data-motion="case-hero"');
+    expect(body, href).toMatch(new RegExp(`<h1[^>]*>[^]*?${titles[i]}`));
   }
 });
 

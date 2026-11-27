@@ -10,10 +10,12 @@ import { initTiles } from './tiles';
 import { initBuilds } from './builds-drag';
 import { initMagnetic } from './magnetic';
 import { initFooter } from './footer';
+import { initCaseHero } from './case-hero';
+import { playInView } from './video';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter];
+const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter, initCaseHero];
 
 export function readEnv(): MotionEnv {
   return {
@@ -38,7 +40,7 @@ export function start(): Destroy {
   }
   document.documentElement.classList.remove('motion-pending', 'hero-pending');
   // Test hook only: exposed solely under automation (Playwright sets navigator.webdriver) so visitors get no global.
-  if (navigator.webdriver) (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger };
+  if (navigator.webdriver) (window as unknown as { __motion?: unknown }).__motion = { gsap, ScrollTrigger, playInView };
   return () => {
     for (const d of destroys.splice(0).reverse()) {
       try { d(); } catch (err) { console.warn('[motion] destroy failed', err); }

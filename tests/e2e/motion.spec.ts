@@ -1,21 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { collectErrors } from './helpers';
-
-async function activeTweens(page: Page, excludeSelector?: string): Promise<number> {
-  return page.evaluate((exclude) => {
-    const m = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion;
-    return m.gsap.globalTimeline.getChildren(true, true, false).filter((t) => {
-      if (!t.isActive()) return false;
-      if (!exclude) return true;
-      const targets = ((t as unknown as { targets?: () => unknown[] }).targets?.() ?? []);
-      // Ignore only the tile module's own tweens: tagged count-up proxy / hover-leave timers, or tweens whose Element targets all sit inside the excluded selector.
-      const data = (t as unknown as { data?: unknown }).data;
-      if (data === 'tile-count' || data === 'tile-hover-leave') return false;
-      const els = targets.filter((x): x is Element => x instanceof Element);
-      return !(els.length > 0 && els.length === targets.length && els.every((x) => x.closest(exclude)));
-    }).length;
-  }, excludeSelector);
-}
+import { test, expect } from '@playwright/test';
+import { activeTweens, collectErrors, motionReady } from './helpers';
 
 test('motion boots without console errors and clears pending classes', async ({ page }) => {
   const errors = collectErrors(page);

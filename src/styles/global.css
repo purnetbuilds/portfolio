@@ -72,7 +72,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero-pending [data-motion="hero-underline"],
 .hero-pending [data-motion="hero-pitch"],
 .hero-pending [data-motion="hero-pill"],
-.motion-pending [data-motion="tile"] { opacity: 0; }
+.motion-pending [data-motion="tile"],
+.motion-pending [data-motion="case-hero-text"],
+.motion-pending [data-motion="case-hero-chip"],
+.motion-pending [data-motion="case-hero-media"] { opacity: 0; }
 
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) {
