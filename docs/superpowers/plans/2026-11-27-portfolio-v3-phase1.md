@@ -227,7 +227,9 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://localhost:4321' },
   webServer: {
-    command: 'npm run build && npm run preview',
+    // Astro 7 preview daemonizes when it detects an AI agent (AI_AGENT / CLAUDECODE env),
+    // which Playwright reads as "exited early". Strip those vars for the preview process only.
+    command: 'npm run build && env -u AI_AGENT -u CLAUDECODE npm run preview',
     url: 'http://localhost:4321',
     reuseExistingServer: false,
     timeout: 180_000,
