@@ -34,25 +34,63 @@ test.describe('case hero motion', () => {
     });
   }
 
-  test('the hero pan pauses while the hero is off screen and resumes when it returns', async ({ page }) => {
+  const PAN_IMG = '[data-motion="case-hero-pan"] img';
+  /** Pan tweens (active or not) still in the global timeline. */
+  const panTweens = (page: Page) => page.evaluate(() => {
+    const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+    return g.globalTimeline.getChildren(true, true, false).filter((t) => (t as unknown as { data?: unknown }).data === 'case-hero-pan').length;
+  });
+  /** Speeds time up 20x, then records the pan image's min y over `ms` real ms. */
+  const runPanFast = (page: Page, ms = 2600) => page.evaluate(async (duration) => {
+    const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+    g.globalTimeline.timeScale(20);
+    const img = document.querySelector('[data-motion="case-hero-pan"] img')!;
+    let min = 0;
+    const t0 = performance.now();
+    while (performance.now() - t0 < duration) {
+      await new Promise((r) => requestAnimationFrame(r));
+      min = Math.min(min, Number(g.getProperty(img, 'y')));
+    }
+    return min;
+  }, ms);
+
+  test('the hero pan runs one pass down and back up, then rests at y 0 for good', async ({ page }) => {
     await page.goto(`/work/${AUTO_QA.slug}`);
     await motionReady(page);
-    const sel = '[data-motion="case-hero-pan"] img';
-    const paused = () => page.evaluate(() => {
-      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
-      const t = g.globalTimeline.getChildren(true, true, false).find((x) => (x as unknown as { data?: unknown }).data === 'case-hero-pan');
-      return t ? t.paused() : null;
-    });
-    await expect.poll(() => gsapProp(page, sel, 'y'), { timeout: 4000 }).toBeLessThan(-1);
-    expect(await paused()).toBe(false);
+    const min = await runPanFast(page);
+    expect(min).toBeLessThan(-20); // it really panned (1s delay + 2 x 12s passes = 25s, at 20x)
+    expect(await panTweens(page)).toBe(0); // finished: no pan tween left, none active
+    expect(await activeTweens(page)).toBe(0);
+    expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);
+    await page.waitForTimeout(800);
+    expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);
+    expect(await panTweens(page)).toBe(0);
+  });
+
+  test('a finished pan does not restart on scroll back or on a width resize', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    await runPanFast(page);
+    expect(await panTweens(page)).toBe(0);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(paused).toBe(true);
-    const frozen = await gsapProp(page, sel, 'y');
-    await page.waitForTimeout(400);
-    expect(await gsapProp(page, sel, 'y')).toBe(frozen); // y stopped changing
+    await page.waitForTimeout(300);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(paused).toBe(false);
-    await expect.poll(() => gsapProp(page, sel, 'y')).not.toBe(frozen); // resumed
+    await page.waitForTimeout(300);
+    expect(await panTweens(page)).toBe(0);
+    const vp = page.viewportSize()!;
+    await page.setViewportSize({ width: vp.width - 120, height: vp.height });
+    await page.waitForTimeout(500);
+    expect(await panTweens(page)).toBe(0);
+    expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);
+  });
+
+  test('loading already scrolled past the hero still ends with the pan at rest', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}#outcome`);
+    await motionReady(page);
+    expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);
+    await runPanFast(page);
+    expect(await panTweens(page)).toBe(0);
+    expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);
   });
 
   test('a video hero plays in view, pauses off screen and does not pan', async ({ page }) => {
@@ -339,6 +377,61 @@ test.describe('case index', () => {
     await expect(page.locator('[data-motion="case-index-link"][aria-current="true"]')).toHaveText(AUTO_QA.index[5]);
   });
 
+  /** Resolves a CSS length expression (e.g. `var(--s-2)`) to px, reading the real tokens. */
+  const px = (page: Page, expr: string) => page.evaluate((e) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:absolute;visibility:hidden;height:${e}`;
+    document.body.append(probe);
+    const h = probe.getBoundingClientRect().height;
+    probe.remove();
+    return h;
+  }, expr);
+  const settle = (page: Page) => expect.poll(async () => {
+    const a = await page.evaluate(() => window.scrollY);
+    await page.waitForTimeout(200);
+    return a === (await page.evaluate(() => window.scrollY));
+  }, { timeout: 6000 }).toBe(true);
+
+  for (const [id, label] of [['problem', 'Problem'], ['decision-2', AUTO_QA.index[3]]] as const) {
+    test(`a downward click closes the gap under the index (${id})`, async ({ page }, info) => {
+      await page.goto(`/work/${AUTO_QA.slug}`);
+      await motionReady(page);
+      await scrollTrace(page, label, 1500);
+      await settle(page);
+      // The nav hides on the way down and the index slides up with it (nav.ts owns that y).
+      await expect.poll(() => gsapProp(page, '[data-motion="case-index"]', 'y')).toBeLessThan(-1);
+      await page.waitForTimeout(500);
+      const s2 = await px(page, 'var(--s-2)');
+      const s3 = await px(page, 'var(--s-3)');
+      const top = (await page.locator(`#${id}`).boundingBox())!.y;
+      if (info.project.name === 'mobile') {
+        const indexBottom = (await page.locator('[data-motion="case-index"]').boundingBox())!;
+        expect(Math.abs(top - (indexBottom.y + indexBottom.height + s2))).toBeLessThanOrEqual(4);
+      } else {
+        // Desktop: the index sits beside the content, so measure from the viewport top (index top is --s-3 once the nav is away).
+        expect(Math.abs(top - (s3 + s2))).toBeLessThanOrEqual(4);
+        const indexTop = (await page.locator('[data-motion="case-index"]').boundingBox())!.y;
+        expect(Math.abs(indexTop - s3)).toBeLessThanOrEqual(4);
+      }
+      await expect(page.locator('[data-motion="case-index-link"][aria-current="true"]')).toHaveText(label);
+    });
+  }
+
+  test('an upward click still clears the nav and the index', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    await page.locator('#outcome').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await settle(page);
+    await scrollTrace(page, 'Summary', 1500);
+    await settle(page);
+    await page.waitForTimeout(500);
+    const margin = await page.locator('#summary').evaluate((el) => parseFloat(getComputedStyle(el).scrollMarginTop));
+    const top = (await page.locator('#summary').boundingBox())!.y;
+    expect(margin).toBeGreaterThan(await px(page, 'var(--nav-h)'));
+    expect(Math.abs(top - margin)).toBeLessThanOrEqual(4);
+    expect(await gsapProp(page, '[data-motion="case-index"]', 'y')).toBe(0); // nav is back, index with it
+  });
+
   test('keyboard: Enter on an index link moves to the section', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
     await page.goto(`/work/${AUTO_QA.slug}`);
@@ -380,6 +473,34 @@ test.describe('case reveal', () => {
     await count.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     expect(await count.textContent()).toBe('100'); // once: no second count
+  });
+
+  test('a bfcache restore shows final outcome values and never replays the count', async ({ page }) => {
+    await page.goto(`/work/${AUTO_QA.slug}`);
+    await motionReady(page);
+    const count = page.locator('#outcome [data-motion="outcome-count"]').first();
+    await count.scrollIntoViewIfNeeded();
+    await expect.poll(async () => Number(await count.textContent()), { intervals: [16, 16, 32], timeout: 2000 }).toBeLessThan(100); // first view counts
+    await expect.poll(() => count.textContent(), { timeout: 3000 }).toBe('100');
+    // Playwright's Chromium does not restore from the bfcache, so replay what the page sees: pagehide, then pageshow with persisted.
+    const seen = await page.evaluate(async () => {
+      const el = document.querySelector('#outcome [data-motion="outcome-count"]')!;
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      const values = new Set<string>([el.textContent ?? '']);
+      const t0 = performance.now();
+      while (performance.now() - t0 < 1800) {
+        await new Promise((r) => requestAnimationFrame(r));
+        values.add(el.textContent ?? '');
+      }
+      return Array.from(values);
+    });
+    expect(seen).toEqual(['100']);
+    const countTweens = await page.evaluate(() => {
+      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+      return g.globalTimeline.getChildren(true, true, false).filter((t) => (t as unknown as { data?: unknown }).data === 'case-count').length;
+    });
+    expect(countTweens).toBe(0);
   });
 
   test('screen readers get the final value even mid-count', async ({ page }) => {
@@ -470,5 +591,47 @@ test.describe('tile → hero view transition', () => {
       await expect.poll(() => gsapProp(page, media, 'y')).toBe(0);
     }
     await expect(page.locator(media)).toHaveCSS('opacity', '1');
+  });
+
+  /** Elements with a real view-transition-name right now. */
+  const named = (page: Page) => page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('body *'))
+      .filter((el) => getComputedStyle(el).viewTransitionName !== 'none')
+      .map((el) => ({ name: getComputedStyle(el).viewTransitionName, href: el.closest('a')?.getAttribute('href') ?? null })));
+
+  test('on a tile click only the clicked tile keeps its view-transition-name', async ({ page }) => {
+    // Record what the old page looks like as it unloads (pagehide runs after pageswap, before the new page).
+    await page.addInitScript(() => {
+      addEventListener('pagehide', () => {
+        if (location.pathname !== '/') return;
+        const names = Array.from(document.querySelectorAll<HTMLElement>('body *'))
+          .filter((el) => getComputedStyle(el).viewTransitionName !== 'none')
+          .map((el) => ({ name: getComputedStyle(el).viewTransitionName, href: el.closest('a')?.getAttribute('href') ?? null }));
+        sessionStorage.setItem('vt-at-leave', JSON.stringify(names));
+      });
+    });
+    await page.goto('/');
+    await motionReady(page);
+    expect((await named(page)).length).toBe(CASES.length); // before the click every case tile is named
+    const target = CASES[1];
+    await page.locator(`[data-motion="tile"] a[href="/work/${target.slug}"]`).click();
+    await page.waitForURL(new RegExp(`/work/${target.slug}/?$`));
+    const atLeave = JSON.parse(await page.evaluate(() => sessionStorage.getItem('vt-at-leave') ?? 'null'));
+    expect(atLeave).toEqual([{ name: `work-${target.slug}`, href: `/work/${target.slug}` }]);
+  });
+
+  test('names come back on a bfcache restore', async ({ page }) => {
+    await page.goto('/');
+    await motionReady(page);
+    const target = CASES[2];
+    await page.evaluate((slug) => {
+      // A synthetic pageswap: the handler only reads activation.entry.url.
+      const e = new Event('pageswap');
+      Object.defineProperty(e, 'activation', { value: { entry: { url: `${location.origin}/work/${slug}` } } });
+      window.dispatchEvent(e);
+    }, target.slug);
+    expect(await named(page)).toEqual([{ name: `work-${target.slug}`, href: `/work/${target.slug}` }]);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    expect((await named(page)).map((n) => n.name).sort()).toEqual(CASES.map((c) => `work-${c.slug}`).sort());
   });
 });

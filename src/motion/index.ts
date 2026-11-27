@@ -7,6 +7,7 @@ import type { Destroy, MotionEnv, MotionInit } from './types';
 import { initNav } from './nav';
 import { initHero } from './hero';
 import { initTiles } from './tiles';
+import { initTileMorph } from './tile-morph';
 import { initBuilds } from './builds-drag';
 import { initMagnetic } from './magnetic';
 import { initFooter } from './footer';
@@ -18,7 +19,7 @@ import { playInView } from './video';
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
 const MODULES: MotionInit[] = [
-  initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter,
+  initNav, initHero, initTiles, initTileMorph, initBuilds, initMagnetic, initFooter,
   initCaseHero, initCaseIndex, initCaseReveal,
 ];
 
@@ -26,14 +27,16 @@ export function readEnv(): MotionEnv {
   return {
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     coarse: matchMedia('(pointer: coarse)').matches || !matchMedia('(hover: hover)').matches,
+    restored: false,
     revealed:
       document.documentElement.dataset.motionTimedOut === '1' ||
       !document.documentElement.classList.contains('motion-pending'),
   };
 }
 
-export function start(): Destroy {
-  const env = readEnv();
+/** `restored`: this is a bfcache restore (pageshow persisted), not the page's first run. */
+export function start(opts: { restored?: boolean } = {}): Destroy {
+  const env = { ...readEnv(), restored: opts.restored ?? false };
   clearTimeout((window as unknown as { __motionRevealTimer?: number }).__motionRevealTimer);
   const destroys: Destroy[] = [];
   for (const init of MODULES) {

@@ -60,7 +60,7 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
       let destroy = start();
       addEventListener('pagehide', () => destroy());
       addEventListener('pageshow', (e) => {
-        if ((e as PageTransitionEvent).persisted) destroy = start();
+        if ((e as PageTransitionEvent).persisted) destroy = start({ restored: true });
       });
     </script>
   </body>

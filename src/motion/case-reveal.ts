@@ -33,7 +33,8 @@ export const initCaseReveal: MotionInit = (env) => {
       }
     }
 
-    for (const el of counts) {
+    // Back/forward restore: the numbers already counted once (destroy left them final); never replay.
+    for (const el of env.restored ? [] : counts) {
       const target = Number(el.dataset.value);
       if (!Number.isFinite(target)) continue;
       ScrollTrigger.create({
