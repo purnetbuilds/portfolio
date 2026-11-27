@@ -15,7 +15,7 @@ for p in / \
   /work/employee-experience /work/employee-experience.html \
   /work/wiseway /work/wiseway.html \
   /build-lab /build-lab.html \
-  /build-lab/calora /build-lab/calora.html /build-lab/pca.html /build-lab/spendsmart.html \
+  /build-lab/calora /build-lab/calora.html /build-lab/pca /build-lab/pca.html /build-lab/spendsmart /build-lab/spendsmart.html \
   /contact /contact.html \
   /assets/Purnet_resume.pdf; do
   check "$p"

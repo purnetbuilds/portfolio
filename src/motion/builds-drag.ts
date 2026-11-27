@@ -61,6 +61,7 @@ export const initBuilds: MotionInit = (env) => {
     onThrowComplete: settle,
   });
 
+  // Defence in depth: Draggable already suppresses the post-drag click, this guards any path where it does not.
   const blockClickAfterDrag = (e: MouseEvent) => {
     if (!dragged) return;
     e.preventDefault();
