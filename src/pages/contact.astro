@@ -1,0 +1,228 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+
+const ENDPOINT = 'https://formspree.io/f/xwvyqzwa';
+const email = SITE.emailHref.replace(/^mailto:/, '');
+const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
+---
+<Base title="Contact — Purnet Moirangthem" description="Get in touch with Purnet Moirangthem, product designer and builder.">
+  <div class="container contact">
+    <section class="contact__intro" aria-labelledby="contact-title">
+      <p class="label">Contact</p>
+      <h1 id="contact-title" class="contact__title">Send me a <em>message.</em></h1>
+      <p class="contact__line">I'll get back to you within the next 48 hours.</p>
+      <p class="contact__line">Taking on select engagements for 2026.</p>
+      <ul class="contact__links">
+        <li class="contact__email">
+          <span class="label">Email</span>
+          <span class="contact__email-row">
+            <a href={SITE.emailHref} data-email>{email}</a>
+            <button type="button" class="chip contact__copy" data-copy={email}>Copy</button>
+          </span>
+        </li>
+        <li><span class="label">LinkedIn</span> <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+        <li><span class="label">Résumé</span> <a href={SITE.cvPath}>Résumé ↗</a></li>
+      </ul>
+      <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    </section>
+
+    <div class="contact__card" data-card>
+      <form id="contact-form" action={ENDPOINT} method="POST" novalidate data-email-address={email}>
+        <input class="contact__trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <fieldset class="contact__topics">
+          <legend class="label">What's it about? (optional)</legend>
+          <div class="contact__chips">
+            {topics.map((t) => (
+              <label class="contact__chip">
+                <input class="visually-hidden" type="radio" name="topic" value={t} />
+                <span class="chip">{t}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="contact__field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required autocomplete="name" aria-describedby="name-error" />
+          <p class="contact__error" id="name-error" data-error="name"></p>
+        </div>
+        <div class="contact__field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error" />
+          <p class="contact__error" id="email-error" data-error="email"></p>
+        </div>
+        <div class="contact__field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea>
+          <p class="contact__error" id="message-error" data-error="message"></p>
+        </div>
+        <p class="contact__alert" role="alert" data-alert></p>
+        <button class="contact__submit" type="submit">Send message</button>
+      </form>
+      <div class="contact__thanks" data-thanks hidden>
+        <h2 tabindex="-1" data-thanks-title>Message sent.</h2>
+        <p>Thanks for reaching out — I'll be in touch within 48 hours.</p>
+        <a class="contact__back" href="/#work">Back to work</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const ENDPOINT = 'https://formspree.io/f/xwvyqzwa';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  if (form) {
+    const btn = form.querySelector<HTMLButtonElement>('.contact__submit')!;
+    const alertEl = form.querySelector<HTMLElement>('[data-alert]')!;
+    const card = document.querySelector<HTMLElement>('[data-card]')!;
+    const thanks = card.querySelector<HTMLElement>('[data-thanks]')!;
+    const address = form.dataset.emailAddress ?? '';
+    const messages: Record<string, string> = {
+      name: 'Please enter your name.',
+      email: 'Please enter a valid email address.',
+      message: 'Please write a message.',
+    };
+    const fields = ['name', 'email', 'message'].map((n) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement);
+    let submitted = false;
+
+    const valid = (f: HTMLInputElement | HTMLTextAreaElement) =>
+      f.name === 'email' ? EMAIL_RE.test(f.value.trim()) : f.value.trim() !== '';
+    const check = (f: HTMLInputElement | HTMLTextAreaElement) => {
+      const ok = valid(f);
+      const err = form.querySelector<HTMLElement>(`[data-error="${f.name}"]`)!;
+      err.textContent = ok ? '' : messages[f.name];
+      if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
+      return ok;
+    };
+    fields.forEach((f) => f.addEventListener('blur', () => { if (submitted) check(f); }));
+
+    const showThanks = () => {
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.setAttribute('role', 'status');
+      thanks.querySelector<HTMLElement>('[data-thanks-title]')!.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitted = true;
+      alertEl.textContent = '';
+      const results = fields.map(check);
+      const firstBad = fields[results.indexOf(false)];
+      if (firstBad) { firstBad.focus(); return; }
+      const data = new FormData(form);
+      if (String(data.get('_gotcha') ?? '') !== '') { showThanks(); return; }
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      form.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+        if (!res.ok) throw new Error(String(res.status));
+        showThanks();
+      } catch {
+        alertEl.textContent = `Something went wrong. Please try again, or email me directly at ${address}.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send message';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]');
+  if (copyBtn) {
+    const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+    let timer: number | undefined;
+    copyBtn.addEventListener('click', async () => {
+      const text = copyBtn.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied';
+        status.textContent = 'Email address copied to clipboard.';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { copyBtn.textContent = 'Copy'; status.textContent = ''; }, 2000);
+      } catch {
+        const a = document.querySelector<HTMLElement>('[data-email]')!;
+        const r = document.createRange();
+        r.selectNodeContents(a);
+        const sel = getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(r);
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: var(--s-10);
+    padding-block: var(--s-10) var(--s-12); align-items: start;
+  }
+  .contact__title {
+    margin-top: var(--s-2);
+    font-size: var(--fs-case-title); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em;
+  }
+  .contact__title em {
+    font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.08em;
+  }
+  .contact__line { margin-top: var(--s-2); font-size: var(--fs-pitch); line-height: 1.35; }
+  .contact__line + .contact__line { margin-top: var(--s-1); }
+  .contact__links { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+  .contact__links li { display: grid; gap: 4px; }
+  .contact__links a { font-size: 18px; text-decoration: underline; text-underline-offset: 3px; transition: color 150ms ease; }
+  .contact__links a:hover { color: var(--accent); }
+  .contact__links li:not(.contact__email) .label { display: none; }
+  .contact__email-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .contact__copy { background: var(--surface); cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+  .contact__copy:hover { background: var(--ink); color: var(--bg); }
+
+  .contact__card {
+    padding: var(--s-5);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+  }
+  .contact__topics { border: 0; padding: 0; margin: 0 0 var(--s-3); min-inline-size: 0; }
+  .contact__topics legend { padding: 0; margin-bottom: var(--s-1); }
+  .contact__chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .contact__chip { cursor: pointer; }
+  .contact__chip .chip { transition: background 150ms ease, color 150ms ease, border-color 150ms ease; }
+  .contact__chip:hover .chip { border-color: var(--ink); }
+  .contact__chip input:checked + .chip { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .contact__chip input:focus-visible + .chip { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .contact__trap {
+    position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;
+  }
+  .contact__field { display: grid; gap: 8px; margin-bottom: var(--s-3); }
+  .contact__field label { font-weight: 500; font-size: 15px; }
+  .contact__field input, .contact__field textarea {
+    width: 100%; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    transition: border-color 150ms ease;
+  }
+  .contact__field textarea { resize: vertical; min-height: 160px; }
+  .contact__field input:focus-visible, .contact__field textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .contact__field [aria-invalid="true"] { border-color: var(--build-orange); }
+  .contact__error { color: var(--build-orange); font-size: 14px; }
+  .contact__error:empty, .contact__alert:empty { display: none; }
+  .contact__alert { margin-bottom: var(--s-2); color: var(--build-orange); font-size: 15px; }
+  .contact__submit {
+    padding: 14px 28px; font-weight: 500; font-size: 16px;
+    background: var(--ink); color: var(--bg); border-radius: var(--radius-pill);
+    transition: opacity 150ms ease;
+  }
+  .contact__submit:hover { opacity: 0.88; }
+  .contact__submit:disabled { opacity: 0.6; cursor: progress; }
+  .contact__thanks h2 { font-size: var(--fs-case-heading); font-weight: 500; }
+  .contact__thanks h2:focus-visible { outline: none; }
+  .contact__thanks p { margin-top: var(--s-1); font-size: 17px; }
+  .contact__back { display: inline-block; margin-top: var(--s-3); text-decoration: underline; text-underline-offset: 3px; }
+  .contact__back:hover { color: var(--accent); }
+
+  @media (max-width: 1023px) {
+    .contact { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); padding-block: var(--s-6) var(--s-10); }
+  }
+  @media (max-width: 639px) { .contact__card { padding: var(--s-3); } }
+</style>

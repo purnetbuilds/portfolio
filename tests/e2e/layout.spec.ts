@@ -15,7 +15,7 @@ test('desktop nav shows Work, Resume, Contact and hides About', async ({ page },
   const nav = page.getByRole('navigation', { name: 'Primary' });
   await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work');
   await expect(nav.getByRole('link', { name: 'Resume ↗' })).toHaveAttribute('href', SITE.cvPath);
-  await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact.html');
+  await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
   await expect(nav.getByRole('link', { name: 'About' })).toHaveCount(0);
 });
 
@@ -78,7 +78,7 @@ test('mobile menu auto-closes when viewport reaches desktop width', async ({ pag
 
 test('contact CTA and footer links', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Let’s talk ↗' })).toHaveAttribute('href', '/contact.html');
+  await expect(page.getByRole('link', { name: 'Let’s talk ↗' })).toHaveAttribute('href', '/contact');
   const footer = page.locator('footer');
   await expect(footer.getByRole('link', { name: 'Email ↗' })).toHaveAttribute('href', SITE.emailHref);
   await expect(footer.getByRole('link', { name: 'LinkedIn ↗' })).toHaveAttribute('href', SITE.linkedin);
