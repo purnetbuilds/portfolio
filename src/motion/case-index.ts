@@ -1,4 +1,5 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { NAV_HIDE_SCROLL } from './nav';
 import type { MotionInit } from './types';
 
 interface Pair { link: HTMLAnchorElement; section: HTMLElement }
@@ -123,7 +124,6 @@ export const initCaseIndex: MotionInit = (env) => {
     return chipRow ? restingTop + nav.offsetHeight + s2 : restingTop + s2;
   };
 
-  const NAV_HIDE_SCROLL = 120; // keep in sync with nav.ts (the nav never hides below this scroll position)
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-motion="case-index-link"]');
