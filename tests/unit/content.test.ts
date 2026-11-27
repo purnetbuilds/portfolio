@@ -21,9 +21,29 @@ function frontmatter(file: string): unknown {
 const parsed = files.map((file) => ({ file, raw: frontmatter(file), result: schema.safeParse(frontmatter(file)) }));
 const entries = parsed.flatMap((p) => (p.result.success ? [{ file: p.file, raw: p.raw, data: p.result.data }] : []));
 
-/** Copy-doc text as it reads on the page: Markdown escapes removed, bold markers stripped, whitespace collapsed. */
-const plain = (s: string) => s.replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+/** Copy-doc text as it reads on the page: Markdown escapes removed, bold markers stripped, spaces collapsed within each line. Line breaks are kept: matches are anchored to them. */
+const plain = (s: string) =>
+  s
+    .split('\n')
+    .map((l) => l.replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1').replace(/\*\*/g, '').replace(/[^\S\n]+/g, ' ').trim())
+    .join('\n');
 const doc = plain(readFileSync(new URL('../../docs/copy/2026-11-27-case-study-copy.md', import.meta.url), 'utf8'));
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** True when `s` is a whole line, bullet or `|`-separated field of `scope`: it starts at a line, bullet or field start and is followed by the end of the line or a field separator, never by more sentence text. */
+const hasField = (scope: string, s: string) => new RegExp(`(^|\\n|\\* | \\| )${escapeRe(s)}(?= \\| |[ ]*(\\n|$))`).test(scope);
+
+// Per-project sections: tab 1 starts at a "<Title> — <company or subtitle>" line, tab 2 at a "### <n>. <Title> — …" line. A section runs to the next such line.
+const headLines = doc.split('\n').flatMap((line, i) => (/^(?:#+ \d+\. )?[^|:*]+ — [^|]+$/.test(line) ? [{ i, line }] : []));
+const docLines = doc.split('\n');
+const sectionsOf = (title: string) =>
+  headLines.flatMap((h, n) => {
+    if (!new RegExp(`^(?:#+ \\d+\\. )?${escapeRe(title)} — `).test(h.line)) return [];
+    const end = headLines[n + 1]?.i ?? docLines.length;
+    return [{ tab: h.line.startsWith('#') ? 2 : 1, text: docLines.slice(h.i, end).join('\n') }];
+  });
+/** The text under a "### <name>" heading, up to the next heading. */
+const under = (section: string, name: string) => section.split(new RegExp(`^### ${escapeRe(name)}$`, 'm'))[1]?.split(/^### /m)[0] ?? '';
 
 describe('content files', () => {
   it('are the three case studies', () => {
@@ -77,42 +97,53 @@ describe('copy fidelity (verbatim from docs/copy/2026-11-27-case-study-copy.md)'
   for (const e of entries) {
     const d = e.data;
     describe(d.slug, () => {
-      const expectInDoc = (s: string) => expect(doc, `not verbatim in the copy doc:\n${s}`).toContain(s);
+      const [tab1, tab2] = ['tab 1', 'tab 2'].map((_, i) => sectionsOf(d.title).filter((x) => x.tab === i + 1));
+      it('finds exactly one section per tab', () => {
+        expect(tab1.length, `${d.title}: tab 1 sections`).toBe(1);
+        expect(tab2.length, `${d.title}: tab 2 sections`).toBe(1);
+      });
+      const inScope = (scope: string, s: string, where: string) =>
+        expect(hasField(scope, s), `not verbatim, or not a whole line, in ${d.title} ${where} of the copy doc:\n${s}`).toBe(true);
+      const t1 = tab1[0]?.text ?? '';
+      const t2 = tab2[0]?.text ?? '';
+      const expectInTab1 = (s: string) => inScope(t1, s, 'tab 1');
+      const expectInTab2 = (s: string) => inScope(t2, s, 'tab 2');
 
       it('title, role, year and scope', () => {
-        expectInDoc(`${d.title} — `);
-        expectInDoc(`Role: ${d.chips[0]}`);
-        expectInDoc(`Year: ${d.chips[d.chips.length - 1]}`);
-        if (d.chips.length === 3) expectInDoc(`${d.title} — ${d.chips[1]}`);
-        expectInDoc(`Scope: ${d.scope.join(', ')}`);
+        expect(t1.startsWith(`${d.title} — `), `${d.title} — …`).toBe(true);
+        expectInTab1(`Role: ${d.chips[0]}`);
+        expectInTab1(`Year: ${d.chips[d.chips.length - 1]}`);
+        if (d.chips.length === 3) expectInTab1(`${d.title} — ${d.chips[1]}`);
+        expectInTab1(`Scope: ${d.scope.join(', ')}`);
       });
 
       it('hero one-liner and 20-second card', () => {
-        expectInDoc(`Hero one-liner ${d.answer}`);
-        expectInDoc(`Problem: ${d.summary.problem}`);
-        expectInDoc(`What I did: ${d.summary.did}`);
-        expectInDoc(`Result: ${d.summary.result}`);
+        expectInTab2(`Hero one-liner ${d.answer}`);
+        expectInTab2(`Problem: ${d.summary.problem}`);
+        expectInTab2(`What I did: ${d.summary.did}`);
+        expectInTab2(`Result: ${d.summary.result}`);
       });
 
       it('overview and problem', () => {
-        expectInDoc(d.overview);
-        for (const p of d.problem.body) expectInDoc(p);
+        inScope(under(t1, 'Summary'), d.overview, 'Summary');
+        for (const p of d.problem.body) inScope(under(t1, 'Problem'), p, 'Problem');
       });
 
       it('decision titles and sentences', () => {
         for (const x of d.decisions) {
           expect(x.claim).toBe(x.label);
-          expectInDoc(`${x.label}: ${x.body.join(' ')}`);
+          inScope(under(t1, 'Decisions'), `${x.label}: ${x.body.join(' ')}`, 'Decisions');
         }
       });
 
       it('outcome text', () => {
+        const outcome = under(t1, 'Outcome');
         for (const o of d.outcome) {
           if (o.value === undefined) {
-            expectInDoc(`${o.label}: ${o.meaning}`);
+            inScope(outcome, `${o.label}: ${o.meaning}`, 'Outcome');
           } else {
             const head = `${o.prefix}${o.value}${o.suffix} ${o.label}`;
-            expect([`${head} ${o.meaning}`, `${head}: ${o.meaning}`].some((s) => doc.includes(s)), `${head} …`).toBe(true);
+            expect([`${head} ${o.meaning}`, `${head}: ${o.meaning}`].some((s) => hasField(outcome, s)), `${head} …`).toBe(true);
           }
         }
       });
