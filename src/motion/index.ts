@@ -8,10 +8,12 @@ import { initNav } from './nav';
 import { initHero } from './hero';
 import { initTiles } from './tiles';
 import { initBuilds } from './builds-drag';
+import { initMagnetic } from './magnetic';
+import { initFooter } from './footer';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds];
+const MODULES: MotionInit[] = [initNav, initHero, initTiles, initBuilds, initMagnetic, initFooter];
 
 export function readEnv(): MotionEnv {
   return {

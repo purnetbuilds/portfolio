@@ -185,3 +185,38 @@ test.describe('builds strip motion', () => {
     expect(await page.evaluate(() => (window as unknown as { __clicks: boolean[] }).__clicks)).toEqual([false]);
   });
 });
+
+test.describe('cta and footer motion', () => {
+  const prop = (page: import('@playwright/test').Page, sel: string, p: string) =>
+    page.evaluate(
+      ([s, k]) =>
+        (window as unknown as { __motion: { gsap: { getProperty: (el: Element, p: string) => number } } })
+          .__motion.gsap.getProperty(document.querySelector(s)!, k),
+      [sel, p],
+    );
+
+  test('Let’s talk is magnetic on hover', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const sel = '[data-motion="magnetic"]';
+    const cta = page.locator(sel);
+    await cta.scrollIntoViewIfNeeded();
+    expect(Math.abs(await prop(page, sel, 'x'))).toBeLessThan(0.5);
+    expect(Math.abs(await prop(page, sel, 'y'))).toBeLessThan(0.5);
+    const b = (await cta.boundingBox())!;
+    await page.mouse.move(b.x + 4, b.y + 4);
+    await page.mouse.move(b.x + 8, b.y + 6);
+    await expect.poll(async () => Math.abs(await prop(page, sel, 'x'))).toBeGreaterThan(1);
+    await expect.poll(async () => Math.abs(await prop(page, sel, 'y'))).toBeGreaterThan(1);
+  });
+
+  test('footer wordmark shifts with the cursor', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const sel = '[data-motion="footer-wordmark"]';
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    expect(Math.abs(await prop(page, sel, 'x'))).toBeLessThan(0.5);
+    await page.mouse.move(10, 400);
+    await expect.poll(async () => Math.abs(await prop(page, sel, 'x'))).toBeGreaterThan(1);
+  });
+});
