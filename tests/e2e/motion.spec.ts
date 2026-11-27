@@ -1,11 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
 import { collectErrors } from './helpers';
 
-async function activeTweens(page: Page): Promise<number> {
-  return page.evaluate(() => {
+async function activeTweens(page: Page, excludeSelector?: string): Promise<number> {
+  return page.evaluate((exclude) => {
     const m = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion;
-    return m.gsap.globalTimeline.getChildren(true, true, false).filter((t) => t.isActive()).length;
-  });
+    return m.gsap.globalTimeline.getChildren(true, true, false).filter((t) => {
+      if (!t.isActive()) return false;
+      if (!exclude) return true;
+      const targets = ((t as unknown as { targets?: () => unknown[] }).targets?.() ?? []);
+      // Non-element tweens are the tile module's own (count-up proxy, delayedCall); element tweens inside a tile are excluded.
+      return targets.some((x) => x instanceof Element && !x.closest(exclude));
+    }).length;
+  }, excludeSelector);
 }
 
 test('motion boots without console errors and clears pending classes', async ({ page }) => {
@@ -57,7 +63,8 @@ test.describe('hero motion', () => {
     const firstLetter = page.locator('[data-motion="hero-letter"]').first();
     expect(await firstLetter.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     await page.waitForLoadState('networkidle');
-    expect(await activeTweens(page)).toBe(0);
+    // Tile tweens (entrance, coarse hover) may legitimately run; the hero must add none of its own.
+    expect(await activeTweens(page, '[data-motion="tile"]')).toBe(0);
   });
 
   test('icons drift toward the cursor on desktop', async ({ page }, info) => {
@@ -75,5 +82,30 @@ test.describe('hero motion', () => {
       const a = await offset();
       return Math.hypot(a.x - before.x, a.y - before.y);
     }).toBeGreaterThan(0.5);
+  });
+});
+
+test.describe('tile motion', () => {
+  test('tiles fade in on scroll and end fully visible', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-motion="tile"]').last().scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('[data-motion="tile"]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).join(','))).toBe('1,1,1,1');
+  });
+
+  test('hover rotates the arrow and counts the metric up', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto('/');
+    const tile = page.locator('[data-motion="tile"]').first();
+    await tile.scrollIntoViewIfNeeded();
+    await expect.poll(() => tile.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    const arrow = tile.locator('[data-motion="tile-arrow"]');
+    const rotation = () => arrow.evaluate((el) => {
+      const g = (window as unknown as { __motion: { gsap: typeof import('gsap').gsap } }).__motion.gsap;
+      return Number(g.getProperty(el, 'rotation'));
+    });
+    expect(await rotation()).toBe(0);
+    await tile.locator('[data-motion="tile-media"]').hover({ position: { x: 40, y: 40 } });
+    await expect.poll(rotation).toBeGreaterThan(40);
+    await expect.poll(() => tile.locator('[data-motion="tile-count"]').textContent()).toBe('100');
   });
 });

@@ -6,10 +6,11 @@ import { SplitText } from 'gsap/SplitText';
 import type { Destroy, MotionEnv, MotionInit } from './types';
 import { initNav } from './nav';
 import { initHero } from './hero';
+import { initTiles } from './tiles';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
-const MODULES: MotionInit[] = [initNav, initHero];
+const MODULES: MotionInit[] = [initNav, initHero, initTiles];
 
 export function readEnv(): MotionEnv {
   return {
