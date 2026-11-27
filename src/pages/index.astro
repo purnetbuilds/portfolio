@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import WorkGrid from '../components/WorkGrid.astro';
+import BuildsStrip from '../components/BuildsStrip.astro';
 import ContactCta from '../components/ContactCta.astro';
 import { projects } from '../data/projects';
+import { builds } from '../data/builds';
 ---
 <Base
   title="Purnet Moirangthem — Product Designer"
@@ -11,5 +13,6 @@ import { projects } from '../data/projects';
 >
   <Hero />
   <WorkGrid projects={projects} />
+  <BuildsStrip builds={builds} />
   <ContactCta />
 </Base>

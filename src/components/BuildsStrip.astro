@@ -1,0 +1,30 @@
+---
+import BuildCard from './BuildCard.astro';
+import type { Build } from '../data/builds';
+
+interface Props { builds: Build[] }
+const { builds } = Astro.props;
+---
+<section id="builds" class="builds" aria-labelledby="builds-title">
+  <div class="container builds__header">
+    <h2 id="builds-title" class="label">Between the builds</h2>
+    <p class="builds__intro">Side projects I design, code and ship end to end.</p>
+  </div>
+  <div class="container">
+    <div class="builds__track" data-motion="builds-track" tabindex="0" role="region" aria-label="Side projects, scrolls horizontally">
+      <ul class="builds__list">
+        {builds.map((b) => <li><BuildCard build={b} /></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .builds { padding-block: var(--s-4) var(--s-8); }
+  .builds__header { display: grid; gap: var(--s-1); margin-bottom: var(--s-3); }
+  .builds__intro { font-size: 18px; }
+  .builds__track { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-card); }
+  .builds__track::-webkit-scrollbar { display: none; }
+  .builds__list { display: flex; gap: var(--s-3); width: max-content; padding-block: var(--s-1); }
+  .builds__list > li { display: flex; }
+</style>

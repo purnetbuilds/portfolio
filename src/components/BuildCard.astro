@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import type { Build } from '../data/builds';
+
+interface Props { build: Build }
+const { build: b } = Astro.props;
+---
+{b.kind === 'app' ? (
+  <a class={`build build--${b.color}`} href={b.href} data-motion="build-card" draggable="false">
+    <div class="build__screen">
+      <Image src={b.image} alt={b.imageAlt} widths={[340, 680]} sizes="340px" loading="lazy" draggable="false" />
+    </div>
+    <h3 class="build__title">{b.title}</h3>
+    <p class="build__desc">{b.description}</p>
+    <span class="build__live">Live ↗</span>
+  </a>
+) : (
+  <div class={`build build--${b.color}`} data-motion="build-card">
+    <h3 class="build__title">{b.title}</h3>
+    <ol class="build__steps">
+      {b.steps.map((s) => <li>{s}</li>)}
+    </ol>
+  </div>
+)}
+
+<style>
+  .build {
+    display: flex; flex-direction: column; gap: var(--s-1);
+    width: 340px; height: 100%; padding: var(--s-2);
+    border-radius: var(--radius-card);
+    color: #fff;
+  }
+  .build--sage { background: var(--build-sage); }
+  .build--plum { background: var(--build-plum); }
+  .build--orange { background: var(--build-orange); }
+  .build--ink { background: var(--build-ink); justify-content: flex-end; }
+  .build__screen { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; margin-bottom: var(--s-1); }
+  .build__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .build__title { font-size: 20px; font-weight: 500; }
+  .build__desc { font-size: 15px; line-height: 1.4; }
+  .build__live { margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
+  .build__steps { display: grid; gap: var(--s-1); margin-top: var(--s-1); font-family: var(--font-mono); font-size: 13px; counter-reset: step; }
+  .build__steps li { counter-increment: step; }
+  .build__steps li::before { content: '0' counter(step) '  '; opacity: 0.7; white-space: pre; }
+  @media (max-width: 639px) { .build { width: 280px; } }
+</style>

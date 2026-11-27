@@ -9,6 +9,12 @@ const projects: { title: string; href?: string; metric?: string }[] = [
   { title: 'Website Redesign' },
 ];
 
+const apps = [
+  { title: 'Calora', href: '/build-lab/calora.html' },
+  { title: 'Post Call Analysis', href: '/build-lab/pca.html' },
+  { title: 'SpendSmart', href: '/build-lab/spendsmart.html' },
+];
+
 test.describe('hero', () => {
   test('shows name as one accessible heading', async ({ page }) => {
     await page.goto('/');
@@ -81,5 +87,30 @@ test.describe('work grid', () => {
     await page.goto('/');
     const cols = await page.locator('.work__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(cols).toBe(info.project.name === 'desktop' ? 2 : 1);
+  });
+});
+
+test.describe('between the builds', () => {
+  test('renders 3 app cards with links and an informational How I build card', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('[data-motion="build-card"]');
+    await expect(cards).toHaveCount(4);
+    for (const [i, b] of apps.entries()) {
+      await expect(cards.nth(i)).toHaveAttribute('href', b.href);
+      await expect(cards.nth(i)).toContainText(b.title);
+      await expect(cards.nth(i)).toContainText('Live ↗');
+    }
+    await expect(cards.nth(3)).toContainText('How I build');
+    expect(await cards.nth(3).evaluate((el) => el.tagName)).not.toBe('A');
+    await expect(cards.nth(3).locator('a')).toHaveCount(0);
+  });
+
+  test('strip scrolls horizontally', async ({ page }) => {
+    await page.goto('/');
+    const track = page.locator('[data-motion="builds-track"]');
+    const { scrollWidth, clientWidth } = await track.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+    expect(scrollWidth).toBeGreaterThan(clientWidth);
+    await track.evaluate((el) => el.scrollBy({ left: 200, behavior: 'instant' }));
+    expect(await track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 });

@@ -1,8 +1,7 @@
 import type { ImageMetadata } from 'astro';
-// Stand-in images until Task 7 captures real app screens.
-import calora from '../assets/tiles/auto-qa.png';
-import pca from '../assets/tiles/employee-experience.png';
-import spendsmart from '../assets/tiles/healthcare.png';
+import calora from '../assets/builds/calora.png';
+import pca from '../assets/builds/pca.png';
+import spendsmart from '../assets/builds/spendsmart.png';
 
 export type BuildColor = 'sage' | 'plum' | 'orange' | 'ink';
 
@@ -36,7 +35,7 @@ export const builds: Build[] = [
     href: '/build-lab/calora.html',
     color: 'sage',
     image: calora,
-    imageAlt: 'Calora storefront home screen',
+    imageAlt: 'Calora home screen with the headline Where every bite is a choice and cupcake cards',
   },
   {
     kind: 'app',
@@ -46,7 +45,7 @@ export const builds: Build[] = [
     href: '/build-lab/pca.html',
     color: 'plum',
     image: pca,
-    imageAlt: 'Post Call Analysis dashboard builder',
+    imageAlt: 'Post Call Analysis assistant screen asking how it can help, with a sidebar and prompt box',
   },
   {
     kind: 'app',
@@ -56,7 +55,7 @@ export const builds: Build[] = [
     href: '/build-lab/spendsmart.html',
     color: 'orange',
     image: spendsmart,
-    imageAlt: 'SpendSmart spending insights screen',
+    imageAlt: 'SpendSmart welcome screen reading Money that makes sense, with Create Account and Sign In buttons',
   },
   {
     kind: 'process',
