@@ -1,0 +1,29 @@
+---
+---
+<section class="cta container" aria-labelledby="cta-title">
+  <div class="cta__grid">
+    <h2 id="cta-title" class="cta__title">Good design starts with<br />a good conversation.</h2>
+    <div class="cta__side">
+      <p class="cta__copy">Have a thoughtful problem in mind?<br />I’d love to hear about it.</p>
+      <a class="cta__link" href="/contact.html" data-motion="magnetic">Let’s talk ↗</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { padding-block: var(--s-10) var(--s-8); }
+  .cta__grid {
+    display: grid; grid-template-columns: 1fr 371px; gap: var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  .cta__title { font-size: 28px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+  .cta__copy { color: var(--ink-muted); }
+  .cta__link {
+    display: inline-block; margin-top: var(--s-4);
+    font-size: var(--fs-cta); font-weight: 500;
+    transition: color 150ms ease;
+  }
+  .cta__link:hover { color: var(--accent); }
+  @media (max-width: 1023px) { .cta__grid { grid-template-columns: 1fr; } }
+</style>

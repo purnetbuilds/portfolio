@@ -1,0 +1,34 @@
+---
+import { SITE } from '../data/site';
+---
+<footer class="footer">
+  <div class="container footer__row">
+    <p>© 2026 Purnet Moirangthem</p>
+    <p>Made with care. Always a work in progress.</p>
+    <p class="footer__links">
+      <a href={SITE.emailHref}>Email ↗</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    </p>
+  </div>
+  <div class="footer__wordmark" data-motion="footer-wordmark" aria-hidden="true">Purnet</div>
+</footer>
+
+<style>
+  .footer { position: relative; overflow: hidden; padding-top: var(--s-4); min-height: 260px; }
+  .footer__row {
+    position: relative; z-index: 1;
+    display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  }
+  .footer__links { display: flex; gap: var(--s-6); }
+  .footer__links a { color: var(--ink); transition: color 150ms ease; }
+  .footer__links a:hover { color: var(--accent); }
+  .footer__wordmark {
+    position: absolute; left: 0; right: 0; bottom: -0.22em;
+    text-align: center;
+    font-size: clamp(120px, 22vw, 340px); font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+    color: var(--wordmark);
+    pointer-events: none; user-select: none;
+  }
+  @media (max-width: 639px) { .footer__row { flex-direction: column; } }
+</style>

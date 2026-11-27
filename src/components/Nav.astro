@@ -1,0 +1,73 @@
+---
+import { SITE } from '../data/site';
+
+interface Props { showAbout?: boolean }
+const { showAbout = false } = Astro.props;
+
+const links = [
+  { label: 'Work', href: '/#work' },
+  ...(showAbout ? [{ label: 'About', href: '/about' }] : []),
+  { label: 'Resume ↗', href: SITE.cvPath },
+  { label: 'Contact', href: '/contact.html' },
+];
+---
+<header class="nav" data-motion="nav">
+  <div class="container nav__inner">
+    <a href="/" class="nav__mark" aria-label="Purnet Moirangthem, home">PM.</a>
+    <nav aria-label="Primary" class="nav__primary">
+      <ul class="nav__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>Menu</button>
+  </div>
+</header>
+<div id="mobile-menu" class="menu" hidden data-menu>
+  <nav aria-label="Mobile">
+    <ul class="menu__links">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (toggle && menu) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Close' : 'Menu';
+      menu.hidden = !open;
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+</script>
+
+<style>
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  :global(body:has([data-menu]:not([hidden]))) .nav { z-index: 70; }
+  .nav__inner { display: flex; align-items: center; justify-content: space-between; height: 88px; }
+  .nav__mark { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .nav__links { display: flex; gap: var(--s-6); font-size: 15px; }
+  .nav__links a { transition: color 150ms ease; }
+  .nav__links a:hover { color: var(--accent); }
+  .nav__toggle { display: none; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; padding: var(--s-1) 0; }
+  .menu {
+    position: fixed; inset: 0; z-index: 60;
+    background: var(--bg);
+    padding: 120px var(--gutter) var(--s-6);
+  }
+  .menu__links { display: grid; gap: var(--s-3); font-size: 32px; font-weight: 500; }
+  @media (max-width: 639px) {
+    .nav__inner { height: 64px; }
+    .nav__primary { display: none; }
+    .nav__toggle { display: block; }
+  }
+</style>
