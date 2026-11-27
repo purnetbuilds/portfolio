@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gsapProp, motionReady } from './helpers';
 
 // Playwright's loader cannot import projects.ts (it pulls in .png assets), so mirror the
 // fields the tests need. tests/unit/data.test.ts covers the real data module.
@@ -119,5 +120,77 @@ test.describe('between the builds', () => {
     expect(scrollWidth).toBeGreaterThan(clientWidth);
     await track.evaluate((el) => el.scrollBy({ left: 200, behavior: 'instant' }));
     expect(await track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('hero pitch alignment', () => {
+  /** Vertical centre of each icon, and of the text line it sits on (a Range over the nearest same-line character). */
+  const measureIcons = (page: import('@playwright/test').Page) => page.evaluate(() => {
+    const pitch = document.querySelector('[data-motion="hero-pitch"]')!;
+    const rangeRect = (node: Text, i: number) => {
+      const r = document.createRange();
+      r.setStart(node, i); r.setEnd(node, i + 1);
+      return r.getBoundingClientRect();
+    };
+    const textBefore = (el: Element) => {
+      let n = el.previousSibling;
+      while (n && !(n.nodeType === 3 && n.textContent!.trim())) n = n.previousSibling;
+      if (!n) return null;
+      const t = n as Text;
+      return rangeRect(t, t.data.trimEnd().length - 1);
+    };
+    const textAfter = (el: Element) => {
+      let n = el.nextSibling;
+      while (n && !(n.nodeType === 3 && n.textContent!.trim())) n = n.nextSibling;
+      if (!n) return null;
+      const t = n as Text;
+      return rangeRect(t, t.data.length - t.data.trimStart().length);
+    };
+    return Array.from(pitch.querySelectorAll('[data-motion="hero-icon"]')).map((el) => {
+      const r = el.getBoundingClientRect();
+      const c = r.top + r.height / 2;
+      const lines = [textBefore(el), textAfter(el)].filter((x): x is DOMRect => !!x).map((x) => x.top + x.height / 2);
+      const line = lines.sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0];
+      return { icon: c, line };
+    });
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await motionReady(page);
+    await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 6000 });
+    await page.waitForTimeout(100);
+  });
+
+  test('each emoji is vertically centred on its text line', async ({ page }) => {
+    for (const m of await measureIcons(page)) expect(Math.abs(m.icon - m.line), JSON.stringify(m)).toBeLessThanOrEqual(2);
+  });
+
+  test('"effortless" shares the baseline of the neighbouring text', async ({ page }) => {
+    const d = await page.evaluate(() => {
+      const impact = document.querySelector<HTMLElement>('[data-motion="hero-impact"]')!;
+      // An empty inline-block sits on its line's baseline, so its bottom edge is the baseline.
+      const probe = () => Object.assign(document.createElement('span'), { style: 'display:inline-block;width:0;height:0' });
+      const inner = probe(); impact.prepend(inner);
+      const outer = probe(); impact.before(outer);
+      const r = { inner: inner.getBoundingClientRect().bottom, outer: outer.getBoundingClientRect().bottom };
+      inner.remove(); outer.remove();
+      return r;
+    });
+    expect(Math.abs(d.inner - d.outer), JSON.stringify(d)).toBeLessThanOrEqual(2);
+  });
+
+  test('after hovering an emoji it stays centred with no x/y offset', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'hover effects are off under a coarse pointer');
+    const n = await page.locator('[data-motion="hero-icon"]').count();
+    for (let i = 0; i < n; i++) {
+      await page.locator('[data-motion="hero-icon"]').nth(i).hover();
+      await page.mouse.move(700, 600); // lets the cursor drift elsewhere, as a real user would
+      await expect.poll(() => gsapProp(page, '[data-motion="hero-icon"]', 'rotation', i), { timeout: 3000 }).toBe(0);
+      await page.waitForTimeout(800); // any drift tween would have settled by now
+      expect(await gsapProp(page, '[data-motion="hero-icon"]', 'x', i)).toBe(0);
+      expect(await gsapProp(page, '[data-motion="hero-icon"]', 'y', i)).toBe(0);
+    }
+    for (const m of await measureIcons(page)) expect(Math.abs(m.icon - m.line), JSON.stringify(m)).toBeLessThanOrEqual(2);
   });
 });

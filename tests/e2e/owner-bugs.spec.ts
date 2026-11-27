@@ -114,31 +114,84 @@ test.describe('owner bug E: tile view-transition names survive pagehide -> pager
 });
 
 test.describe('owner bug C: phone frame scales with the phone', () => {
-  const ratios = async (page: Page, url: string, sel: string) => {
+  // The bezel is padding on an ink background (not a border), so measure the padding.
+  const measure = async (page: Page, url: string, sel: string) => {
     await page.goto(url);
     await page.waitForSelector(sel, { state: 'attached' });
     return page.evaluate((s) => {
       const el = document.querySelector<HTMLElement>(s)!;
       const cs = getComputedStyle(el);
-      // The bezel is the border or (as built) the padding: both are the ink ring around the screen.
-      const bezel = Math.max(parseFloat(cs.borderTopWidth), parseFloat(cs.paddingTop));
-      const width = parseFloat(cs.width) + (cs.boxSizing === 'border-box' ? 0 : 2 * (parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)));
-      return { border: bezel / width, radius: parseFloat(cs.borderTopLeftRadius) / width };
+      const width = el.offsetWidth;
+      const bezel = parseFloat(cs.paddingTop);
+      const radius = parseFloat(cs.borderTopLeftRadius);
+      const imgRadius = parseFloat(getComputedStyle(el.querySelector('img')!).borderTopLeftRadius);
+      return { width, bezel, radius, imgRadius, bezelRatio: bezel / width, radiusRatio: radius / width, imgRatio: imgRadius / width };
     }, sel);
   };
+  const portraitSlug = CASES.find((c) => c.portrait)!.slug;
   const cases: { name: string; url: string; sel: string }[] = [
     { name: 'homepage tile', url: '/', sel: '.tile__screen--phone' },
-    { name: 'case decision visual', url: `/work/${CASES.find((c) => c.portrait)!.slug}`, sel: '.visual__frame--phone .visual__shot' },
+    { name: 'case decision visual', url: `/work/${portraitSlug}`, sel: '.visual__frame--phone .visual__shot' },
   ];
   for (const k of cases) {
-    test(`${k.name}: border and radius are the same fraction of the frame width at 1440 and 390`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop', 'sets both viewports itself');
+    test(`${k.name}: bezel and radii are the same fraction of the frame width at 1440, 390 and 320`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'sets the viewports itself');
       await page.setViewportSize({ width: 1440, height: 900 });
-      const d = await ratios(page, k.url, k.sel);
-      await page.setViewportSize({ width: 390, height: 844 });
-      const m = await ratios(page, k.url, k.sel);
-      expect(Math.abs(m.border / d.border - 1), `border ${JSON.stringify({ d, m })}`).toBeLessThan(0.01);
-      expect(Math.abs(m.radius / d.radius - 1), `radius ${JSON.stringify({ d, m })}`).toBeLessThan(0.01);
+      const d = await measure(page, k.url, k.sel);
+      for (const w of [390, 320]) {
+        await page.setViewportSize({ width: w, height: 844 });
+        const m = await measure(page, k.url, k.sel);
+        for (const key of ['bezelRatio', 'radiusRatio', 'imgRatio'] as const) {
+          expect(Math.abs(m[key] / d[key] - 1), `${key} at ${w}: ${JSON.stringify({ d, m })}`).toBeLessThan(0.01);
+        }
+      }
     });
   }
+  test('absolute values at 1440', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const tile = await measure(page, '/', '.tile__screen--phone');
+    expect(Math.abs(tile.bezel - 5), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(tile.radius - 26), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    const visual = await measure(page, `/work/${portraitSlug}`, '.visual__frame--phone .visual__shot');
+    expect(Math.abs(visual.imgRadius - 25), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+  });
+  test('at 320 the min() engages: the frame is narrower than 290px', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
+    await page.setViewportSize({ width: 320, height: 844 });
+    const m = await measure(page, `/work/${portraitSlug}`, '.visual__frame--phone .visual__shot');
+    expect(m.width).toBeLessThan(290);
+    expect(m.bezel).toBeLessThan(5);
+  });
+});
+
+test.describe('stuck-phase slide: the index travels with the nav once stuck', () => {
+  test('index top = sticky top - nav height while the nav is hidden, and returns to sticky top when it shows', async ({ page }) => {
+    await page.goto(`/work/${CASES[0].slug}`);
+    await motionReady(page);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-hero-media"]', 'y'), { timeout: 6000 }).toBe(0);
+    await page.mouse.move(10, 400);
+    const info = () => page.evaluate(() => {
+      const idx = document.querySelector<HTMLElement>('[data-motion="case-index"]')!;
+      const nav = document.querySelector<HTMLElement>('[data-motion="nav"]')!;
+      return { top: idx.getBoundingClientRect().top, sticky: parseFloat(getComputedStyle(idx).top), navH: nav.offsetHeight };
+    });
+    // Down until well into the stuck phase (index natural position far above its sticky line).
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(40); }
+    await expect.poll(() => gsapProp(page, '[data-motion="nav"]', 'yPercent')).toBe(-100);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-index"]', '--nav-shift')).toBe(1);
+    await expect.poll(() => page.evaluate(() => {
+      const idx = document.querySelector<HTMLElement>('[data-motion="case-index"]')!;
+      return idx.parentElement!.getBoundingClientRect().top < -100;
+    })).toBe(true);
+    const hidden = await info();
+    expect(hidden.navH).toBeGreaterThan(40);
+    expect(Math.abs(hidden.top - (hidden.sticky - hidden.navH)), JSON.stringify(hidden)).toBeLessThanOrEqual(2);
+    // Up until the nav shows: the index is back on its sticky line.
+    await page.mouse.wheel(0, -150);
+    await expect.poll(() => gsapProp(page, '[data-motion="nav"]', 'yPercent')).toBe(0);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-index"]', '--nav-shift')).toBe(0);
+    const shown = await info();
+    expect(Math.abs(shown.top - shown.sticky), JSON.stringify(shown)).toBeLessThanOrEqual(2);
+  });
 });
