@@ -33,7 +33,10 @@ const { items } = Astro.props;
       background: var(--bg); border-bottom: 1px solid var(--line);
     }
     .case-index__list {
-      display: flex; gap: var(--s-1); overflow-x: auto; min-width: 0; width: 100%;
+      /* Padding (with matching negative margin, so layout is unchanged) leaves room for the
+         2px focus ring at 3px offset, which overflow-x would otherwise clip. */
+      display: flex; gap: var(--s-1); overflow-x: auto; min-width: 0; flex: 1;
+      padding: 8px; margin: -8px;
       border-left: 0; scrollbar-width: none;
     }
     .case-index__list::-webkit-scrollbar { display: none; }

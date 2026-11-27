@@ -184,6 +184,71 @@ for (const c of CASES) {
       }
     });
 
+    test('every index link scrolls its section into view, clear of the sticky chip row', async ({ page }, info) => {
+      await page.goto(`/work/${c.slug}`);
+      await page.waitForFunction(() => 'gsap' in ((window as unknown as { __motion?: object }).__motion ?? {}));
+      const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+      for (let i = 0; i < c.index.length; i++) {
+        const link = links.nth(i);
+        const id = (await link.getAttribute('href'))!.slice(1);
+        await link.click();
+        await expect(page).toHaveURL(new RegExp(`#${id}$`));
+        await expect(page.locator(`section#${id}`)).toBeInViewport();
+        if (info.project.name === 'mobile') {
+          const rowBottom = async () => (await page.locator('[data-motion="case-index"]').boundingBox())!.y + (await page.locator('[data-motion="case-index"]').boundingBox())!.height;
+          const headTop = async () => (await page.locator(`section#${id} h2`).boundingBox())!.y;
+          // The last section may be too short to scroll to the top; it only has to clear the row.
+          await expect.poll(async () => (await headTop()) - (await rowBottom()), { timeout: 5000 }).toBeGreaterThanOrEqual(-0.5);
+        }
+        // Let the scroll settle before the next click.
+        let prev = -1;
+        await expect.poll(async () => { const y = await page.evaluate(() => window.scrollY); const done = y === prev; prev = y; return done; }).toBe(true);
+      }
+    });
+
+    test('index slides up with the nav and back down with it', async ({ page }, info) => {
+      await page.goto(`/work/${c.slug}`);
+      await page.waitForFunction(() => 'gsap' in ((window as unknown as { __motion?: object }).__motion ?? {}));
+      const nav = page.locator('[data-motion="nav"]');
+      const index = page.locator('[data-motion="case-index"]');
+      const mobile = info.project.name === 'mobile';
+      const sTop = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s-3')) || 24);
+      const hiddenTop = mobile ? 0 : sTop;
+      await page.mouse.move(10, 400);
+      await page.evaluate(() => window.scrollTo(0, 1200));
+      await page.evaluate(() => window.scrollBy(0, 400));
+      await expect.poll(async () => (await nav.boundingBox())?.y ?? 0).toBeLessThan(-40);
+      await expect.poll(async () => Math.abs((await index.boundingBox())!.y - hiddenTop)).toBeLessThanOrEqual(2);
+      await page.evaluate(() => window.scrollBy(0, -200));
+      await expect.poll(async () => (await nav.boundingBox())?.y ?? -100).toBeGreaterThanOrEqual(-1);
+      const navH = (await nav.boundingBox())!.height;
+      await expect.poll(async () => (await index.boundingBox())!.y).toBeGreaterThanOrEqual(navH - 2);
+    });
+
+    test('mobile chip focus ring is not clipped by the scrolling list', async ({ page }, info) => {
+      test.skip(info.project.name !== 'mobile');
+      await page.goto(`/work/${c.slug}`);
+      const first = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
+      for (let i = 0; i < 20 && !(await first.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+      await expect(first).toBeFocused();
+      const { width, offset } = await first.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { width: parseFloat(cs.outlineWidth), offset: parseFloat(cs.outlineOffset) };
+      });
+      expect(width).toBeGreaterThan(0);
+      // One synchronous read, so the index sliding with the nav cannot skew the two boxes.
+      const { chip, list } = await page.evaluate(() => {
+        const a = document.activeElement!.getBoundingClientRect();
+        const l = document.querySelector('[data-motion="case-index-list"]')!.getBoundingClientRect();
+        return { chip: { x: a.x, y: a.y, width: a.width, height: a.height }, list: { x: l.x, y: l.y, width: l.width, height: l.height } };
+      });
+      const grow = width + offset;
+      expect(chip.x - grow).toBeGreaterThanOrEqual(list.x - 0.5);
+      expect(chip.y - grow).toBeGreaterThanOrEqual(list.y - 0.5);
+      expect(chip.x + chip.width + grow).toBeLessThanOrEqual(list.x + list.width + 0.5);
+      expect(chip.y + chip.height + grow).toBeLessThanOrEqual(list.y + list.height + 0.5);
+    });
+
     test('next project links to the following case study', async ({ page }) => {
       await page.goto(`/work/${c.slug}`);
       const link = page.getByRole('navigation', { name: 'Next project' }).getByRole('link');
