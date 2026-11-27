@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import CaseHero from '../../components/case/CaseHero.astro';
 import CaseSection from '../../components/case/CaseSection.astro';
 import CaseSummary from '../../components/case/CaseSummary.astro';
+import DecisionVisual from '../../components/case/DecisionVisual.astro';
 import OutcomeStats from '../../components/case/OutcomeStats.astro';
 import { decisionId, nextInOrder, pad2 } from '../../lib/case';
 
@@ -43,10 +44,12 @@ const { data: d } = Astro.props;
       </CaseSection>
       <CaseSection id="problem" heading="Problem">
         {d.problem.body.map((p) => <p>{p}</p>)}
+        {d.problem.visual && <DecisionVisual visual={d.problem.visual} tile={d.tile} />}
       </CaseSection>
       {d.decisions.map((dec, i) => (
         <CaseSection id={decisionId(i)} eyebrow={`Decision ${pad2(i + 1)}`} heading={dec.claim}>
           {dec.body.map((p) => <p>{p}</p>)}
+          <DecisionVisual visual={dec.visual} tile={d.tile} />
           {dec.reasoning && dec.reasoning.length > 0 && (
             <details class="case-fold">
               <summary>Read the reasoning</summary>

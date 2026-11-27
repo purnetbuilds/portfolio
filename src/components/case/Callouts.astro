@@ -1,0 +1,38 @@
+---
+interface Callout { x: number; y: number; text: string }
+interface Props { items: Callout[]; part: 'dots' | 'legend' }
+const { items, part } = Astro.props;
+---
+{part === 'dots' ? (
+  <ol class="callouts" aria-hidden="true">
+    {items.map((c, i) => (
+      <li class="callouts__dot" style={`left: ${c.x}%; top: ${c.y}%`} data-motion="callout">{i + 1}</li>
+    ))}
+  </ol>
+) : (
+  <ol class="callouts__legend" data-motion="callout-legend">
+    {items.map((c, i) => (
+      <li><span class="callouts__num" aria-hidden="true">{i + 1}</span>{c.text}</li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .callouts { position: absolute; inset: 0; pointer-events: none; }
+  /* Centred with margins, not translate(): GSAP owns this element's transform (scale). */
+  .callouts__dot {
+    position: absolute; display: grid; place-items: center;
+    width: 28px; height: 28px; margin: -14px 0 0 -14px;
+    border-radius: 50%; background: var(--ink); color: var(--bg);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    box-shadow: 0 0 0 4px rgba(244, 243, 239, 0.75);
+  }
+  .callouts__legend { display: grid; gap: var(--s-1); margin-top: var(--s-2); font-size: 15px; }
+  .callouts__legend li { display: flex; align-items: center; gap: var(--s-1); }
+  .callouts__num {
+    display: inline-grid; place-items: center; flex: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); color: var(--bg);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  }
+</style>

@@ -99,3 +99,44 @@ test.describe('case study without JavaScript', () => {
     });
   }
 });
+
+for (const c of CASES) {
+  test.describe(`case visuals: ${c.slug}`, () => {
+    test('each decision has one visual with alt text and intrinsic size', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const count = c.index.length - 3;
+      for (let i = 1; i <= count; i++) {
+        const visuals = page.locator(`#decision-${i} [data-motion="case-visual"]`);
+        await expect(visuals).toHaveCount(1);
+        const img = visuals.locator('img');
+        await expect(img).toHaveAttribute('alt', /.{10,}/);
+        await expect(img).toHaveAttribute('width', /\d+/);
+        await expect(img).toHaveAttribute('height', /\d+/);
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+        await expect(visuals.locator('.visual__frame--phone')).toHaveCount(c.portrait ? 1 : 0);
+      }
+    });
+
+    test('callouts are numbered dots on the screenshot with a matching legend', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const visual = page.locator('#decision-1 [data-motion="case-visual"]');
+      const dots = visual.locator('[data-motion="callout"]');
+      await expect(dots).toHaveCount(c.callouts.length);
+      if (!c.callouts.length) return;
+      await expect(dots).toHaveText(c.callouts.map((_, i) => String(i + 1)));
+      await expect(visual.locator('[data-motion="callout-legend"] li')).toHaveText(c.callouts.map((t, i) => `${i + 1}${t}`));
+      await visual.scrollIntoViewIfNeeded();
+      const shot = (await visual.locator('.visual__shot').boundingBox())!;
+      for (const dot of await dots.all()) {
+        const b = (await dot.boundingBox())!;
+        const cx = b.x + b.width / 2;
+        const cy = b.y + b.height / 2;
+        expect(cx).toBeGreaterThan(shot.x);
+        expect(cx).toBeLessThan(shot.x + shot.width);
+        expect(cy).toBeGreaterThan(shot.y);
+        expect(cy).toBeLessThan(shot.y + shot.height);
+      }
+    });
+  });
+}
