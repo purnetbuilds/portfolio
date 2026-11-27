@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 const LEGACY_PAGES = [
-  '/build-lab.html',
   '/build-lab/calora.html',
   '/build-lab/pca.html',
   '/build-lab/spendsmart.html',
-  '/contact.html',
   '/404.html',
 ];
 
@@ -32,19 +30,21 @@ for (const path of CASE_PAGES) {
   });
 }
 
-test('contact page case-study links resolve to the new case pages', async ({ page, request }) => {
-  await page.goto('/contact.html');
-  const hrefs = await page.locator('a[href*="work/"]').evaluateAll((els) => els.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs.map((h) => new URL(h).pathname)).toEqual(['/work/employee-experience', '/work/auto-qa', '/work/wiseway']);
-  const titles = ['Employee Experience Platform', 'Auto QA', 'WiseWay'];
-  for (const [i, href] of hrefs.entries()) {
-    const res = await request.get(href);
-    expect(res.status(), href).toBe(200);
-    expect(await res.text(), href).toContain('data-motion="case-hero"');
-    await page.goto(href);
-    await expect(page.getByRole('heading', { level: 1 }), href).toHaveText(new RegExp(titles[i]));
-  }
+test('/contact is the Astro page', async ({ request }) => {
+  const res = await request.get('/contact');
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain('Send me a');
 });
+
+for (const app of ['calora', 'pca', 'spendsmart']) {
+  test(`build-lab/${app} back link goes to /#builds`, async ({ page }) => {
+    await page.goto(`/build-lab/${app}.html`);
+    const back = page.locator('a.nav-back');
+    await expect(back).toHaveAttribute('href', '/#builds');
+    await expect(back).toHaveAttribute('aria-label', "Back to Purnet's portfolio");
+    await expect(back).toHaveText('Back');
+  });
+}
 
 test('CV PDF is served', async ({ request }) => {
   const res = await request.get('/assets/Purnet_resume.pdf');
