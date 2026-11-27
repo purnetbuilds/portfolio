@@ -82,7 +82,8 @@ export const initHero: MotionInit = (env) => {
         gsap.set(pitch, { opacity: 0 });
       });
       const fontsReady = document.fonts?.ready ?? Promise.resolve();
-      fontsReady.then(() => {
+      // Cap the wait: start() clears the 2.5s safety timer, so a slow font load must not keep the hero hidden.
+      Promise.race([fontsReady, new Promise((r) => setTimeout(r, 800))]).then(() => {
         if (destroyed) return;
         ctx.add(() => {
           const split = new SplitText(pitch, { type: 'lines', linesClass: 'hero__line' });

@@ -95,6 +95,17 @@ test.describe('hero motion', () => {
     expect(await page.locator('.hero__line').count()).toBe(0); // SplitText reverted
   });
 
+  test('slow webfonts do not keep the hero hidden', async ({ page }) => {
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 4000));
+      await route.continue().catch(() => {});
+    });
+    await page.goto('/', { waitUntil: 'commit' }); // the load event itself waits on the delayed fonts
+    await expect
+      .poll(() => page.locator('[data-motion="hero-letter"]').first().evaluate((el) => getComputedStyle(el).opacity), { timeout: 2500 })
+      .toBe('1');
+  });
+
   test('entrance is skipped on reload in the same session', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });

@@ -33,11 +33,13 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           var d = document.documentElement;
           d.classList.add('motion-pending');
-          if (!sessionStorage.getItem('pm-hero-played')) d.classList.add('hero-pending');
           window.__motionRevealTimer = setTimeout(function () {
             d.dataset.motionTimedOut = '1';
             d.classList.remove('motion-pending', 'hero-pending');
           }, 2500);
+          try {
+            if (!sessionStorage.getItem('pm-hero-played')) d.classList.add('hero-pending');
+          } catch (e) {}
         } catch (e) {}
       })();
     </script>
