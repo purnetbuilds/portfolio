@@ -31,6 +31,8 @@ export const initCaseIndex: MotionInit = (env) => {
   let ready = false;
   let settleTimer = 0;
   let maxTimer = 0;
+  // Where the clicked section's top should sit once the click scroll lands (set per click).
+  let landOffset: number | null = null;
 
   // A section is active from when its top crosses 45% of the viewport until the next one's does.
   // The last one stays active to the end of the page (it may be too short to reach the line otherwise).
@@ -69,7 +71,7 @@ export const initCaseIndex: MotionInit = (env) => {
     const atMax = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2;
     // Landed = the section's top sits at its scroll-margin offset (where scrollIntoView puts it), or the page is
     // at the very bottom and the target is the last section (which may be too short to reach the offset).
-    const offset = pair ? parseFloat(getComputedStyle(pair.section).scrollMarginTop) || 0 : 0;
+    const offset = landOffset ?? (pair ? parseFloat(getComputedStyle(pair.section).scrollMarginTop) || 0 : 0);
     const landed = pair && (
       Math.abs(pair.section.getBoundingClientRect().top - offset) <= 4 ||
       (atMax && pair === pairs[pairs.length - 1])
@@ -81,6 +83,7 @@ export const initCaseIndex: MotionInit = (env) => {
       window.addEventListener('scroll', onUserScroll, { passive: true, once: true });
     } else sync();
     target = null;
+    landOffset = null;
   };
   function onUserScroll() { sync(); }
   function onScroll() {
@@ -96,6 +99,30 @@ export const initCaseIndex: MotionInit = (env) => {
     maxTimer = window.setTimeout(release, MAX);
   };
 
+  // A downward scroll hides the nav, and the index slides up with it (nav.ts owns that y). The section's CSS
+  // scroll-margin still reserves the nav's height, which would leave a nav-sized gap under the index.
+  // So for downward clicks we compute the landing spot ourselves, for the nav-hidden layout:
+  //  - mobile chip row: just below the row (its height) + --s-2;
+  //  - desktop sidebar: --s-3 (where the index rests once it has slid up) + --s-2 from the viewport top.
+  // Returns null when the nav will not hide (reduced layouts, short scroll), so the CSS margin applies.
+  const hiddenNavOffset = (): number | null => {
+    const navEl = document.querySelector<HTMLElement>('[data-motion="nav"]');
+    const cs = getComputedStyle(nav);
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:0;height:var(--s-2);margin-top:var(--s-3)';
+    document.body.append(probe);
+    const s2 = probe.getBoundingClientRect().height;
+    const s3 = parseFloat(getComputedStyle(probe).marginTop);
+    probe.remove();
+    if (!navEl || !(s2 > 0)) return null;
+    if (cs.position !== 'sticky') return null;
+    // Where the index rests once the nav has gone: the chip row hugs the viewport top (sticky top = nav-h, minus the
+    // nav's slide); the sidebar keeps its --s-3 inset (sticky top = nav-h + --s-3).
+    const chipRow = matchMedia('(max-width: 639px)').matches; // same breakpoint as CaseIndex.astro
+    const restingTop = chipRow ? 0 : s3;
+    return chipRow ? restingTop + nav.offsetHeight + s2 : restingTop + s2;
+  };
+
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-motion="case-index-link"]');
@@ -105,7 +132,16 @@ export const initCaseIndex: MotionInit = (env) => {
     window.removeEventListener('scroll', onUserScroll);
     lock();
     target = pair.link;
-    pair.section.scrollIntoView({ behavior, block: 'start' });
+    const hidden = hiddenNavOffset();
+    const top = pair.section.getBoundingClientRect().top + window.scrollY;
+    landOffset = null;
+    if (hidden !== null && top - hidden > window.scrollY + 1) {
+      // Downward: the nav will hide, so land under the hidden-nav index instead of the CSS scroll-margin.
+      landOffset = hidden;
+      window.scrollTo({ top: top - hidden, behavior });
+    } else {
+      pair.section.scrollIntoView({ behavior, block: 'start' });
+    }
     pair.section.focus({ preventScroll: true });
     history.replaceState(null, '', `#${pair.section.id}`);
     setActive(pair.link);
