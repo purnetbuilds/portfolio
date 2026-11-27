@@ -50,6 +50,7 @@ function idle(root: HTMLElement): Destroy {
     impact?.removeEventListener('pointerenter', onShimmer);
     gsap.killTweensOf([...icons, shimmer].filter(Boolean) as HTMLElement[]);
     gsap.set(icons, { clearProps: 'transform' });
+    if (shimmer) gsap.set(shimmer, { clearProps: 'transform,opacity' });
   };
 }
 
