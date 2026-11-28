@@ -121,7 +121,7 @@ All motion uses GSAP (core + ScrollTrigger + Draggable + InertiaPlugin). Values 
 | Moment | Behavior |
 |---|---|
 | Hero entrance (once per session, ~1.2s) | Name letters rise with stagger → underline draws left→right → pitch lines fade up → icons pop with slight overshoot → pills slide in |
-| Hero idle | Icons drift a few px toward cursor; wobble on hover; *effortless* gets a soft shimmer on hover |
+| Hero idle | Icons wobble on hover; *effortless* gets a soft shimmer on hover (cursor drift removed 2026-11-28, see note) |
 | Tiles on scroll | Rise 24px + fade in, staggered 80ms |
 | Tile hover | Lift + 2–3° tilt toward cursor; inner screen pans to reveal more UI; chip number counts up; arrow ↗ rotates to → |
 | Tile click | Normal fade navigation in Phase 1 (morph-to-hero arrives in Phase 2) |
@@ -129,13 +129,15 @@ All motion uses GSAP (core + ScrollTrigger + Draggable + InertiaPlugin). Values 
 | Footer | Wordmark shifts slowly with cursor (parallax); "Let's talk ↗" magnetic hover |
 | Nav | Hide/show on scroll direction |
 
+> **Note (2026-11-28):** Hero icon cursor drift was removed at the owner's request. Wobble on hover and the *effortless* shimmer are kept. Drift no longer appears in the reduced-motion rule below.
+
 ### Motion rules
 
 1. **Single owner:** each property on each element is animated by exactly one system (GSAP). CSS transitions only for color/border/background changes on interactive states.
 2. **Cleanup:** every motion module exports `init()` returning a `destroy()`; all tweens, ScrollTriggers, Draggables and listeners are killed on page leave. No stacking.
 3. **Compositor-only:** animate `transform` and `opacity` only.
 4. **Progressive enhancement:** content is fully visible without JS. Entrance states are applied by JS just before animating, so a GSAP failure leaves a static, usable page.
-5. **`prefers-reduced-motion: reduce`:** no tilt, drift, parallax, inertia, count-up or letter stagger; entrances become instant or a ≤200ms opacity fade. Strip still scrollable natively.
+5. **`prefers-reduced-motion: reduce`:** no tilt, parallax, inertia, count-up or letter stagger; entrances become instant or a ≤200ms opacity fade. Strip still scrollable natively.
 6. **Touch / coarse pointer:** no cursor-driven effects; tile hover state plays once when the tile scrolls into view; drag still works.
 
 ## Code structure
