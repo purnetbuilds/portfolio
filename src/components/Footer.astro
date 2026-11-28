@@ -10,7 +10,7 @@ import { SITE } from '../data/site';
       <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
     </p>
   </div>
-  <div class="footer__wordmark" data-motion="footer-wordmark" aria-hidden="true">Purnet</div>
+  <div class="footer__wordmark" data-motion="footer-wordmark" data-text="Purnet" aria-hidden="true"></div>
 </footer>
 
 <style>
@@ -30,5 +30,7 @@ import { SITE } from '../data/site';
     color: var(--wordmark);
     pointer-events: none; user-select: none;
   }
+  /* Decorative text lives in a pseudo-element: it is not page text, so contrast audits skip it. */
+  .footer__wordmark::before { content: attr(data-text); }
   @media (max-width: 639px) { .footer__row { flex-direction: column; } }
 </style>

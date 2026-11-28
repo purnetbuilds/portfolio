@@ -41,8 +41,11 @@ export const initCaseIndex: MotionInit = (env) => {
     const next = pairs[i + 1]?.section;
     return ScrollTrigger.create({
       trigger: section,
-      start: 'top 45%',
-      ...(next ? { endTrigger: next, end: 'top 45%' } : { end: 'max' }),
+      // clamp(): a section near the page end whose top can never reach the 45% line still activates
+      // at max scroll (and the previous one hands over there), so the last item is current at the bottom.
+      start: 'clamp(top 45%)',
+      // The last one ends 1px past max scroll: at the very bottom scroll === max, and a trigger is inactive at its end.
+      ...(next ? { endTrigger: next, end: 'clamp(top 45%)' } : { end: () => ScrollTrigger.maxScroll(window) + 1 }),
       onToggle: () => { if (ready && !locked) sync(); },
     });
   });
