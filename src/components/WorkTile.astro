@@ -32,7 +32,7 @@ const Wrapper = p.href ? 'a' : 'div';
     </div>
     <div class="tile__head">
       <h3 class="tile__title">{p.title}</h3>
-      {p.href && <span class="tile__arrow" data-motion="tile-arrow" aria-hidden="true">↗</span>}
+      {p.href && <span class="tile__arrow" data-motion="tile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg></span>}
     </div>
   </Wrapper>
   <ul class="tile__tags" aria-label="Tags">
@@ -68,9 +68,15 @@ const Wrapper = p.href ? 'a' : 'div';
   .tile__screen--phone { height: 81%; aspect-ratio: 521 / 1128; padding: 5px; border-radius: 26px; /* fallback without cqw */
     padding: 0.8cqw; background: var(--ink); border-radius: 4.14cqw; }
   .tile__screen--phone :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 21px; border-radius: 3.34cqw; }
-  .tile__head { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--s-2); }
+  .tile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
   .tile__title { font-size: var(--fs-tile); font-weight: 500; letter-spacing: -0.01em; }
-  .tile__arrow { display: inline-block; font-size: 24px; line-height: 1; }
+  /* Round outlined button, same family as the next-project arrow; motion rotates it ↗ → → on hover. */
+  .tile__arrow {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+    border: 1px solid var(--ink); border-radius: var(--radius-pill); color: var(--ink);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .tile__link:hover .tile__arrow, .tile__link:focus-visible .tile__arrow { background: var(--ink); color: var(--bg); }
   .tile__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-1); }
   .tile__note { margin-left: var(--s-1); }
 </style>

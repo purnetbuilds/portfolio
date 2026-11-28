@@ -20,6 +20,7 @@ export interface ProcessCard {
   kind: 'process';
   id: 'how-i-build';
   title: string;
+  description: string;
   steps: string[];
   color: 'ink';
 }
@@ -61,6 +62,7 @@ export const builds: Build[] = [
     kind: 'process',
     id: 'how-i-build',
     title: 'How I build',
+    description: 'From first prompt to production, in one loop.',
     steps: ['Claude Code', 'Figma', 'GitHub', 'Vercel'],
     color: 'ink',
   },

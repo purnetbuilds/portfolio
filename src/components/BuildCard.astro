@@ -1,6 +1,13 @@
 ---
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { Build } from '../data/builds';
+import claude from '../assets/about/tools/claude.svg';
+import figma from '../assets/about/tools/figma.svg';
+
+const LOGOS: Record<string, ImageMetadata | 'github' | 'vercel'> = {
+  'Claude Code': claude, Figma: figma, GitHub: 'github', Vercel: 'vercel',
+};
 
 interface Props { build: Build }
 const { build: b } = Astro.props;
@@ -12,11 +19,33 @@ const { build: b } = Astro.props;
     </div>
     <h3 class="build__title">{b.title}</h3>
     <p class="build__desc">{b.description}</p>
-    <span class="build__live">Live ↗</span>
+    <span class="build__live">Live <svg class="build__live-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
   </a>
 ) : (
-  <div class={`build build--${b.color}`} data-motion="build-card">
+  <div class={`build build--${b.color} build--process`} data-motion="build-card">
+    <div class="build__flow" aria-hidden="true">
+      <ol class="flow">
+        {b.steps.map((s, i) => {
+          const logo = LOGOS[s];
+          return (
+            <li class="flow__step" style={`--i:${i}`}>
+              <span class="flow__node">
+                {logo === 'github' ? (
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                ) : logo === 'vercel' ? (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false"><path d="M24 22.525H0l12-21.05 12 21.05z"/></svg>
+                ) : logo ? (
+                  <Image src={logo} alt="" width={22} height={22} />
+                ) : null}
+              </span>
+              <span class="flow__n">0{i + 1}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
     <h3 class="build__title">{b.title}</h3>
+    <p class="build__desc">{b.description}</p>
     <ol class="build__steps">
       {b.steps.map((s) => <li>{s}</li>)}
     </ol>
@@ -33,16 +62,49 @@ const { build: b } = Astro.props;
   .build--sage { background: var(--build-sage); }
   .build--plum { background: var(--build-plum); }
   .build--orange { background: var(--build-orange); }
-  .build--ink { background: var(--build-ink); justify-content: flex-end; }
+  .build--ink { background: var(--build-ink); }
   .build:hover { box-shadow: 0 8px 24px var(--shot-shadow); }
   .build:focus-visible { outline-color: var(--ink); }
   .build__screen { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; border: 1px solid var(--line); box-shadow: 0 2px 8px var(--shot-shadow); margin-bottom: var(--s-1); }
   .build__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .build__title { font-size: 20px; font-weight: 500; }
   .build__desc { font-size: 15px; line-height: 1.4; }
-  .build__live { margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
-  .build__steps { display: grid; gap: var(--s-1); margin-top: var(--s-1); font-family: var(--font-mono); font-size: 13px; counter-reset: step; }
-  .build__steps li { counter-increment: step; }
-  .build__steps li::before { content: '0' counter(step) '  '; opacity: 0.7; white-space: pre; }
+  .build__live { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
+  .build__live-icon { transition: transform 200ms ease; }
+  .build:hover .build__live-icon { transform: translate(2px, -2px); }
+
+  /* How I build: a tool pipeline in the screenshot slot, so it keeps the other cards' rhythm without faking a product. */
+  .build__flow {
+    position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin-bottom: var(--s-1);
+    border-radius: 12px; border: 1px solid var(--line);
+    background: radial-gradient(circle, rgba(27, 27, 26, 0.12) 1px, transparent 1.5px) 0 0 / 14px 14px, rgba(255, 255, 255, 0.45);
+  }
+  .flow { position: relative; display: flex; justify-content: space-between; width: 84%; }
+  /* The rail runs node centre to node centre (nodes are 48px). */
+  .flow::before {
+    content: ''; position: absolute; left: 24px; right: 24px; top: 23px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 12px);
+    opacity: 0.3;
+  }
+  .flow__step { position: relative; display: grid; justify-items: center; gap: 8px; }
+  .flow__node {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--surface); color: var(--ink); box-shadow: 0 4px 12px var(--shot-shadow);
+    transition: transform 300ms cubic-bezier(.2, .7, .3, 1);
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  .flow__node :global(img) { width: 22px; height: 22px; }
+  .flow__n { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink); }
+  .build--process:hover .flow__node { transform: translateY(-4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .build--process:hover .flow::before { animation: flow-march 600ms linear infinite; }
+  }
+  @keyframes flow-march { to { background-position: 12px 0; } }
+
+  .build__steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: var(--s-1); }
+  .build__steps li {
+    padding: 4px 10px; border: 1px solid var(--chip-line-on-tile); border-radius: var(--radius-pill);
+    font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.02em;
+  }
   @media (max-width: 639px) { .build { width: 280px; } }
 </style>

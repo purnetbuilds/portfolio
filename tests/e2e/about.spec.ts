@@ -29,7 +29,7 @@ test.describe('nav About link', () => {
     await page.goto('/about');
     const nav = await openNav(page, info.project.name === 'mobile');
     const names = await nav.getByRole('link').allTextContents();
-    expect(names).toEqual(['Work', 'About', 'Resume ↗', 'Contact']);
+    expect(names).toEqual(['Work', 'About', 'Resume (PDF)', 'Contact']);
     await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Work' })).not.toHaveAttribute('aria-current', 'page');
   });

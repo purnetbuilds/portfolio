@@ -38,7 +38,8 @@ test('/contact is the Astro page', async ({ request }) => {
 
 for (const app of ['calora', 'pca', 'spendsmart']) {
   test(`build-lab/${app} back link goes to /#builds`, async ({ page }) => {
-    await page.goto(`/build-lab/${app}.html`);
+    // These legacy pages embed live external demos; the back link only needs the HTML, not every iframe load.
+    await page.goto(`/build-lab/${app}.html`, { waitUntil: "domcontentloaded" });
     const back = page.locator('a.nav-back');
     await expect(back).toHaveAttribute('href', '/#builds');
     await expect(back).toHaveAttribute('aria-label', "Back to Purnet's portfolio");

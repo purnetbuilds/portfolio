@@ -106,7 +106,7 @@ test.describe('between the builds', () => {
     for (const [i, b] of apps.entries()) {
       await expect(cards.nth(i)).toHaveAttribute('href', b.href);
       await expect(cards.nth(i)).toContainText(b.title);
-      await expect(cards.nth(i)).toContainText('Live ↗');
+      await expect(cards.nth(i)).toContainText('Live');
     }
     await expect(cards.nth(3)).toContainText('How I build');
     expect(await cards.nth(3).evaluate((el) => el.tagName)).not.toBe('A');
