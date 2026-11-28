@@ -43,7 +43,7 @@ test('renders the copy, three chips, and no console errors', async ({ page }) =>
 
 test('Nav Contact and homepage "Let\'s talk" go to /contact', async ({ page }, info) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Let’s talk ↗' }).click();
+  await page.getByRole('link', { name: 'Let’s talk', exact: true }).click();
   await expect(page).toHaveURL(/\/contact$/);
   await page.goto('/');
   if (info.project.name === 'desktop') {

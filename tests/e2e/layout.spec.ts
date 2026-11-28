@@ -78,7 +78,7 @@ test('mobile menu auto-closes when viewport reaches desktop width', async ({ pag
 
 test('contact CTA and footer links', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Let’s talk ↗' })).toHaveAttribute('href', '/contact');
+  await expect(page.getByRole('link', { name: 'Let’s talk', exact: true })).toHaveAttribute('href', '/contact');
   const footer = page.locator('footer');
   await expect(footer.getByRole('link', { name: 'Email ↗' })).toHaveAttribute('href', SITE.emailHref);
   await expect(footer.getByRole('link', { name: 'LinkedIn ↗' })).toHaveAttribute('href', SITE.linkedin);

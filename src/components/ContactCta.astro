@@ -5,7 +5,7 @@
     <h2 id="cta-title" class="cta__title">Good design starts with<br />a good conversation.</h2>
     <div class="cta__side">
       <p class="cta__copy">Have a thoughtful problem in mind?<br />I’d love to hear about it.</p>
-      <a class="cta__link" href="/contact" data-motion="magnetic">Let’s talk ↗</a>
+      <a class="cta__link" href="/contact" data-motion="magnetic"><span>Let’s talk</span><span class="cta__chip" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -20,10 +20,18 @@
   .cta__title { font-size: 28px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
   .cta__copy { color: var(--ink-muted); }
   .cta__link {
-    display: inline-block; margin-top: var(--s-4);
-    font-size: var(--fs-cta); font-weight: 500;
-    transition: color 150ms ease;
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+    margin-top: var(--s-4); padding: 14px 22px;
+    font-family: var(--font-sans); font-size: 18px; font-weight: 500; line-height: 1.2;
+    background: var(--ink); color: var(--bg); border-radius: 999px;
+    transition: background-color 150ms ease;
   }
-  .cta__link:hover { color: var(--accent); }
+  .cta__link:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+  .cta__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 999px; }
+  .cta__chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--bg); color: var(--ink); font-size: 16px;
+  }
   @media (max-width: 1023px) { .cta__grid { grid-template-columns: 1fr; } }
 </style>

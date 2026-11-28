@@ -294,8 +294,9 @@ test.describe('cta and footer motion', () => {
     expect(Math.abs(await prop(page, sel, 'x'))).toBeLessThan(0.5);
     expect(Math.abs(await prop(page, sel, 'y'))).toBeLessThan(0.5);
     const b = (await cta.boundingBox())!;
-    await page.mouse.move(b.x + 4, b.y + 4);
-    await page.mouse.move(b.x + 8, b.y + 6);
+    // pill corners are rounded: aim inside the shape, off-centre
+    await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.3);
+    await page.mouse.move(b.x + b.width * 0.25, b.y + b.height * 0.35);
     await expect.poll(async () => Math.abs(await prop(page, sel, 'x'))).toBeGreaterThan(1);
     await expect.poll(async () => Math.abs(await prop(page, sel, 'y'))).toBeGreaterThan(1);
   });

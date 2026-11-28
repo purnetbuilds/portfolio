@@ -113,6 +113,16 @@ test.describe('between the builds', () => {
     await expect(cards.nth(3).locator('a')).toHaveCount(0);
   });
 
+  test('cards use soft pastel backgrounds with ink titles', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('[data-motion="build-card"]');
+    const expected = ['rgb(221, 227, 213)', 'rgb(227, 219, 229)', 'rgb(238, 216, 203)', 'rgb(230, 225, 214)'];
+    for (const [i, bg] of expected.entries()) {
+      await expect(cards.nth(i)).toHaveCSS('background-color', bg);
+      await expect(cards.nth(i).locator('.build__title')).toHaveCSS('color', 'rgb(27, 27, 26)');
+    }
+  });
+
   test('strip scrolls horizontally', async ({ page }) => {
     await page.goto('/');
     const track = page.locator('[data-motion="builds-track"]');
@@ -192,5 +202,17 @@ test.describe('hero pitch alignment', () => {
       expect(await gsapProp(page, '[data-motion="hero-icon"]', 'y', i)).toBe(0);
     }
     for (const m of await measureIcons(page)) expect(Math.abs(m.icon - m.line), JSON.stringify(m)).toBeLessThanOrEqual(2);
+  });
+});
+
+test.describe('contact CTA pill', () => {
+  test('is an ink pill named "Let’s talk" that goes to /contact', async ({ page }) => {
+    await page.goto('/');
+    const cta = page.getByRole('link', { name: 'Let’s talk', exact: true });
+    await expect(cta).toHaveCSS('background-color', 'rgb(27, 27, 26)');
+    const { h, r } = await cta.evaluate((el) => ({ h: el.getBoundingClientRect().height, r: parseFloat(getComputedStyle(el).borderTopLeftRadius) }));
+    expect(r).toBeGreaterThanOrEqual(h / 2);
+    await cta.click();
+    await expect(page).toHaveURL(/\/contact$/);
   });
 });
