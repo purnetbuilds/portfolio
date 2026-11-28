@@ -1,0 +1,150 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { ABOUT } from '../data/about';
+import { SITE } from '../data/site';
+import profile from '../assets/about/profile.png';
+
+const { principles, tools } = ABOUT;
+---
+<Base title={ABOUT.seo.title} description={ABOUT.seo.description}>
+  <section class="container intro" aria-labelledby="about-title" data-about="intro">
+    <div class="intro__photo" data-about="photo">
+      <div class="intro__tile">
+        <Image
+          src={profile} alt={ABOUT.photoAlt} width={768} height={1344}
+          widths={[384, 576, 768]} sizes="(min-width: 1024px) 460px, (min-width: 640px) 420px, 100vw"
+          loading="eager" fetchpriority="high" class="intro__img"
+        />
+      </div>
+      <p class="intro__loc"><span aria-hidden="true">📍</span><span><span class="intro__loc-label">{ABOUT.location.label}</span><span class="intro__loc-value">{ABOUT.location.value}</span></span></p>
+    </div>
+
+    <div class="intro__text" data-about="intro-text">
+      <p class="label">{ABOUT.eyebrow}</p>
+      <h1 id="about-title" class="intro__title">Hi, I'm <em>Purnet</em> <span class="intro__wave" data-about="wave" aria-hidden="true">{ABOUT.wave}</span></h1>
+      <ol class="steps" data-about="steps">
+        {ABOUT.steps.map((s) => (
+          <li class="steps__item">
+            <span class="steps__n" aria-hidden="true">{s.n}</span>
+            <p>{s.lead}<strong>{s.strong}</strong>{s.tail}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="intro__actions">
+        <a class="pill pill--ink" href="/contact">{ABOUT.actions.message}</a>
+        <a class="pill pill--outline" href={SITE.cvPath} download>{ABOUT.actions.cv}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container block" id="principles" aria-labelledby="principles-title">
+    <p class="label">{principles.eyebrow}</p>
+    <h2 id="principles-title" class="block__title">{principles.titleLead}<em>{principles.titleAccent}</em></h2>
+    <p class="block__intro">{principles.intro}</p>
+    <ul class="cards" data-about="cards">
+      {principles.items.map((p) => (
+        <li class="card" data-about="card">
+          <p class="label">{p.label}</p>
+          <h3>{p.title}</h3>
+          <p>{p.line}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container block" id="tools" aria-labelledby="tools-title">
+    <p class="label">{tools.eyebrow}</p>
+    <h2 id="tools-title" class="block__title">{tools.titleLead}<em>{tools.titleAccent}</em></h2>
+    <p class="block__intro">{tools.intro}</p>
+    <ul class="tiles" data-about="tiles">
+      {tools.items.map((t) => (
+        <li class="tile" data-about="tile">
+          {t.logo === 'github' ? (
+            <svg class="tile__logo" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          ) : t.logo === 'vercel' ? (
+            <svg class="tile__logo" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true" focusable="false"><path d="M24 22.525H0l12-21.05 12 21.05z"/></svg>
+          ) : (
+            <Image class="tile__logo" src={t.logo} alt="" width={28} height={28} />
+          )}
+          <h3>{t.name}</h3>
+          <p>{t.line}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <ContactCta />
+</Base>
+
+<style>
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: var(--s-10);
+    padding-block: var(--s-10) var(--s-8); align-items: center;
+  }
+  .intro__photo { position: relative; }
+  .intro__tile { background: var(--tile-sand); border-radius: var(--radius-tile); overflow: hidden; aspect-ratio: 768 / 1000; }
+  .intro__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
+  .intro__loc {
+    position: absolute; right: var(--s-2); bottom: var(--s-2);
+    display: flex; align-items: center; gap: var(--s-1);
+    padding: 10px 16px 10px 12px; background: #fff; color: var(--ink);
+    border-radius: var(--radius-pill); box-shadow: 0 6px 20px var(--shot-shadow);
+  }
+  .intro__loc-label { display: block; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
+  .intro__loc-value { display: block; font-size: 15px; font-weight: 500; }
+  .intro__title { margin-top: var(--s-2); font-size: var(--fs-case-title); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+  .intro__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.08em; }
+  .intro__wave { display: inline-block; }
+  .steps { position: relative; display: grid; gap: var(--s-3); margin-top: var(--s-5); }
+  .steps__item { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-2); font-size: var(--fs-case-answer); line-height: 1.4; }
+  .steps__item strong { font-weight: 600; }
+  .steps__n {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 28px; margin-top: 2px;
+    font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500;
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  }
+  .steps__item:not(:last-child)::before {
+    content: ''; position: absolute; left: 19.5px; top: 32px; bottom: calc(-1 * var(--s-3) - 4px);
+    width: 1px; background: var(--line);
+  }
+  .intro__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+  .pill {
+    display: inline-flex; align-items: center; padding: 14px 24px;
+    font-size: 16px; font-weight: 500; line-height: 1.2; border-radius: var(--radius-pill);
+    border: 1px solid var(--ink); transition: background-color 150ms ease, color 150ms ease;
+  }
+  .pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .pill--ink { background: var(--ink); color: var(--bg); }
+  .pill--ink:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+  .pill--outline { background: transparent; color: var(--ink); }
+  .pill--outline:hover { background: var(--ink); color: var(--bg); }
+
+  .block { padding-block: var(--s-8); }
+  .block__title { margin-top: var(--s-1); font-size: var(--fs-case-heading); font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; }
+  .block__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.1em; }
+  .block__intro { margin-top: var(--s-1); max-width: 62ch; color: var(--ink-muted); font-size: var(--fs-case-body); }
+  .cards, .tiles { display: grid; gap: var(--s-2); margin-top: var(--s-5); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card, .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+  .card { padding: var(--s-3); }
+  .card h3 { margin-top: var(--s-2); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .card p:last-child { margin-top: var(--s-1); color: var(--ink-muted); }
+  .tile { padding: var(--s-3); }
+  .tile__logo { display: block; width: 28px; height: 28px; color: var(--ink); }
+  .tile h3 { margin-top: var(--s-2); font-size: 18px; font-weight: 600; }
+  .tile p { margin-top: 4px; color: var(--ink-muted); font-size: 15px; }
+
+  @media (max-width: 1023px) {
+    .intro { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); padding-block: var(--s-6) var(--s-6); }
+    .intro__photo { max-width: 460px; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 639px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card, .tile { padding: var(--s-2); }
+    .block { padding-block: var(--s-6); }
+  }
+</style>

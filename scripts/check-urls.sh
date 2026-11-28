@@ -31,7 +31,7 @@ for p in / \
   /work/employee-experience /work/employee-experience/ \
   /work/wiseway /work/wiseway/ \
   /build-lab/calora /build-lab/calora.html /build-lab/pca /build-lab/pca.html /build-lab/spendsmart /build-lab/spendsmart.html \
-  /contact \
+  /contact /about \
   /assets/Purnet_resume.pdf; do
   check "$p"
 done
