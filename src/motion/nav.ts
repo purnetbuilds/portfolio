@@ -56,10 +56,16 @@ export const initNav: MotionInit = (env) => {
   });
   ScrollTrigger.addEventListener('refresh', onRefresh);
   let raf = 0;
-  let observing = false; // the first callback is the initial observation, not a change
-  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-    if (!observing) { observing = true; return; }
-    if (raf) return;
+  const seen = new Map<Element, number>(); // last observed height per element; sub-pixel jitter must not trigger a refresh
+  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => {
+    let changed = false;
+    for (const e of entries) {
+      const h = e.contentRect.height;
+      const prev = seen.get(e.target);
+      seen.set(e.target, h);
+      if (prev !== undefined && Math.abs(h - prev) >= 1) changed = true; // the first callback is the initial observation
+    }
+    if (!changed || raf) return;
     raf = requestAnimationFrame(() => { raf = 0; ScrollTrigger.refresh(); });
   });
   ro?.observe(document.body);
