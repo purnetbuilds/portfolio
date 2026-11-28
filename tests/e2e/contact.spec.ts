@@ -139,15 +139,129 @@ test('honeypot: success shown, nothing sent', async ({ page }) => {
   expect(bodies).toHaveLength(0);
 });
 
-test('copy email button copies the address and says Copied', async ({ page, context }, info) => {
+test('copy email button copies the address and its accessible name changes', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'desktop');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/contact');
-  const btn = page.locator('button[data-copy]');
+  const btn = page.getByRole('button', { name: /^Cop(y|ied) email address/ });
+  await expect(btn).toHaveAccessibleName('Copy email address');
+  await expect(btn).toHaveText(/^Copy/);
   await btn.click();
-  await expect(btn).toHaveText('Copied');
+  await expect(btn).toHaveAccessibleName('Copied email address');
+  await expect(btn).toHaveText(/^Copied/);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
-  await expect(btn).toHaveText('Copy', { timeout: 4000 });
+  await expect(btn).toHaveAccessibleName('Copy email address', { timeout: 4000 });
+});
+
+test('copy: a second click re-announces in the live region', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/contact');
+  const btn = page.getByRole('button', { name: /^Cop(y|ied) email address/ });
+  const status = page.locator('[data-copy-status]');
+  await btn.click();
+  await expect(status).toHaveText('Email address copied to clipboard.');
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-copy-status]')!;
+    (window as any).__log = [];
+    new MutationObserver(() => (window as any).__log.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  await btn.click();
+  await expect.poll(() => page.evaluate(() => (window as any).__log)).toEqual(['', 'Email address copied to clipboard.']);
+});
+
+test('copy: clipboard failure selects the address and announces the shortcut', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true });
+  });
+  await page.goto('/contact');
+  await page.getByRole('button', { name: /^Cop(y|ied) email address/ }).click();
+  await expect(page.locator('[data-copy-status]')).toHaveText(/Cmd\+C or Ctrl\+C/);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(EMAIL);
+});
+
+test('no JS: native validation blocks an empty submit', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  const sent: string[] = [];
+  await page.route('https://formspree.io/**', async (route) => { sent.push(route.request().url()); await route.abort(); });
+  await page.goto('/contact');
+  await expect(page.locator('form')).not.toHaveAttribute('novalidate', /.*/);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.waitForTimeout(300);
+  expect(page.url()).toMatch(/\/contact$/);
+  expect(sent).toHaveLength(0);
+  await ctx.close();
+});
+
+test('errors: aria-describedby points at the error element holding the text', async ({ page }) => {
+  await mockFormspree(page);
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const expected: Record<string, string> = { Name: 'Please enter your name.', Email: 'Please enter a valid email address.', Message: 'Please write a message.' };
+  for (const [l, text] of Object.entries(expected)) {
+    const f = page.getByLabel(l, { exact: true });
+    const id = await f.getAttribute('aria-describedby');
+    expect(id).toBeTruthy();
+    await expect(page.locator(`[id="${id}"]`)).toHaveText(text);
+  }
+});
+
+test('sending state: button text, disabled and aria-busy while in flight', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route('https://formspree.io/**', async (route) => {
+    await gate;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.goto('/contact');
+  await fill(page);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const sending = page.getByRole('button', { name: 'Sending…' });
+  await expect(sending).toBeDisabled();
+  await expect(page.locator('form')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await expect(page.getByRole('heading', { name: 'Message sent.' })).toBeVisible();
+});
+
+test('request sends Accept: application/json', async ({ page }) => {
+  let accept: string | undefined;
+  await page.route('https://formspree.io/**', async (route) => {
+    accept = route.request().headers()['accept'];
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.goto('/contact');
+  await fill(page);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('heading', { name: 'Message sent.' })).toBeVisible();
+  expect(accept).toBe('application/json');
+});
+
+test('after first submit, blur revalidates a field', async ({ page }) => {
+  await mockFormspree(page);
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const name = page.getByLabel('Name', { exact: true });
+  await name.fill('   ');
+  await page.getByLabel('Email', { exact: true }).focus();
+  await expect(page.getByText('Please enter your name.')).toBeVisible();
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('errors clear on input once the value becomes valid', async ({ page }) => {
+  await mockFormspree(page);
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const email = page.getByLabel('Email', { exact: true });
+  await email.fill('ada@exam');
+  await expect(page.getByText('Please enter a valid email address.')).toBeVisible();
+  await email.pressSequentially('ple.com');
+  await expect(page.getByText('Please enter a valid email address.')).toBeHidden();
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Name', { exact: true }).pressSequentially('A');
+  await expect(page.getByText('Please enter your name.')).toBeHidden();
+  await expect(page.getByLabel('Name', { exact: true })).not.toHaveAttribute('aria-invalid', 'true');
 });
 
 test('honeypot markup and native form attributes (works without JS)', async ({ browser }) => {

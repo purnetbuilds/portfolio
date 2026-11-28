@@ -18,7 +18,7 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
           <span class="label">Email</span>
           <span class="contact__email-row">
             <a href={SITE.emailHref} data-email>{email}</a>
-            <button type="button" class="chip contact__copy" data-copy={email}>Copy</button>
+            <button type="button" class="chip contact__copy" data-copy={email}><span data-copy-label>Copy</span><span class="visually-hidden"> email address</span></button>
           </span>
         </li>
         <li><span class="label">LinkedIn</span> <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
@@ -28,7 +28,7 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
     </section>
 
     <div class="contact__card" data-card>
-      <form id="contact-form" action={ENDPOINT} method="POST" novalidate data-email-address={email}>
+      <form id="contact-form" action={ENDPOINT} method="POST" data-email-address={email}>
         <input class="contact__trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <fieldset class="contact__topics">
           <legend class="label">What's it about? (optional)</legend>
@@ -69,11 +69,11 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
 </Base>
 
 <script>
-  const ENDPOINT = 'https://formspree.io/f/xwvyqzwa';
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const form = document.querySelector<HTMLFormElement>('#contact-form');
   if (form) {
+    form.noValidate = true;
     const btn = form.querySelector<HTMLButtonElement>('.contact__submit')!;
     const alertEl = form.querySelector<HTMLElement>('[data-alert]')!;
     const card = document.querySelector<HTMLElement>('[data-card]')!;
@@ -96,7 +96,10 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
       if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
       return ok;
     };
-    fields.forEach((f) => f.addEventListener('blur', () => { if (submitted) check(f); }));
+    fields.forEach((f) => {
+      f.addEventListener('blur', () => { if (submitted) check(f); });
+      f.addEventListener('input', () => { if (f.hasAttribute('aria-invalid') && valid(f)) check(f); });
+    });
 
     const showThanks = () => {
       form.hidden = true;
@@ -118,7 +121,7 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
       btn.textContent = 'Sending…';
       form.setAttribute('aria-busy', 'true');
       try {
-        const res = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
         if (!res.ok) throw new Error(String(res.status));
         showThanks();
       } catch {
@@ -134,15 +137,20 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
   const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]');
   if (copyBtn) {
     const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+    const label = copyBtn.querySelector<HTMLElement>('[data-copy-label]')!;
     let timer: number | undefined;
+    const announce = (msg: string) => {
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = msg; });
+    };
     copyBtn.addEventListener('click', async () => {
       const text = copyBtn.dataset.copy ?? '';
       try {
         await navigator.clipboard.writeText(text);
-        copyBtn.textContent = 'Copied';
-        status.textContent = 'Email address copied to clipboard.';
+        label.textContent = 'Copied';
+        announce('Email address copied to clipboard.');
         clearTimeout(timer);
-        timer = window.setTimeout(() => { copyBtn.textContent = 'Copy'; status.textContent = ''; }, 2000);
+        timer = window.setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2000);
       } catch {
         const a = document.querySelector<HTMLElement>('[data-email]')!;
         const r = document.createRange();
@@ -150,6 +158,7 @@ const topics = ['Full-time role', 'Freelance project', 'Just saying hi'];
         const sel = getSelection();
         sel?.removeAllRanges();
         sel?.addRange(r);
+        announce('Press Cmd+C or Ctrl+C to copy.');
       }
     });
   }
