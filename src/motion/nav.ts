@@ -14,8 +14,9 @@ export const initNav: MotionInit = (env) => {
   // `--nav-shift` (0 shown .. 1 hidden) is the tweened value (unused by CSS); the y it produces is that fraction of
   // how far the index is currently held below its in-flow position by its sticky line, capped at the nav's height.
   // In flow (natural top at or below the sticky line) the pinned amount is 0, so it never leaves its place under the hero.
-  // Layout reads are cached and refreshed on ScrollTrigger refresh (which also fires on resize and font load),
-  // so the per-scroll update does no layout reads.
+  // Layout reads are cached and re-measured on ScrollTrigger refresh, so the per-scroll update does no layout reads.
+  // ScrollTrigger refreshes on window resize but NOT on font load or other late layout shifts, so a ResizeObserver
+  // on <body> (its height changes whenever content above the index grows or shrinks) and on the nav triggers one.
   let stickyTop = 0;
   let naturalDoc = 0; // document-relative top of the index's in-flow position
   let navH = 0;
@@ -54,10 +55,21 @@ export const initNav: MotionInit = (env) => {
     },
   });
   ScrollTrigger.addEventListener('refresh', onRefresh);
+  let raf = 0;
+  let observing = false; // the first callback is the initial observation, not a change
+  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    if (!observing) { observing = true; return; }
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; ScrollTrigger.refresh(); });
+  });
+  ro?.observe(document.body);
+  ro?.observe(nav);
   const onFocus = () => setVisible(true);
   nav.addEventListener('focusin', onFocus);
   return () => {
     st.kill();
+    ro?.disconnect();
+    cancelAnimationFrame(raf);
     ScrollTrigger.removeEventListener('refresh', onRefresh);
     nav.removeEventListener('focusin', onFocus);
     gsap.killTweensOf(nav);
