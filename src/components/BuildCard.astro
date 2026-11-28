@@ -28,13 +28,15 @@ const { build: b } = Astro.props;
     display: flex; flex-direction: column; gap: var(--s-1);
     width: 340px; height: 100%; padding: var(--s-2);
     border-radius: var(--radius-card);
-    color: #fff;
+    color: var(--ink);
   }
   .build--sage { background: var(--build-sage); }
   .build--plum { background: var(--build-plum); }
   .build--orange { background: var(--build-orange); }
   .build--ink { background: var(--build-ink); justify-content: flex-end; }
-  .build__screen { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; margin-bottom: var(--s-1); }
+  .build:hover { box-shadow: 0 8px 24px var(--shot-shadow); }
+  .build:focus-visible { outline-color: var(--ink); }
+  .build__screen { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; border: 1px solid var(--line); box-shadow: 0 2px 8px var(--shot-shadow); margin-bottom: var(--s-1); }
   .build__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .build__title { font-size: 20px; font-weight: 500; }
   .build__desc { font-size: 15px; line-height: 1.4; }

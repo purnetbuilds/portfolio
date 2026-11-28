@@ -9,10 +9,11 @@
   --tile-peach: #F2D6C9;
   --tile-blush: #F0D3DD;
   --tile-sand: #F1DFC3;
-  --build-sage: #5E7357;
-  --build-plum: #5B3A5E;
-  --build-orange: #B54E26; /* spec #C8582C fails AA with white (4.30:1) */
-  --build-ink: #1B1B1A;
+  --build-sage: #DDE3D5;
+  --build-plum: #E3DBE5;
+  --build-orange: #EED8CB;
+  --build-ink: #E6E1D6; /* How I build card; ink text only (never --ink-muted) */
+  --error: #B54E26;
   --chip-on-tile: rgba(255, 255, 255, 0.72);
   --wordmark: rgba(27, 27, 26, 0.06);
   --surface: #FFFFFF;

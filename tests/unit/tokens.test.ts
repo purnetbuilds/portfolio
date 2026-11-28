@@ -39,7 +39,25 @@ describe('tokens', () => {
     expect(contrast(tokens[fg], tokens.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['build-sage', 'build-plum', 'build-orange', 'build-ink'])('white on %s meets AA body', (bg) => {
-    expect(contrast('#FFFFFF', tokens[bg])).toBeGreaterThanOrEqual(4.5);
+  it.each(['build-sage', 'build-plum', 'build-orange', 'build-ink'])('ink on %s meets AA body', (bg) => {
+    expect(contrast(tokens.ink, tokens[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('uses the approved soft pastel build card colours', () => {
+    expect(tokens['build-sage']).toBe('#DDE3D5');
+    expect(tokens['build-plum']).toBe('#E3DBE5');
+    expect(tokens['build-orange']).toBe('#EED8CB');
+    expect(tokens['build-ink']).toBe('#E6E1D6');
+  });
+
+  it('error text colour meets AA on bg', () => {
+    expect(contrast(tokens.error, tokens.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('BuildCard never sets white or ink-muted text', () => {
+    const card = readFileSync(new URL('../../src/components/BuildCard.astro', import.meta.url), 'utf8');
+    expect(card).not.toMatch(/#fff\b|#ffffff|color:\s*white/i);
+    expect(card).not.toContain('--ink-muted');
+    expect(card).toContain('color: var(--ink)');
   });
 });
