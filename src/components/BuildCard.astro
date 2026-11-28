@@ -19,7 +19,7 @@ const { build: b } = Astro.props;
     </div>
     <h3 class="build__title">{b.title}</h3>
     <p class="build__desc">{b.description}</p>
-    <span class="build__live">Live <svg class="build__live-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+    <span class="build__live"><span class="build__dot" aria-hidden="true"></span>Live</span>
   </a>
 ) : (
   <div class={`build build--${b.color} build--process`} data-motion="build-card">
@@ -69,9 +69,13 @@ const { build: b } = Astro.props;
   .build__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .build__title { font-size: 20px; font-weight: 500; }
   .build__desc { font-size: 15px; line-height: 1.4; }
-  .build__live { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
-  .build__live-icon { transition: transform 200ms ease; }
-  .build:hover .build__live-icon { transform: translate(2px, -2px); }
+  .build__live { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
+  .build__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #E5383B; flex: none; }
+  .build__dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .build__dot::after { animation: live-ping 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
+  }
+  @keyframes live-ping { 0% { transform: scale(1); opacity: .6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
 
   /* How I build: a tool pipeline in the screenshot slot, so it keeps the other cards' rhythm without faking a product. */
   .build__flow {
