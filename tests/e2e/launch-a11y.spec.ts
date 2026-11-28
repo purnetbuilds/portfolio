@@ -14,7 +14,7 @@ test('PM. home link: accessible name contains its visible text (WCAG 2.5.3)', as
 test.describe('mobile menu toggle announces its state once', () => {
   test.beforeEach(({}, info) => { test.skip(info.project.name !== 'mobile'); });
 
-  test('stable name "Menu"; state only via aria-expanded; visible text still swaps', async ({ page }) => {
+  test('name always contains the visible word (WCAG 2.5.3); state via aria-expanded', async ({ page }) => {
     await page.goto('/');
     const toggle = page.locator('[data-menu-toggle]');
     await expect(toggle).toHaveAccessibleName('Menu');
@@ -23,11 +23,11 @@ test.describe('mobile menu toggle announces its state once', () => {
     await expect(toggle.locator('[data-menu-label]')).toHaveText('Menu');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(toggle).toHaveAccessibleName('Menu');
+    await expect(toggle).toHaveAccessibleName('Close menu');
     // The visible swap is kept for sighted users, hidden from the accessibility tree.
     await expect(toggle.locator('[data-menu-label]')).toHaveText('Close');
     await expect(toggle.locator('[data-menu-label]')).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.getByRole('button', { name: 'Close' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Close' })).toHaveCount(1);
     await toggle.click();
     await expect(toggle.locator('[data-menu-label]')).toHaveText('Menu');
     await expect(toggle).toHaveAccessibleName('Menu');

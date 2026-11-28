@@ -12,7 +12,7 @@ const { title, description, noindex = false } = Astro.props;
 // No trailing slash (except the root): /work/<slug>, matching the redirects and the tile links.
 const path = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
+const ogImage = new URL('/assets/og-image-v3.png', Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -29,6 +29,10 @@ const ogImage = new URL('/assets/og-image-v2.png', Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:alt" content="Purnet Moirangthem, product designer: portfolio card with four project tiles" />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (function () {

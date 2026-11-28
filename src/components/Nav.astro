@@ -39,8 +39,10 @@ const links = [
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const set = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
-      // Visible text swaps for sighted users; the accessible name stays "Menu" and the state is conveyed once, by aria-expanded.
+      // Visible text swaps Menu/Close; the accessible name always contains the visible word (WCAG 2.5.3),
+      // so voice users can say "click Close", while aria-expanded carries the state.
       if (label) label.textContent = open ? 'Close' : 'Menu';
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
       menu.hidden = !open;
       document.body.style.overflow = open ? 'hidden' : '';
       inertTargets().forEach((el) => { el.toggleAttribute('inert', open); });
