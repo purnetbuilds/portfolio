@@ -55,7 +55,7 @@ describe('about copy fidelity', () => {
     expect(inSection('Tools', `${t.titleLead}${t.titleAccent}`)).toBe(true);
     expect(t.titleAccent).toBe('shipping.');
     expect(inSection('Tools', t.intro)).toBe(true);
-    expect(t.items.map((i) => i.name)).toEqual(['Figma', 'Claude', 'Framer', 'ChatGPT', 'GitHub', 'Vercel']);
+    expect(t.items.map((i) => i.name)).toEqual(['Figma', 'Claude', 'Framer', 'Gemini', 'GitHub', 'Vercel']);
     for (const it of t.items) expect(inSection('Tools', `${it.name} | ${it.line}`), it.name).toBe(true);
   });
 

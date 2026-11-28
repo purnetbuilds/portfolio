@@ -3,7 +3,7 @@ import { SITE } from '../../src/data/site';
 import { activeTweens, collectErrors, gsapProp, motionReady } from './helpers';
 
 const PRINCIPLES = ['Systems thinking', 'AI-assisted breadth', 'Build-ready design', 'Strategic collaboration', 'Business-aware design', 'Rapid iteration'];
-const TOOLS = ['Figma', 'Claude', 'Framer', 'ChatGPT', 'GitHub', 'Vercel'];
+const TOOLS = ['Figma', 'Claude', 'Framer', 'Gemini', 'GitHub', 'Vercel'];
 
 async function openNav(page: Page, mobile: boolean) {
   if (mobile) {

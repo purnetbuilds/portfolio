@@ -1,7 +1,7 @@
 import figma from '../assets/about/tools/figma.svg';
 import claude from '../assets/about/tools/claude.svg';
 import framer from '../assets/about/tools/framer.svg';
-import chatgpt from '../assets/about/tools/chatgpt-icon.svg';
+import gemini from '../assets/about/tools/gemini.svg';
 import type { ImageMetadata } from 'astro';
 
 /** Copy is verbatim from docs/copy/2026-11-28-about-copy.md (a unit test enforces it). */
@@ -48,7 +48,7 @@ export const ABOUT = {
       { name: 'Figma', line: 'Design systems with variables & components, from token to prototype.', logo: figma },
       { name: 'Claude', line: 'AI-powered ideation & edge-case exploration. Breadth, critique, rewrites.', logo: claude },
       { name: 'Framer', line: 'Web design & responsive shipping. Portfolio + marketing surfaces.', logo: framer },
-      { name: 'ChatGPT', line: 'UX writing, microcopy refinement, error-state wording at speed.', logo: chatgpt },
+      { name: 'Gemini', line: 'UX writing, microcopy refinement, error-state wording at speed.', logo: gemini },
       { name: 'GitHub', line: 'Branches, commits, diffs — version control is part of the process.', logo: 'github' },
       { name: 'Vercel', line: 'Deploy previews and production pushes, straight from the branch.', logo: 'vercel' },
     ] satisfies Tool[],
