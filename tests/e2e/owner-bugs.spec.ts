@@ -154,7 +154,23 @@ test.describe('owner bug C: phone frame scales with the phone', () => {
     expect(Math.abs(tile.bezel - 5), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(tile.radius - 26), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
     const visual = await measure(page, `/work/${portraitSlug}`, '.visual__frame--phone .visual__shot');
+    expect(Math.abs(tile.imgRadius - 21), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(visual.bezel - 5), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(visual.radius - 30), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(visual.imgRadius - 25), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+  });
+  test('homepage tile phone frame at 320 keeps the 1440 proportions and fits the viewport', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const d = await measure(page, '/', '.tile__screen--phone');
+    await page.setViewportSize({ width: 320, height: 844 });
+    const m = await measure(page, '/', '.tile__screen--phone');
+    expect(m.width, JSON.stringify(m)).toBeLessThanOrEqual(320 - 32);
+    for (const key of ['bezelRatio', 'radiusRatio', 'imgRatio'] as const) {
+      expect(Math.abs(m[key] / d[key] - 1), `${key}: ${JSON.stringify({ d, m })}`).toBeLessThan(0.01);
+    }
+    expect(m.bezel).toBeGreaterThan(0);
+    expect(m.imgRadius).toBeGreaterThan(0);
   });
   test('at 320 the min() engages: the frame is narrower than 290px', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
@@ -195,3 +211,46 @@ test.describe('stuck-phase slide: the index travels with the nav once stuck', ()
     expect(Math.abs(shown.top - shown.sticky), JSON.stringify(shown)).toBeLessThanOrEqual(2);
   });
 });
+
+test.describe('nav re-measures when layout above the index shifts without a resize (font load)', () => {
+  test('the index stays in flow, not pulled up by a stale measurement, after the hero grows', async ({ page }) => {
+    await page.goto(`/work/${CASES[0].slug}`);
+    await motionReady(page);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-hero-media"]', 'y'), { timeout: 6000 }).toBe(0);
+    // Simulates a late font swap: the hero grows 120px; no resize event, no scroll.
+    await page.addStyleTag({ content: '[data-motion="case-hero"] { margin-bottom: 120px !important; }' });
+    // Give the shift a few frames to be observed (the user scrolls after the font swap, not in the same frame).
+    await page.evaluate(() => new Promise<void>((r) => { let n = 5; const t = () => (n-- <= 0 ? r() : requestAnimationFrame(t)); t(); }));
+    // Scroll down to where the index is 20px short of its sticky line (still in flow) and let the nav hide.
+    const target = await page.evaluate(() => {
+      const idx = document.querySelector<HTMLElement>('[data-motion="case-index"]')!;
+      const parent = idx.parentElement!;
+      const pcs = getComputedStyle(parent);
+      const natural = parent.getBoundingClientRect().top + window.scrollY + parseFloat(pcs.paddingTop) + parseFloat(pcs.borderTopWidth);
+      return natural - parseFloat(getComputedStyle(idx).top) - 20;
+    });
+    expect(target).toBeGreaterThan(200);
+    await page.mouse.move(10, 400);
+    for (let y = 0; y < target - 150; y += 150) { await page.mouse.wheel(0, 150); await page.waitForTimeout(30); }
+    await page.evaluate((y) => window.scrollTo(0, y), target);
+    await expect.poll(() => gsapProp(page, '[data-motion="nav"]', 'yPercent')).toBe(-100);
+    await expect.poll(() => gsapProp(page, '[data-motion="case-index"]', '--nav-shift')).toBe(1);
+    const inFlow = await page.evaluate(() => {
+      const idx = document.querySelector<HTMLElement>('[data-motion="case-index"]')!;
+      const parent = idx.parentElement!;
+      const pcs = getComputedStyle(parent);
+      const natural = parent.getBoundingClientRect().top + parseFloat(pcs.paddingTop) + parseFloat(pcs.borderTopWidth);
+      return { top: idx.getBoundingClientRect().top, natural, sticky: parseFloat(getComputedStyle(idx).top) };
+    });
+    expect(inFlow.natural).toBeGreaterThan(inFlow.sticky); // really still in flow
+    expect(Math.abs(inFlow.top - inFlow.natural), JSON.stringify(inFlow)).toBeLessThanOrEqual(1);
+    // Then stuck: the index sits on the sticky line minus the nav height.
+    await page.evaluate(() => window.scrollBy(0, 400));
+    await expect.poll(() => page.evaluate(() => {
+      const idx = document.querySelector<HTMLElement>('[data-motion="case-index"]')!;
+      const nav = document.querySelector<HTMLElement>('[data-motion="nav"]')!;
+      return Math.round(idx.getBoundingClientRect().top - (parseFloat(getComputedStyle(idx).top) - nav.offsetHeight));
+    })).toBe(0);
+  });
+});
+
