@@ -1,12 +1,11 @@
 ---
 import { SITE } from '../data/site';
 
-interface Props { showAbout?: boolean }
-const { showAbout = false } = Astro.props;
+const current = Astro.url.pathname.replace(/\/+$/, '');
 
 const links = [
   { label: 'Work', href: '/#work' },
-  ...(showAbout ? [{ label: 'About', href: '/about' }] : []),
+  { label: 'About', href: '/about' },
   { label: 'Resume ↗', href: SITE.cvPath },
   { label: 'Contact', href: '/contact' },
 ];
@@ -16,7 +15,7 @@ const links = [
     <a href="/" class="nav__mark" aria-label="PM., Purnet Moirangthem, home">PM.</a>
     <nav aria-label="Primary" class="nav__primary">
       <ul class="nav__links">
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} aria-current={l.href === current ? 'page' : undefined}>{l.label}</a></li>)}
       </ul>
     </nav>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>Menu</button>
@@ -25,7 +24,7 @@ const links = [
 <div id="mobile-menu" class="menu" hidden data-menu>
   <nav aria-label="Mobile">
     <ul class="menu__links">
-      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      {links.map((l) => <li><a href={l.href} aria-current={l.href === current ? 'page' : undefined}>{l.label}</a></li>)}
     </ul>
   </nav>
 </div>
@@ -73,6 +72,7 @@ const links = [
   .nav__links { display: flex; gap: var(--s-6); font-size: 15px; }
   .nav__links a { transition: color 150ms ease; }
   .nav__links a:hover { color: var(--accent); }
+  .nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .nav__toggle { display: none; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; padding: var(--s-1) 0; }
   .menu {
     position: fixed; inset: 0; z-index: 60;

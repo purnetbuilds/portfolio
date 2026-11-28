@@ -9,14 +9,14 @@ test('homepage loads with zero console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('desktop nav shows Work, Resume, Contact and hides About', async ({ page }, info) => {
+test('desktop nav shows Work, About, Resume, Contact', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Primary' });
   await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work');
   await expect(nav.getByRole('link', { name: 'Resume ↗' })).toHaveAttribute('href', SITE.cvPath);
   await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-  await expect(nav.getByRole('link', { name: 'About' })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
 });
 
 test('mobile menu opens, closes on Escape', async ({ page }, info) => {
