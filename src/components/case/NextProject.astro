@@ -1,28 +1,80 @@
 ---
+import { Image } from 'astro:assets';
 import type { TileColor } from '../../data/projects';
+import { projects } from '../../data/projects';
 
 interface Props { slug: string; title: string; tile: TileColor }
 const { slug, title, tile } = Astro.props;
+const thumb = projects.find((p) => p.id === slug)?.image;
 ---
 <nav class="container next" aria-label="Next project">
-  <a class={`next__link next__link--${tile}`} href={`/work/${slug}`} data-motion="next-project">
-    <span class="label next__label">Next project</span>
-    <span class="next__title">{title} <span class="next__arrow" aria-hidden="true">→</span></span>
+  <a class="next__link" href={`/work/${slug}`} data-motion="next-project">
+    {thumb && (
+      <span class={`next__thumb next__thumb--${tile}`} aria-hidden="true">
+        <Image src={thumb} alt="" width={240} widths={[120, 240]} sizes="120px" class="next__img" />
+      </span>
+    )}
+    <span class="next__text">
+      <span class="label next__label">Next project</span>
+      <span class="next__title">{title}</span>
+    </span>
+    <span class="next__arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </span>
   </a>
 </nav>
 
 <style>
   .next { padding-block: var(--s-8) var(--s-10); }
   .next__link {
-    display: flex; flex-direction: column; gap: var(--s-1);
-    padding: var(--s-5) var(--s-4); border-radius: var(--radius-tile);
+    display: flex; align-items: center; gap: var(--s-3);
+    padding-top: var(--s-4); border-top: 1px solid var(--line);
   }
-  .next__link--butter { background: var(--tile-butter); }
-  .next__link--peach { background: var(--tile-peach); }
-  .next__link--blush { background: var(--tile-blush); }
-  .next__link--sand { background: var(--tile-sand); }
-  .next__label { color: var(--ink); }
-  .next__title { font-size: var(--fs-case-heading); font-weight: 600; letter-spacing: -0.015em; }
-  .next__arrow { display: inline-block; transition: color 150ms ease; }
-  .next__link:hover .next__arrow { color: var(--accent); }
+  .next__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
+
+  .next__thumb {
+    flex: none; width: 120px; aspect-ratio: 3 / 2; overflow: hidden;
+    border-radius: 12px; display: block; padding: 12px 0 0 14px;
+    transition: transform 300ms cubic-bezier(.2, .7, .3, 1), box-shadow 300ms ease;
+  }
+  .next__thumb--butter { background: var(--tile-butter); }
+  .next__thumb--peach { background: var(--tile-peach); }
+  .next__thumb--blush { background: var(--tile-blush); }
+  .next__thumb--sand { background: var(--tile-sand); }
+  .next__img {
+    width: 100%; height: 100%; object-fit: cover; object-position: left top;
+    border-radius: 6px 0 0 0; box-shadow: 0 2px 8px var(--shot-shadow);
+  }
+
+  .next__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+  .next__title {
+    font-size: var(--fs-tile); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 300ms cubic-bezier(.2, .7, .3, 1);
+    width: fit-content; padding-bottom: 2px;
+  }
+
+  .next__arrow {
+    flex: none; display: grid; place-items: center; width: 48px; height: 48px;
+    border: 1px solid var(--ink); border-radius: var(--radius-pill); color: var(--ink);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .next__arrow svg { transition: transform 300ms cubic-bezier(.2, .7, .3, 1); }
+
+  .next__link:hover .next__thumb { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 8px 20px var(--shot-shadow); }
+  .next__link:hover .next__title { background-size: 100% 1px; }
+  .next__link:hover .next__arrow { background: var(--ink); color: var(--bg); }
+  .next__link:hover .next__arrow svg { transform: translateX(3px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .next__thumb, .next__arrow svg, .next__title { transition: none; }
+    .next__link:hover .next__thumb { transform: none; }
+  }
+  @media (max-width: 639px) {
+    .next__link { gap: var(--s-2); }
+    .next__thumb { width: 84px; }
+    .next__arrow { width: 40px; height: 40px; }
+  }
 </style>
