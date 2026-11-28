@@ -18,7 +18,7 @@ const links = [
         {links.map((l) => <li><a href={l.href} aria-current={l.href === current ? 'page' : undefined}>{l.label}</a></li>)}
       </ul>
     </nav>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>Menu</button>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" data-menu-toggle><span data-menu-label aria-hidden="true">Menu</span></button>
   </div>
 </header>
 <div id="mobile-menu" class="menu" hidden data-menu>
@@ -33,12 +33,14 @@ const links = [
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   if (toggle && menu) {
+    const label = toggle.querySelector<HTMLElement>('[data-menu-label]');
     const desktop = window.matchMedia('(min-width: 640px)');
     const inertTargets = () => document.querySelectorAll<HTMLElement>('#main, footer, .skip-link');
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const set = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Close' : 'Menu';
+      // Visible text swaps for sighted users; the accessible name stays "Menu" and the state is conveyed once, by aria-expanded.
+      if (label) label.textContent = open ? 'Close' : 'Menu';
       menu.hidden = !open;
       document.body.style.overflow = open ? 'hidden' : '';
       inertTargets().forEach((el) => { el.toggleAttribute('inert', open); });
