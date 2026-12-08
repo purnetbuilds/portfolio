@@ -131,6 +131,32 @@ test.describe('between the builds', () => {
     await track.evaluate((el) => el.scrollBy({ left: 200, behavior: 'instant' }));
     expect(await track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
+
+  test('hover shadows fit inside the strip without clipping or widening the page', async ({ page }) => {
+    await page.goto('/');
+    const track = page.locator('[data-motion="builds-track"]');
+    const room = await track.evaluate((el) => {
+      const cards = [...el.querySelectorAll('[data-motion="build-card"]')];
+      const t = el.getBoundingClientRect();
+      el.scrollLeft = 0;
+      const first = cards[0].getBoundingClientRect();
+      el.scrollLeft = el.scrollWidth;
+      const last = cards[cards.length - 1].getBoundingClientRect();
+      const gutter = parseFloat(getComputedStyle(el.parentElement!).paddingLeft);
+      return {
+        top: first.top - t.top, bottom: t.bottom - first.bottom,
+        left: first.left - t.left, right: t.right - last.right,
+        side: Math.min(24, gutter),
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    // Shadow is 0 8px 24px: reaches 16px above, 32px below, 24px sideways (gutter-limited on mobile).
+    expect(room.top).toBeGreaterThanOrEqual(15.5);
+    expect(room.bottom).toBeGreaterThanOrEqual(31.5);
+    expect(room.left).toBeGreaterThanOrEqual(room.side - 0.5);
+    expect(room.right).toBeGreaterThanOrEqual(room.side - 0.5);
+    expect(room.pageOverflow).toBeLessThanOrEqual(0);
+  });
 });
 
 test.describe('hero pitch alignment', () => {

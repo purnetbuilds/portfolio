@@ -23,8 +23,14 @@ const { builds } = Astro.props;
   .builds { padding-block: var(--s-4) var(--s-8); }
   .builds__header { display: grid; gap: var(--s-1); margin-bottom: var(--s-3); }
   .builds__intro { font-size: 18px; }
-  .builds__track { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-card); }
+  /* overflow-x also clips vertically, so the list is padded to fit the cards' hover shadow
+     (0 8px 24px) and the track's negative margins cancel that padding out of the layout. */
+  .builds__track {
+    --shadow-x: min(24px, var(--gutter));
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin: -8px calc(-1 * var(--shadow-x)) -24px;
+  }
   .builds__track::-webkit-scrollbar { display: none; }
-  .builds__list { display: flex; gap: var(--s-3); width: max-content; padding-block: var(--s-1); }
+  .builds__list { display: flex; gap: var(--s-3); width: max-content; padding: 16px var(--shadow-x) 32px; }
   .builds__list > li { display: flex; }
 </style>
