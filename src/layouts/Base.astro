@@ -12,7 +12,7 @@ const { title, description, noindex = false } = Astro.props;
 // No trailing slash (except the root): /work/<slug>, matching the redirects and the tile links.
 const path = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const ogImage = new URL('/assets/og-image-v3.png', Astro.site);
+const ogImage = new URL('/assets/og-image-v4.png', Astro.site);
 ---
 <!doctype html>
 <html lang="en">
