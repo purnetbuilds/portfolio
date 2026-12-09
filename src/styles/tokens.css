@@ -3,6 +3,7 @@
   --bg: #F4F3EF;
   --ink: #1B1B1A;
   --ink-muted: #6E6C66;
+  --ink-soft: #55534E; /* 7.7:1 on white; chip text on white chips */
   --line: #E3E1DA;
   --accent: #5E7357;
   --tile-butter: #F2E7B6;
