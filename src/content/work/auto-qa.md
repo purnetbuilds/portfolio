@@ -6,15 +6,15 @@ eyebrow: "Case study · Enterprise SaaS"
 answer: "Replaced manual, inconsistent conversation audits with a transparent, human-in-the-loop AI quality platform built for both evaluators and support agents."
 tile: butter
 chips: ["UX Designer", "Kapture CX", "2025"]
-scope: ["0-to-1 Product Design", "Human-in-the-Loop AI", "Enterprise SaaS"]
-overview: "Owned the 0-to-1 design of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents."
+scope: ["Product Redesign", "Human-in-the-Loop AI", "Enterprise SaaS"]
+overview: "Owned the redesign of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents."
 hero:
   image: "../../assets/tiles/auto-qa.png"
   imageAlt: "Auto QA agent development hub showing strength scores, 7-day trends and recommended coaching lessons"
   video: null
 summary:
   problem: "Manual QA audits were sporadic, biased, and delivered too late to coach agents, while black-box AI scores risked distrust from evaluators and frontline teams."
-  did: "Owned the 0-to-1 design of transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow."
+  did: "Reworked transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow."
   result: "Achieved 100% workflow adoption across QA and support teams, turning opaque AI evaluations into trusted, auditable coaching loops."
 problem:
   body:

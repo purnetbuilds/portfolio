@@ -47,7 +47,7 @@ export const ABOUT = {
     items: [
       { name: 'Figma', line: 'Design systems with variables & components, from token to prototype.', logo: figma },
       { name: 'Claude', line: 'AI-powered ideation & edge-case exploration. Breadth, critique, rewrites.', logo: claude },
-      { name: 'Framer', line: 'Web design & responsive shipping. Portfolio + marketing surfaces.', logo: framer },
+      { name: 'Framer', line: 'Customised templates for freelance client sites.', logo: framer },
       { name: 'Gemini', line: 'UX writing, microcopy refinement, error-state wording at speed.', logo: gemini },
       { name: 'GitHub', line: 'Branches, commits, diffs — version control is part of the process.', logo: 'github' },
       { name: 'Vercel', line: 'Deploy previews and production pushes, straight from the branch.', logo: 'vercel' },
