@@ -64,10 +64,33 @@ const Wrapper = p.href ? 'a' : 'div';
   .tile__screen--screen { width: 81.5%; aspect-ratio: 16 / 9; border-radius: 10px; }
   .tile__screen--screen :global(img) { width: 100%; height: auto; transform-origin: 50% 0; }
   /* The bezel is padding on an ink background, not a border: Chrome snaps border widths to whole device
-     pixels, so a border could not scale smoothly with the tile. 5px / 26px at the 628px desktop tile (0.8cqw / 4.14cqw). */
-  .tile__screen--phone { height: 81%; aspect-ratio: 521 / 1128; padding: 5px; border-radius: 26px; /* fallback without cqw */
-    padding: 0.8cqw; background: var(--ink); border-radius: 4.14cqw; }
-  .tile__screen--phone :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 21px; border-radius: 3.34cqw; }
+     pixels, so a border could not scale smoothly with the tile. Pixel-style phone (72 x 152.8 mm body), same
+     proportions as the case hero: values are for the 628px desktop tile (px fallback, then cqw). */
+  .tile__screen--phone {
+    position: relative; overflow: visible; /* side buttons sit outside the body; the img clips the screen */
+    height: 81%; min-height: 0; /* overflow: visible re-enables the grid auto minimum; keep the 81% */ aspect-ratio: 72 / 152.8;
+    padding: 4.5px; border-radius: 22px; /* fallback without cqw */
+    padding: 0.713cqw; border-radius: 3.486cqw;
+    background: var(--ink);
+    box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12), inset 0 0 0 1px #3A3935;
+  }
+  .tile__screen--phone :global(img) {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
+    border-radius: 17.5px; border-radius: 2.773cqw;
+  }
+  .tile__screen--phone::after {
+    content: ''; position: absolute; z-index: 1; left: 50%; translate: -50% 0;
+    top: 10.5px; width: 5.5px; height: 5.5px; /* fallback without cqw */
+    top: 1.664cqw; width: 0.871cqw; height: 0.871cqw;
+    border-radius: 50%; background: #0B0B0B;
+  }
+  .tile__screen--phone::before {
+    content: ''; position: absolute; top: 21%; height: 23%;
+    right: -1.5px; width: 1.5px; /* fallback without cqw */
+    right: -0.238cqw; width: 0.238cqw;
+    border-radius: 0 1px 1px 0;
+    background: linear-gradient(to bottom, var(--ink) 0 28%, transparent 28% 40%, var(--ink) 40% 100%);
+  }
   .tile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
   .tile__title { font-size: var(--fs-tile); font-weight: 500; letter-spacing: -0.01em; }
   /* Round outlined button, same family as the next-project arrow; motion rotates it ↗ → → on hover. */

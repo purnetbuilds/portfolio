@@ -151,13 +151,13 @@ test.describe('owner bug C: phone frame scales with the phone', () => {
     test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
     await page.setViewportSize({ width: 1440, height: 900 });
     const tile = await measure(page, '/', '.tile__screen--phone');
-    expect(Math.abs(tile.bezel - 5), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(tile.radius - 26), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(tile.bezel - 4.48), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(tile.radius - 21.9), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
     const visual = await measure(page, `/work/${portraitSlug}`, '.visual__frame--phone .visual__shot');
-    expect(Math.abs(tile.imgRadius - 21), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(visual.bezel - 5), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(visual.radius - 30), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(visual.imgRadius - 25), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(tile.imgRadius - 17.4), JSON.stringify(tile)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(visual.bezel - 9), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(visual.radius - 44), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(visual.imgRadius - 35), JSON.stringify(visual)).toBeLessThanOrEqual(0.5);
   });
   test('homepage tile phone frame at 320 keeps the 1440 proportions and fits the viewport', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sets the viewport itself');
@@ -177,7 +177,7 @@ test.describe('owner bug C: phone frame scales with the phone', () => {
     await page.setViewportSize({ width: 320, height: 844 });
     const m = await measure(page, `/work/${portraitSlug}`, '.visual__frame--phone .visual__shot');
     expect(m.width).toBeLessThan(290);
-    expect(m.bezel).toBeLessThan(5);
+    expect(m.bezel).toBeLessThan(9);
   });
 });
 
