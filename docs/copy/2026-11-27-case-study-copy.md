@@ -26,11 +26,11 @@ Employees were switching across disconnected tools for HR requests, team messagi
 
 **Auto QA — Kapture CX**
 
-**Role:** UX Designer \| **Scope:** 0-to-1 Product Design, Human-in-the-Loop AI, Enterprise SaaS \| **Year:** 2025
+**Role:** UX Designer \| **Scope:** Product Redesign, Human-in-the-Loop AI, Enterprise SaaS \| **Year:** 2025
 
 ### **Summary**
 
-Owned the 0-to-1 design of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents.
+Owned the redesign of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents.
 
 ### **Problem**
 
@@ -90,7 +90,7 @@ Mainstream ride-hailing apps optimize for speed over accessibility, creating fou
 **"In 20 seconds" card**
 
 * **Problem:** Manual QA audits were sporadic, biased, and delivered too late to coach agents, while black-box AI scores risked distrust from evaluators and frontline teams.  
-* **What I did:** Owned the 0-to-1 design of transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow.  
+* **What I did:** Reworked transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow.  
 * **Result:** Achieved 100% workflow adoption across QA and support teams, turning opaque AI evaluations into trusted, auditable coaching loops.
 
 ### **3\. WiseWay — Senior-Focused Mobility Platform**

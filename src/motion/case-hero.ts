@@ -42,20 +42,24 @@ export const initCaseHero: MotionInit = (env) => {
   if (video) {
     cleanups.push(playInView([video]));
   } else if (img && media) {
-    // The screenshot is taller than its window; travel the overflow, slowly, back and forth.
-    const distance = () => Math.max(0, img.offsetHeight - media.clientHeight);
+    // The screenshot is larger than its window; travel the overflow, slowly, back and forth.
+    // Screens also travel sideways (the shot is wider than the window); phones crop centred and only move down.
+    const win = img.parentElement as HTMLElement;
+    const panX = media.classList.contains('case-hero__media--screen');
+    const distance = () => Math.max(0, img.offsetHeight - win.clientHeight);
+    const distanceX = () => (panX ? Math.max(0, img.offsetWidth - win.clientWidth) : 0);
     let pan: gsap.core.Tween | undefined;
     // WCAG 2.2.2: the pan is one slow pass down and back up, then it rests at y 0 and never restarts.
     let finished = false;
     const build = () => {
       pan?.kill();
       pan = undefined;
-      gsap.set(img, { y: 0 });
+      gsap.set(img, panX ? { x: 0, y: 0 } : { y: 0 });
       // Not laid out yet (no overflow to travel): wait for the image load or a width resize.
       if (finished || distance() === 0) return;
       ctx.add(() => {
         pan = gsap.to(img, {
-          y: () => -distance(), duration: 12, ease: 'sine.inOut', repeat: 1, yoyo: true, delay: 1, data: PAN_TAG,
+          y: () => -distance(), ...(panX ? { x: () => -distanceX() } : {}), duration: 12, ease: 'sine.inOut', repeat: 1, yoyo: true, delay: 1, data: PAN_TAG,
           onComplete: () => { finished = true; pan = undefined; },
         });
       });

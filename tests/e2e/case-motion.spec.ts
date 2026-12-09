@@ -58,7 +58,7 @@ test.describe('case hero motion', () => {
     await page.goto(`/work/${AUTO_QA.slug}`);
     await motionReady(page);
     const min = await runPanFast(page);
-    expect(min).toBeLessThan(-20); // it really panned (1s delay + 2 x 12s passes = 25s, at 20x)
+    expect(min).toBeLessThan(-10); // it really panned (1s delay + 2 x 12s passes = 25s, at 20x); the light crop gives ~17px of y travel on mobile
     expect(await panTweens(page)).toBe(0); // finished: no pan tween left, none active
     expect(await activeTweens(page)).toBe(0);
     expect(await gsapProp(page, PAN_IMG, 'y')).toBe(0);

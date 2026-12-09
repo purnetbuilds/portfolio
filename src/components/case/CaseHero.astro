@@ -57,7 +57,7 @@ const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
             src={image}
             alt={imageAlt}
             widths={frame === 'phone' ? [320, 640] : [960, 1440, 2000]}
-            sizes={frame === 'phone' ? '288px' : '(min-width: 1024px) 940px, 130vw'}
+            sizes={frame === 'phone' ? '288px' : '(min-width: 1024px) 820px, 120vw'}
             loading="eager"
             fetchpriority="high"
           />
@@ -105,24 +105,46 @@ const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
     text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--chip-line-on-tile);
   }
   .case-hero__media {
-    align-self: end; overflow: hidden;
-    background: var(--surface);
-    box-shadow: 0 -12px 40px var(--shot-shadow);
+    align-self: center; margin-bottom: var(--s-8);
+    box-shadow: 0 12px 40px var(--shot-shadow);
   }
-  .case-hero__media--screen { aspect-ratio: 16 / 10; border-radius: 16px 16px 0 0; }
-  /* 140% wide so the screenshot is taller than its window: the pan has room to travel. */
-  .case-hero__media--screen .case-hero__pan :global(img) { width: 140%; max-width: none; height: auto; }
+  /* The pan window: clips the shot, which is a little larger than it so the pan has room to travel. */
+  .case-hero__pan { height: 100%; overflow: hidden; background: var(--surface); }
+  .case-hero__pan :global(img) { display: block; max-width: none; height: auto; }
+  /* Screen: 16:10 window, shot at 120% width (a light ~20% crop). The pan glides down and right, so the whole app is seen. */
+  .case-hero__media--screen { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; }
+  .case-hero__media--screen .case-hero__pan :global(img) { width: 120%; }
+  /* Phone: Pixel 10 proportions (72 x 152.8 mm body), thin bezel, centred punch-hole camera, right-side power + volume. */
   .case-hero__media--phone {
-    justify-self: center; width: min(300px, 72vw); aspect-ratio: 9 / 16;
-    border: 6px solid var(--ink); border-bottom: 0; border-radius: 36px 36px 0 0;
+    --bezel: 9px;
+    position: relative; justify-self: center;
+    width: min(290px, 72vw); aspect-ratio: 72 / 152.8;
+    padding: var(--bezel); border-radius: 44px;
+    background: var(--ink);
+    box-shadow: 0 12px 40px var(--shot-shadow), inset 0 0 0 1.5px #3A3935;
   }
-  .case-hero__media--phone .case-hero__pan :global(img) { width: 100%; height: auto; }
+  .case-hero__media--phone .case-hero__pan { border-radius: 36px; }
+  /* 112% wide: the screen is slightly taller than the shot's own shape, so this keeps a short pan; centred crop. */
+  .case-hero__media--phone .case-hero__pan :global(img) { width: 112%; margin-left: -6%; }
+  .case-hero__media--phone::after {
+    content: ''; position: absolute; z-index: 1;
+    top: calc(var(--bezel) + 12px); left: 50%; translate: -50% 0;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #0B0B0B; box-shadow: inset 0 0 0 2px #262624;
+  }
+  /* Power (top) and volume rocker (below) on the right edge, as one strip with a gap. */
+  .case-hero__media--phone::before {
+    content: ''; position: absolute; right: -3px; top: 21%;
+    width: 3px; height: 23%; border-radius: 0 2px 2px 0;
+    background: linear-gradient(to bottom, var(--ink) 0 28%, transparent 28% 40%, var(--ink) 40% 100%);
+  }
   .case-hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
   @media (max-width: 1023px) { .case-hero__grid { gap: var(--s-4); } }
   @media (max-width: 639px) {
     .case-hero__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-top: var(--s-5); }
     .case-hero__text { padding-bottom: 0; }
     .case-hero__cue { margin-top: var(--s-4); }
+    .case-hero__media { margin-bottom: var(--s-5); }
   }
   /* Short landscape screens: never taller than the content needs. */
   @media (max-height: 600px) and (min-width: 640px) { .case-hero { min-height: 0; } }

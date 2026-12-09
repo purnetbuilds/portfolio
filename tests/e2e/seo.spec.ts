@@ -46,9 +46,9 @@ test.describe('SEO basics', () => {
 test('og:image points to the v3 card, which is served as a 1200x630-ratio PNG', async ({ page, request }) => {
   await page.goto('/');
   const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect(og).toMatch(/\/assets\/og-image-v3\.png$/);
+  expect(og).toMatch(/\/assets\/og-image-v4\.png$/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', og!);
-  const res = await request.get('/assets/og-image-v3.png');
+  const res = await request.get('/assets/og-image-v4.png');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('image/png');
 });
