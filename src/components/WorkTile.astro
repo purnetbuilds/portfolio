@@ -21,13 +21,13 @@ const Wrapper = p.href ? 'a' : 'div';
           : <Fragment>{m.prefix}<span data-motion="tile-count" data-value={m.value}>{m.value}</span>{m.suffix}{' '}{m.label}</Fragment>}</span>
       )}
       <div class={`tile__screen tile__screen--${p.media}`} data-motion="tile-screen">
-        <Image
-          src={p.image}
-          alt={p.imageAlt}
-          widths={p.media === 'phone' ? [240, 480] : [520, 800, 1200]}
-          sizes={p.media === 'phone' ? '160px' : '(min-width: 640px) 42vw, 85vw'}
-          loading={eager ? 'eager' : 'lazy'}
-        />
+        {p.media === 'phone' ? (
+          <span class="tile__glass">
+            <Image src={p.image} alt={p.imageAlt} widths={[240, 480]} sizes="160px" loading={eager ? 'eager' : 'lazy'} />
+          </span>
+        ) : (
+          <Image src={p.image} alt={p.imageAlt} widths={[520, 800, 1200]} sizes="(min-width: 640px) 42vw, 85vw" loading={eager ? 'eager' : 'lazy'} />
+        )}
       </div>
     </div>
     <div class="tile__head">
@@ -73,6 +73,11 @@ const Wrapper = p.href ? 'a' : 'div';
     padding: 0.713cqw; border-radius: 3.486cqw;
     background: var(--ink);
     box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12), inset 0 0 0 1px #3A3935;
+  }
+  /* The frame is overflow: visible for the side buttons, so the glass clips the hover zoom to the screen. */
+  .tile__glass {
+    display: block; width: 100%; height: 100%; overflow: hidden;
+    border-radius: 17.5px; border-radius: 2.773cqw;
   }
   .tile__screen--phone :global(img) {
     width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
