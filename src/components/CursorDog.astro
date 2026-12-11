@@ -4,7 +4,7 @@
  * - While the mouse moves, the dog sits and turns to watch it.
  * - Once the mouse has been still for PARK_MS, the dog runs over and sits just beside it.
  * - SLEEP_MS after it sits down beside the still pointer, it curls up and sleeps; any movement wakes it.
- * - The nav paw button ([data-dog-toggle]) turns it off/on; the choice is saved in localStorage.
+ * - The nav paw button ([data-dog-toggle]) turns it off/on; the choice is saved in localStorage. The dog stays below the nav.
  * - Every link here is a full page load, so the dog's spot is saved on pagehide and restored on the next page.
  * Never shown on touch-first devices or with reduced motion. Ignores clicks (pointer-events: none).
  */
@@ -28,6 +28,7 @@ const poses = ['sit', 'run1', 'run2', 'run3', 'sleep'];
   const FRAME_MS = 95; // run cycle frame length
   const W = 80;
   const H = 66; // matches the 1819 x 1510 artwork (about 6:5)
+  const NAV_CLEARANCE = 28; // space under the nav kept clear for the paw toggle's tooltip
   const GAP = W / 2 + 8; // distance from the pointer to the dog's centre when it sits
   const RUN_CYCLE = ['run1', 'run2', 'run3', 'run2'];
 
@@ -95,10 +96,15 @@ const poses = ['sit', 'run1', 'run2', 'run3', 'sleep'];
     requestAnimationFrame(() => setVisible(visible));
 
     // Sit just below and beside the pointer, on the side the dog is coming from, so it never covers the cursor.
-    const target = () => ({
-      x: clampX(mouse.x + (pos.x < mouse.x ? -GAP : GAP)),
-      y: Math.min(mouse.y + 34, innerHeight - 2),
-    });
+    // Never climbs into the nav: it stays below the header plus room for the paw toggle's tooltip.
+    const header = document.querySelector('header');
+    const target = () => {
+      const floor = (header?.getBoundingClientRect().bottom ?? 0) + NAV_CLEARANCE + H;
+      return {
+        x: clampX(mouse.x + (pos.x < mouse.x ? -GAP : GAP)),
+        y: Math.min(Math.max(mouse.y + 34, floor), innerHeight - 2),
+      };
+    };
 
     const face = (towardX: number) => {
       const d: 1 | -1 = towardX >= pos.x ? 1 : -1;
@@ -226,7 +232,8 @@ const poses = ['sit', 'run1', 'run2', 'run3', 'sleep'];
         const label = on ? 'Hide doggo' : 'Show doggo';
         b.setAttribute('aria-pressed', String(on));
         b.setAttribute('aria-label', label);
-        b.title = label;
+        const tip = b.querySelector('[data-dog-tip]');
+        if (tip) tip.textContent = label;
         b.dataset.on = String(on);
       });
       if (cap && on && !stop) stop = run(root);
@@ -236,6 +243,15 @@ const poses = ['sit', 'run1', 'run2', 'run3', 'sleep'];
       }
     };
 
+    // Esc hides the tooltip until the pointer or focus leaves the button.
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggles.forEach((b) => b.setAttribute('data-tip-dismissed', ''));
+    });
+    toggles.forEach((b) => {
+      const reset = () => b.removeAttribute('data-tip-dismissed');
+      b.addEventListener('mouseleave', reset);
+      b.addEventListener('blur', reset);
+    });
     toggles.forEach((b) =>
       b.addEventListener('click', () => {
         try {
