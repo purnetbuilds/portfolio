@@ -1,0 +1,300 @@
+---
+/**
+ * A small sketched dog that follows the mouse, desktop only (ported from the PMM site).
+ * - While the mouse moves, the dog sits and turns to watch it.
+ * - Once the mouse has been still for PARK_MS, the dog runs over and sits just beside it.
+ * - SLEEP_MS after it sits down beside the still pointer, it curls up and sleeps; any movement wakes it.
+ * - The nav paw button ([data-dog-toggle]) turns it off/on; the choice is saved in localStorage.
+ * - Every link here is a full page load, so the dog's spot is saved on pagehide and restored on the next page.
+ * Never shown on touch-first devices or with reduced motion. Ignores clicks (pointer-events: none).
+ */
+const poses = ['sit', 'run1', 'run2', 'run3', 'sleep'];
+---
+<div class="cursor-dog" aria-hidden="true" data-dog data-pose="sit" data-facing="-1" hidden>
+  <div class="cursor-dog__flip">
+    {poses.map((p) => <img src={`/dog/${p}.svg`} alt="" width="80" height="66" draggable="false" data-pose={p} />)}
+  </div>
+  <div class="cursor-dog__z">
+    {[10, 12.5, 15].map((size, i) => <span style={`font-size:${size}px;animation-delay:${i * 0.8}s`}>z</span>)}
+  </div>
+</div>
+
+<script>
+  const KEY = 'cursor-dog';
+  const POS = 'cursor-dog-pos';
+  const PARK_MS = 500;
+  const SLEEP_MS = 4000;
+  const SPEED = 260; // px per second
+  const FRAME_MS = 95; // run cycle frame length
+  const W = 80;
+  const H = 66; // matches the 1819 x 1510 artwork (about 6:5)
+  const GAP = W / 2 + 8; // distance from the pointer to the dog's centre when it sits
+  const RUN_CYCLE = ['run1', 'run2', 'run3', 'run2'];
+
+  const root = document.querySelector<HTMLElement>('[data-dog]');
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dog-toggle]');
+  const capableQ = matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const capable = () => capableQ.matches && !reducedQ.matches;
+  const readOn = () => {
+    try {
+      return localStorage.getItem(KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  };
+
+  /** Starts the dog; returns a function that stops and hides it. */
+  function run(el: HTMLElement) {
+    const clampX = (x: number) => Math.min(Math.max(x, W / 2), innerWidth - W / 2);
+    const pos = { x: innerWidth - 60, y: innerHeight - 24 };
+    const mouse = { x: NaN, y: NaN };
+    let dir: 1 | -1 = -1;
+    let visible = false;
+    let parkTimer: ReturnType<typeof setTimeout> | undefined;
+    let sleepTimer: ReturnType<typeof setTimeout> | undefined;
+    let raf = 0;
+    let last = 0;
+    let frameClock = 0;
+    let runStep = 0;
+    let walking = false;
+    let sleeping = false;
+
+    // Pick up where the dog was on the previous page.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(POS) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        pos.x = clampX(saved.x);
+        pos.y = Math.min(saved.y, innerHeight);
+        dir = saved.dir === 1 ? 1 : -1;
+        visible = true;
+      }
+    } catch {
+      // Unreadable: start in the corner.
+    }
+
+    const setPose = (p: string) => (el.dataset.pose = p);
+    const setDir = (d: 1 | -1) => {
+      dir = d;
+      el.dataset.facing = String(d);
+    };
+    const setVisible = (v: boolean) => {
+      visible = v;
+      el.classList.toggle('is-visible', v);
+    };
+    const place = () => {
+      el.style.transform = `translate3d(${pos.x - W / 2}px, ${pos.y - H}px, 0)`;
+    };
+
+    el.hidden = false;
+    setPose('sit');
+    setDir(dir);
+    place();
+    // Next frame, so a restored dog fades in rather than popping up.
+    requestAnimationFrame(() => setVisible(visible));
+
+    // Sit just below and beside the pointer, on the side the dog is coming from, so it never covers the cursor.
+    const target = () => ({
+      x: clampX(mouse.x + (pos.x < mouse.x ? -GAP : GAP)),
+      y: Math.min(mouse.y + 34, innerHeight - 2),
+    });
+
+    const face = (towardX: number) => {
+      const d: 1 | -1 = towardX >= pos.x ? 1 : -1;
+      if (d !== dir) setDir(d);
+    };
+
+    // The sleep clock starts once the dog has reached the still pointer and sat down.
+    const startSleepClock = () => {
+      clearTimeout(sleepTimer);
+      sleepTimer = setTimeout(() => {
+        sleeping = true;
+        setPose('sleep');
+      }, SLEEP_MS);
+    };
+
+    const stopWalking = () => {
+      walking = false;
+      cancelAnimationFrame(raf);
+      setPose('sit');
+    };
+
+    const step = (t: number) => {
+      const dt = last ? Math.min(t - last, 50) : 16;
+      last = t;
+      const goal = target();
+      const dx = goal.x - pos.x;
+      const dy = goal.y - pos.y;
+      const dist = Math.hypot(dx, dy);
+      const move = (SPEED * dt) / 1000;
+      if (dist <= move) {
+        pos.x = goal.x;
+        pos.y = goal.y;
+        place();
+        stopWalking();
+        face(mouse.x);
+        startSleepClock();
+        return;
+      }
+      pos.x += (dx / dist) * move;
+      pos.y += (dy / dist) * move;
+      place();
+      frameClock += dt;
+      if (frameClock >= FRAME_MS) {
+        frameClock = 0;
+        runStep = (runStep + 1) % RUN_CYCLE.length;
+        setPose(RUN_CYCLE[runStep]);
+      }
+      raf = requestAnimationFrame(step);
+    };
+
+    const startWalking = () => {
+      const goal = target();
+      // Already beside the pointer: no run needed, just start the sleep clock.
+      if (Math.hypot(goal.x - pos.x, goal.y - pos.y) < 6) return startSleepClock();
+      face(goal.x);
+      walking = true;
+      last = 0;
+      frameClock = 0;
+      runStep = 0;
+      setPose(RUN_CYCLE[0]);
+      raf = requestAnimationFrame(step);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      // Browsers fire synthetic moves at the same spot when the page changes under a still cursor; ignore them.
+      if (e.clientX === mouse.x && e.clientY === mouse.y) return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      setVisible(true);
+      clearTimeout(parkTimer);
+      clearTimeout(sleepTimer);
+      if (walking) stopWalking();
+      if (sleeping) {
+        sleeping = false;
+        setPose('sit');
+      }
+      face(mouse.x);
+      parkTimer = setTimeout(startWalking, PARK_MS);
+    };
+
+    const onResize = () => {
+      pos.x = clampX(pos.x);
+      pos.y = Math.min(pos.y, innerHeight);
+      place();
+    };
+
+    const onPageHide = () => {
+      try {
+        if (visible) sessionStorage.setItem(POS, JSON.stringify({ x: pos.x, y: pos.y, dir }));
+      } catch {
+        // Storage blocked: the dog starts in the corner on the next page.
+      }
+    };
+
+    addEventListener('pointermove', onMove, { passive: true });
+    addEventListener('resize', onResize);
+    addEventListener('pagehide', onPageHide);
+    return () => {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('resize', onResize);
+      removeEventListener('pagehide', onPageHide);
+      clearTimeout(parkTimer);
+      clearTimeout(sleepTimer);
+      cancelAnimationFrame(raf);
+      el.hidden = true;
+      el.classList.remove('is-visible');
+      // Turned off: when switched back on, start fresh and fade in on the next mouse move.
+      try {
+        sessionStorage.removeItem(POS);
+      } catch {
+        // Nothing saved to clear.
+      }
+    };
+  }
+
+  if (root) {
+    let stop: (() => void) | null = null;
+
+    const sync = () => {
+      const cap = capable();
+      const on = readOn();
+      toggles.forEach((b) => {
+        b.hidden = !cap;
+        const label = on ? 'Hide doggo' : 'Show doggo';
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', label);
+        b.title = label;
+        b.dataset.on = String(on);
+      });
+      if (cap && on && !stop) stop = run(root);
+      else if (!(cap && on) && stop) {
+        stop();
+        stop = null;
+      }
+    };
+
+    toggles.forEach((b) =>
+      b.addEventListener('click', () => {
+        try {
+          localStorage.setItem(KEY, readOn() ? 'off' : 'on');
+        } catch {
+          // Storage blocked: nothing to remember, the toggle has no effect.
+        }
+        sync();
+      }),
+    );
+    addEventListener('storage', (e) => {
+      if (e.key === KEY) sync(); // another tab
+    });
+    capableQ.addEventListener('change', sync);
+    reducedQ.addEventListener('change', sync);
+    sync();
+  }
+</script>
+
+<style is:global>
+  .cursor-dog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 55; /* above the sticky nav (50), below the mobile menu (60) */
+    width: 80px;
+    height: 66px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .cursor-dog.is-visible { opacity: 1; }
+  .cursor-dog__flip { position: relative; width: 100%; height: 100%; }
+  .cursor-dog[data-facing='-1'] .cursor-dog__flip { transform: scaleX(-1); }
+  /* All frames stay loaded and stacked; only the current one shows, so frame swaps never flicker. */
+  .cursor-dog img { position: absolute; inset: 0; visibility: hidden; }
+  .cursor-dog[data-pose='sit'] img[data-pose='sit'],
+  .cursor-dog[data-pose='run1'] img[data-pose='run1'],
+  .cursor-dog[data-pose='run2'] img[data-pose='run2'],
+  .cursor-dog[data-pose='run3'] img[data-pose='run3'],
+  .cursor-dog[data-pose='sleep'] img[data-pose='sleep'] { visibility: visible; }
+
+  /* Three z's rising in turn above the head (right when facing right, left when flipped), drifting away from it. */
+  .cursor-dog__z { display: none; position: absolute; top: 30%; right: 4px; --zdir: 1; }
+  .cursor-dog[data-facing='-1'] .cursor-dog__z { right: auto; left: 4px; --zdir: -1; }
+  .cursor-dog[data-pose='sleep'] .cursor-dog__z { display: block; }
+  .cursor-dog__z span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--font-mono);
+    line-height: 1;
+    color: var(--ink-muted);
+    opacity: 0;
+    animation: cursor-dog-z 2.4s ease-out infinite;
+  }
+  @keyframes cursor-dog-z {
+    0% { opacity: 0; transform: translate(0, 4px); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(var(--zdir) * 12px), -22px); }
+  }
+</style>

@@ -6,6 +6,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import CursorDog from '../components/CursorDog.astro';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
@@ -60,6 +61,7 @@ const ogImage = new URL('/assets/og-image-v4.png', Astro.site);
     <Nav />
     <main id="main"><slot /></main>
     <Footer />
+    <CursorDog />
     <script>
       import { start } from '../motion/index';
       let destroy = start();
