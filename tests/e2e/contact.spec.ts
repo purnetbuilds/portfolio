@@ -36,7 +36,7 @@ test('renders the copy, three chips, and no console errors', async ({ page }) =>
     await expect(group.getByRole('radio', { name: n })).toBeAttached();
   }
   await expect(page.locator('main').getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(page.locator('main').getByRole('link', { name: /Résumé/ })).toHaveAttribute('href', '/assets/Purnet_resume.pdf');
+  await expect(page.locator('main').getByRole('link', { name: /Résumé/ })).toHaveAttribute('href', '/assets/Purnet_UX_resume.pdf');
   await expect(page.locator('main').getByRole('link', { name: EMAIL })).toHaveAttribute('href', `mailto:${EMAIL}`);
   expect(errors).toEqual([]);
 });

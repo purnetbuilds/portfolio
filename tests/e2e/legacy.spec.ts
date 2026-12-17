@@ -48,7 +48,15 @@ for (const app of ['calora', 'pca', 'spendsmart']) {
 }
 
 test('CV PDF is served', async ({ request }) => {
-  const res = await request.get('/assets/Purnet_resume.pdf');
+  const res = await request.get('/assets/Purnet_UX_resume.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
+});
+
+test('old CV URL redirects to the current CV', async ({ request }) => {
+  const res = await request.get('/assets/Purnet_resume.pdf', { maxRedirects: 0 });
+  // The redirect lives in vercel.json, so only a Vercel-served build answers 3xx; the local preview 404s.
+  test.skip(res.status() === 404, 'vercel.json redirects not served by the local preview');
+  expect(res.status()).toBeGreaterThanOrEqual(300);
+  expect(res.headers()['location']).toContain('/assets/Purnet_UX_resume.pdf');
 });

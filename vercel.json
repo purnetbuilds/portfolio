@@ -23,6 +23,11 @@
       "source": "/build-lab.html",
       "destination": "/#builds",
       "permanent": true
+    },
+    {
+      "source": "/assets/Purnet_resume.pdf",
+      "destination": "/assets/Purnet_UX_resume.pdf",
+      "permanent": true
     }
   ],
   "headers": [
