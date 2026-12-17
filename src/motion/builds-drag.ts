@@ -36,7 +36,26 @@ export const initBuilds: MotionInit = (env) => {
   label.className = 'builds-cursor';
   label.setAttribute('aria-hidden', 'true');
   label.dataset.motion = 'builds-cursor';
-  label.textContent = 'Open live ↗';
+  // Text plus a round ↗ chip, the same family as the footer "Let's talk" button.
+  const text = document.createElement('span');
+  text.textContent = 'Open live';
+  const chip = document.createElement('span');
+  chip.className = 'builds-cursor__chip';
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '12');
+  svg.setAttribute('height', '12');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.25');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', 'M7 17 17 7M8 7h9v9');
+  svg.append(path);
+  chip.append(svg);
+  label.append(text, chip);
   document.body.append(label);
   gsap.set(label, { scale: 0.6, opacity: 0 });
   const lx = gsap.quickTo(label, 'x', { duration: 0.35, ease: 'power3.out' });
