@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { collectErrors, motionReady, activeTweens } from './helpers';
 
 const ENDPOINT = 'https://formspree.io/f/xwvyqzwa';
-const EMAIL = 'subs.purnet@gmail.com';
+const EMAIL = 'purnet.92@gmail.com';
 
 /** Intercepts every Formspree request; never lets one leave the machine. */
 async function mockFormspree(page: Page, status = 200) {

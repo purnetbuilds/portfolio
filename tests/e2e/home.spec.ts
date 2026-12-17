@@ -5,7 +5,7 @@ import { gsapProp, motionReady } from './helpers';
 // fields the tests need. tests/unit/data.test.ts covers the real data module.
 const projects: { title: string; href?: string; metric?: string }[] = [
   { title: 'Auto QA', href: '/work/auto-qa', metric: '100% WORKFLOW ADOPTION' },
-  { title: 'Employee Experience', href: '/work/employee-experience', metric: '~25% TEAM EFFICIENCY' },
+  { title: 'Employee Experience', href: '/work/employee-experience', metric: '~25% EMPLOYEE ADOPTION' },
   { title: 'WiseWay', href: '/work/wiseway', metric: 'ACADEMIC CASE STUDY' },
   { title: 'Website Redesign', metric: 'LEGACY → ACCESSIBLE' },
 ];
@@ -29,7 +29,7 @@ test.describe('hero', () => {
     await expect(pitch).toContainText('AI platforms that make complex work feel');
     await expect(page.locator('[data-motion="hero-impact"]')).toHaveText('effortless');
     await expect(page.locator('[data-motion="hero-icon"]')).toHaveCount(4);
-    await expect(page.locator('[data-motion="hero-pill"]')).toHaveText(['UI/UX Designer @ Kapture CX', 'Systems Prototyper']);
+    await expect(page.locator('[data-motion="hero-pill"]')).toHaveText(['Ex-UI/UX Designer @ Kapture CX', 'Systems Prototyper']);
   });
 });
 

@@ -32,7 +32,7 @@ for p in / \
   /work/wiseway /work/wiseway/ \
   /build-lab/calora /build-lab/calora.html /build-lab/pca /build-lab/pca.html /build-lab/spendsmart /build-lab/spendsmart.html \
   /contact /about \
-  /assets/Purnet_resume.pdf; do
+  /assets/Purnet_UX_resume.pdf; do
   check "$p"
 done
 
@@ -45,7 +45,7 @@ check_redirect /contact.html /contact
 check_redirect /build-lab ""
 check_redirect /build-lab.html ""
 
-if curl -sI "$BASE/assets/Purnet_resume.pdf" | tr -d '\r' | grep -qi '^content-disposition:.*attachment'; then
+if curl -sI "$BASE/assets/Purnet_UX_resume.pdf" | tr -d '\r' | grep -qi '^content-disposition:.*attachment'; then
   echo "ok   CV Content-Disposition: attachment"
 else
   echo "FAIL CV Content-Disposition missing"; fail=1

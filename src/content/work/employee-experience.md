@@ -15,7 +15,7 @@ hero:
 summary:
   problem: "Employees lost time switching across disconnected tools for HR, messaging, and approvals, while surfacing every feature to four different roles risked severe cognitive overload."
   did: "Led multi-persona research and IA to design a role-adaptive dashboard, natural-language automation builder, HR hub, and messaging center—backed by a 60+ component Figma system."
-  result: "Boosted team efficiency by ~25% and cut design-to-engineering handoff time by ~30% across all four product surfaces."
+  result: "Adopted by roughly a quarter of Kapture’s ~400 employees, led by the marketing team, and cut design-to-engineering handoff time by ~30% across all four product surfaces."
 problem:
   body:
     - "Employees were switching across disconnected tools for HR requests, team messaging, approvals, and operational workflows. Designing a single replacement meant serving four distinct personas with competing daily priorities and data densities—where surfacing everything to everyone would cripple adoption."
@@ -46,7 +46,7 @@ decisions:
       src: "../../assets/work/employee-experience/component-system.png"
       alt: "Workspace task list built from shared components: task rows, due-date tags, assignee avatars, priority flags and status chips"
 outcome:
-  - { prefix: "~", value: 25, suffix: "%", label: "boost in team efficiency", meaning: "by replacing fragmented tool-switching with unified, AI-assisted workflows." }
+  - { prefix: "~", value: 25, suffix: "%", label: "of Kapture’s ~400 employees adopted it", meaning: "led by the marketing team, its earliest and most active users." }
   - { prefix: "~", value: 30, suffix: "%", label: "faster design-to-engineering handoff", meaning: "across all four product surfaces via the standardized 60+ component system." }
   - { label: "Scalable multi-persona foundation", meaning: "Replaced ad-hoc configuration with an insights-backed architecture that adapts automatically as teams and permissions grow." }
 ---

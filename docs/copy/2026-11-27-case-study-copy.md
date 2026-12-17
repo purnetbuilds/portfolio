@@ -20,17 +20,17 @@ Employees were switching across disconnected tools for HR requests, team messagi
 
 ### Outcome
 
-* **\~25% boost in team efficiency** by replacing fragmented tool-switching with unified, AI-assisted workflows.  
+* **\~25% of Kapture’s \~400 employees adopted it** led by the marketing team, its earliest and most active users.  
 * **\~30% faster design-to-engineering handoff** across all four product surfaces via the standardized 60+ component system.  
 * **Scalable multi-persona foundation:** Replaced ad-hoc configuration with an insights-backed architecture that adapts automatically as teams and permissions grow.
 
 **Auto QA — Kapture CX**
 
-**Role:** UX Designer \| **Scope:** Product Redesign, Human-in-the-Loop AI, Enterprise SaaS \| **Year:** 2025
+**Role:** UX Designer \| **Scope:** 0-to-1 Product Design, Human-in-the-Loop AI, Enterprise SaaS \| **Year:** 2025
 
 ### **Summary**
 
-Owned the redesign of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents.
+Owned the 0-to-1 design of Kapture CX’s AI-powered Quality Assurance platform, replacing sporadic, manual conversation audits with a continuous, transparent evaluation system built for both QA evaluators and frontline support agents.
 
 ### **Problem**
 
@@ -81,7 +81,7 @@ Mainstream ride-hailing apps optimize for speed over accessibility, creating fou
 
 * **Problem:** Employees lost time switching across disconnected tools for HR, messaging, and approvals, while surfacing every feature to four different roles risked severe cognitive overload.  
 * **What I did:** Led multi-persona research and IA to design a role-adaptive dashboard, natural-language automation builder, HR hub, and messaging center—backed by a 60+ component Figma system.  
-* **Result:** Boosted team efficiency by \~25% and cut design-to-engineering handoff time by \~30% across all four product surfaces.
+* **Result:** Adopted by roughly a quarter of Kapture’s \~400 employees, led by the marketing team, and cut design-to-engineering handoff time by \~30% across all four product surfaces.
 
 ### **2\. Auto QA — Kapture CX**
 
@@ -90,7 +90,7 @@ Mainstream ride-hailing apps optimize for speed over accessibility, creating fou
 **"In 20 seconds" card**
 
 * **Problem:** Manual QA audits were sporadic, biased, and delivered too late to coach agents, while black-box AI scores risked distrust from evaluators and frontline teams.  
-* **What I did:** Reworked transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow.  
+* **What I did:** Owned the 0-to-1 design of transcript-linked AI scoring, a no-code rubric builder, blind reviewer calibration workflows, and an in-platform agent dispute and appeal flow.  
 * **Result:** Achieved 100% workflow adoption across QA and support teams, turning opaque AI evaluations into trusted, auditable coaching loops.
 
 ### **3\. WiseWay — Senior-Focused Mobility Platform**

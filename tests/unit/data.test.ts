@@ -15,7 +15,7 @@ describe('projects', () => {
   it('renders spec chip text on every tile', () => {
     expect(projects.map((p) => (p.metric ? metricText(p.metric) : null))).toEqual([
       '100% WORKFLOW ADOPTION',
-      '~25% TEAM EFFICIENCY',
+      '~25% EMPLOYEE ADOPTION',
       'ACADEMIC CASE STUDY',
       'LEGACY → ACCESSIBLE',
     ]);

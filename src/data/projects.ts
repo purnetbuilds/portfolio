@@ -51,7 +51,7 @@ export const projects: Project[] = [
     id: 'employee-experience',
     index: '02',
     title: 'Employee Experience',
-    metric: { prefix: '~', value: 25, suffix: '%', label: 'TEAM EFFICIENCY' },
+    metric: { prefix: '~', value: 25, suffix: '%', label: 'EMPLOYEE ADOPTION' },
     tags: ['Autonomous Workflows', 'LLM Architecture', 'Multi-persona'],
     href: '/work/employee-experience',
     image: employeeExperience,
