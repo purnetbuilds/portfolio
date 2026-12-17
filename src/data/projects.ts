@@ -75,6 +75,7 @@ export const projects: Project[] = [
     id: 'healthcare',
     index: '04',
     title: 'Website Redesign',
+    metric: { label: 'LEGACY → ACCESSIBLE' },
     tags: ['Complex IA', 'Cross-Platform UX'],
     note: 'Case study coming soon',
     image: healthcare,

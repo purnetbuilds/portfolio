@@ -37,7 +37,7 @@ From design to validation to shipping — with collaboration at every step.
 
 - Figma | Design systems with variables & components, from token to prototype.
 - Claude | AI-powered ideation & edge-case exploration. Breadth, critique, rewrites.
-- Framer | Web design & responsive shipping. Portfolio + marketing surfaces.
+- Framer | Customised templates for freelance client sites.
 - Gemini | UX writing, microcopy refinement, error-state wording at speed.
 - GitHub | Branches, commits, diffs — version control is part of the process.
 - Vercel | Deploy previews and production pushes, straight from the branch.

@@ -7,7 +7,7 @@ const projects: { title: string; href?: string; metric?: string }[] = [
   { title: 'Auto QA', href: '/work/auto-qa', metric: '100% WORKFLOW ADOPTION' },
   { title: 'Employee Experience', href: '/work/employee-experience', metric: '~25% TEAM EFFICIENCY' },
   { title: 'WiseWay', href: '/work/wiseway', metric: 'ACADEMIC CASE STUDY' },
-  { title: 'Website Redesign' },
+  { title: 'Website Redesign', metric: 'LEGACY → ACCESSIBLE' },
 ];
 
 const apps = [

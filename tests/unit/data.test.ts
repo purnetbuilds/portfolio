@@ -12,12 +12,12 @@ describe('projects', () => {
     ]);
   });
 
-  it('renders spec chip text, with no chip on tile 04', () => {
+  it('renders spec chip text on every tile', () => {
     expect(projects.map((p) => (p.metric ? metricText(p.metric) : null))).toEqual([
       '100% WORKFLOW ADOPTION',
       '~25% TEAM EFFICIENCY',
       'ACADEMIC CASE STUDY',
-      null,
+      'LEGACY → ACCESSIBLE',
     ]);
   });
 
