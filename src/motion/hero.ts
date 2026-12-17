@@ -1,10 +1,9 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { markFlag, readFlag } from './session';
+import { markFlag, skipEntrance } from './session';
 import type { Destroy, MotionInit } from './types';
 
 const PLAYED_KEY = 'pm-hero-played';
-const readPlayed = () => readFlag(PLAYED_KEY);
 const markPlayed = () => markFlag(PLAYED_KEY);
 
 function idle(root: HTMLElement): Destroy {
@@ -68,8 +67,8 @@ export const initHero: MotionInit = (env) => {
   const ctx = gsap.context(() => {}, root);
   let destroyed = false;
 
-  if (env.revealed || readPlayed()) {
-    // Content is already visible (played this session, or revealed by the safety timeout): idle only.
+  if (env.revealed || skipEntrance()) {
+    // Content is already visible (history return / view transition, or revealed by the safety timeout): idle only.
     if (env.revealed) markPlayed();
     startIdle();
     startGreet(0.6);

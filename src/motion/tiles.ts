@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { countUp } from './count-up';
 import { entrySide, leanTilt } from './math';
-import { markFlag, readFlag } from './session';
+import { markFlag, skipEntrance } from './session';
 import type { Destroy, MotionInit } from './types';
 
 interface TileHover { enter(e?: PointerEvent): void; leave(): void; move(e: PointerEvent): void; kill(): void }
@@ -96,9 +96,9 @@ export const initTiles: MotionInit = (env) => {
 
   const cleanups: Destroy[] = [];
   const ctx = gsap.context(() => {
-    // Entrance plays once per session. Skip it when already revealed (late bundle after the safety timeout)
-    // or already played this session: the tiles then render in place.
-    if (!env.revealed && !readFlag(PLAYED_KEY)) {
+    // Entrance plays on every load. Skip it when already revealed (late bundle after the safety timeout)
+    // or on a Back/Forward return or view-transition arrival: the tiles then render in place.
+    if (!env.revealed && !skipEntrance()) {
       gsap.set(tiles, { y: 24, opacity: 0 });
       ScrollTrigger.batch(tiles, {
         start: 'top 92%',

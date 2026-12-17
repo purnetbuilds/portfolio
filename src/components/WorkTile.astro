@@ -55,7 +55,7 @@ const Wrapper = p.href ? 'a' : 'div';
   .tile--blush .tile__media { background: var(--tile-blush); }
   .tile--sand .tile__media { background: var(--tile-sand); }
   .tile__metric {
-    position: absolute; top: 12px; left: 14px; z-index: 1;
+    position: absolute; top: 12px; left: 14px; z-index: 2; /* above the screenshot, which has its own layer */
     padding: 4px 8px; border-radius: var(--radius-pill);
     background: var(--chip-on-tile);
     font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.04em;
@@ -103,6 +103,12 @@ const Wrapper = p.href ? 'a' : 'div';
     position: absolute; top: 0; left: 0; pointer-events: none;
     width: 75%; aspect-ratio: 1; border-radius: 50%; opacity: 0;
     background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2) 50%, transparent);
+  }
+  /* Narrow tiles: a centred screenshot would run into the chip. Drop the fixed aspect ratio and give the chip
+     its own strip at the top; the screenshot sits below it. The phone uses cqw because a % height needs a fixed box. */
+  @media (max-width: 639px) {
+    .tile__media { aspect-ratio: auto; padding-block: 48px 22px; }
+    .tile__screen--phone { height: 48.75cqw; } /* same size as desktop: 81% of the 628:378 box; the bezel cqw values assume it */
   }
   .tile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
   .tile__title { font-size: var(--fs-tile); font-weight: 500; letter-spacing: -0.01em; }

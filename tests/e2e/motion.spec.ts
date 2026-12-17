@@ -90,15 +90,14 @@ test.describe('hero motion', () => {
       .toBe('1');
   });
 
-  test('entrance is skipped on reload in the same session', async ({ page }) => {
+  test('entrance replays on reload', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => sessionStorage.getItem('pm-hero-played') === '1', null, { timeout: 4000 });
     await page.reload();
+    // The letters start hidden again and animate in, ending fully visible.
     const firstLetter = page.locator('[data-motion="hero-letter"]').first();
-    expect(await firstLetter.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-    await page.waitForLoadState('networkidle');
-    // Tile tweens (entrance, coarse hover) may legitimately run; the hero must add none of its own.
-    expect(await activeTweens(page, '[data-motion="tile"]')).toBe(0);
+    await expect.poll(() => firstLetter.evaluate((el) => getComputedStyle(el).opacity), { intervals: [16, 16, 32, 50], timeout: 3000 }).not.toBe('1');
+    await expect.poll(() => firstLetter.evaluate((el) => getComputedStyle(el).opacity), { timeout: 4000 }).toBe('1');
   });
 });
 
@@ -148,18 +147,18 @@ test.describe('tile motion', () => {
     expect(Math.max(...samples.map((s) => Math.abs(s.y)))).toBe(0);
   }
 
-  test('entrance does not replay on a second visit in the same session', async ({ page }) => {
+  test('entrance replays on a second visit in the same session', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
     await page.goto('/');
-    await expectNoEntrance(page);
+    await expectMidFade(page);
   });
 
-  test('entrance does not replay on reload in the same session', async ({ page }) => {
+  test('entrance replays on reload', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => sessionStorage.getItem('pm-tiles-played') === '1', null, { timeout: 4000 });
     await page.reload();
-    await expectNoEntrance(page);
+    await expectMidFade(page);
   });
 
   test('a fresh session plays the entrance again', async ({ page, browser }, info) => {
