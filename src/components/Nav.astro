@@ -12,11 +12,8 @@ const links: Array<{ label: string; href: string; download?: boolean }> = [
 ---
 <header class="nav" data-motion="nav">
   <div class="container nav__inner">
-    <a href="/" class="nav__mark" aria-label="PM., Purnet Moirangthem, home">PM.</a>
-    <nav aria-label="Primary" class="nav__primary">
-      <ul class="nav__links">
-        {links.map((l) => <li><a href={l.href} class={l.download ? 'dl' : undefined} download={l.download || undefined} aria-current={l.href === current ? 'page' : undefined}>{l.label}{l.download && <Fragment><span class="visually-hidden"> (PDF)</span><svg class="dl__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></Fragment>}</a></li>)}
-      </ul>
+    <div class="nav__brand">
+      <a href="/" class="nav__mark" aria-label="PM., Purnet Moirangthem, home">PM.</a>
       <!-- Cursor dog on/off. Hidden until CursorDog's script confirms a mouse and allowed motion; it sets the labels. -->
       <!-- Own tooltip rather than title: the browser's needs a still page, and the dog running up cancels it. -->
       <button class="dog-toggle" type="button" aria-pressed="true" aria-label="Hide doggo" data-dog-toggle data-on="true" hidden>
@@ -27,6 +24,11 @@ const links: Array<{ label: string; href: string; download?: boolean }> = [
         </svg>
         <span class="dog-toggle__tip" aria-hidden="true" data-dog-tip>Hide doggo</span>
       </button>
+    </div>
+    <nav aria-label="Primary" class="nav__primary">
+      <ul class="nav__links">
+        {links.map((l) => <li><a href={l.href} class={l.download ? 'dl' : undefined} download={l.download || undefined} aria-current={l.href === current ? 'page' : undefined}>{l.label}{l.download && <Fragment><span class="visually-hidden"> (PDF)</span><svg class="dl__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></Fragment>}</a></li>)}
+      </ul>
     </nav>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" data-menu-toggle><span data-menu-label aria-hidden="true">Menu</span></button>
   </div>
@@ -82,6 +84,7 @@ const links: Array<{ label: string; href: string; download?: boolean }> = [
   }
   :global(body:has([data-menu]:not([hidden]))) .nav { z-index: 70; }
   .nav__inner { display: flex; align-items: center; justify-content: space-between; height: 88px; }
+  .nav__brand { display: flex; align-items: center; gap: var(--s-3); }
   .nav__mark { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
   .nav__primary { display: flex; align-items: center; gap: var(--s-6); }
   .dog-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -8px; transition: color 150ms ease; }

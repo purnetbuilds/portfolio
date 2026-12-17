@@ -83,6 +83,11 @@ test('nav stays visible on scroll while keyboard focus is inside it', async ({ p
   await page.keyboard.press('Tab'); // skip link
   await page.keyboard.press('Tab'); // PM. wordmark (inside the nav)
   await expect(page.locator('.nav__mark')).toBeFocused();
+  // The dog paw sits beside the wordmark, but only shows when a mouse is present.
+  if (await page.locator('[data-dog-toggle]').isVisible()) {
+    await page.keyboard.press('Tab'); // paw
+    await expect(page.locator('[data-dog-toggle]')).toBeFocused();
+  }
   await page.keyboard.press('Tab'); // Work
   await expect(page.locator('.nav__links a').first()).toBeFocused();
   for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 250); await page.waitForTimeout(60); }
