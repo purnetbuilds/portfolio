@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clamp, tiltFromPointer, magneticOffset, parallaxOffset, nearestSnap, wheelToScroll, velocityTilt,
+  clamp, tiltFromPointer, leanTilt, entrySide, magneticOffset, parallaxOffset, nearestSnap, wheelToScroll, velocityTilt,
 } from '../../src/motion/math';
 
 const box = { left: 100, top: 100, width: 200, height: 100 };
@@ -71,5 +71,24 @@ describe('velocityTilt', () => {
     expect(velocityTilt(0)).toBe(0);
     expect(velocityTilt(4)).toBe(-1.4);
     expect(velocityTilt(-100)).toBe(4);
+  });
+});
+
+describe('leanTilt', () => {
+  const box = { left: 100, top: 100, width: 200, height: 100 };
+  it('still leans at dead centre, toward the entry side', () => {
+    expect(leanTilt(200, 150, box, { x: -1, y: -1 })).toEqual({ rotateX: 1.5, rotateY: -2.5 });
+    expect(leanTilt(200, 150, box, { x: 1, y: 1 })).toEqual({ rotateX: -1.5, rotateY: 2.5 });
+  });
+  it('adds tilt toward the pointer on top of the lean', () => {
+    expect(leanTilt(300, 100, box, { x: 1, y: -1 })).toEqual({ rotateX: 5.5, rotateY: 6.5 });
+  });
+});
+
+describe('entrySide', () => {
+  const box = { left: 100, top: 100, width: 200, height: 100 };
+  it('reports the side of centre per axis', () => {
+    expect(entrySide(110, 110, box)).toEqual({ x: -1, y: -1 });
+    expect(entrySide(290, 190, box)).toEqual({ x: 1, y: 1 });
   });
 });

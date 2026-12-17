@@ -15,6 +15,7 @@ const Wrapper = p.href ? 'a' : 'div';
       data-motion="tile-media"
       style={p.href ? `view-transition-name: work-${p.id}` : undefined}
     >
+      <span class="tile__glare" data-motion="tile-glare" aria-hidden="true"></span>
       {m && (
         <span class="tile__metric" data-motion="tile-metric">{m.value === undefined
           ? m.label
@@ -60,7 +61,7 @@ const Wrapper = p.href ? 'a' : 'div';
     font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
   }
-  .tile__screen { overflow: hidden; box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12); }
+  .tile__screen { position: relative; z-index: 1; overflow: hidden; box-shadow: 0 12px 32px rgba(27, 27, 26, 0.12); }
   .tile__screen--screen { width: 81.5%; aspect-ratio: 16 / 9; border-radius: 10px; }
   .tile__screen--screen :global(img) { width: 100%; height: auto; transform-origin: 50% 0; }
   /* The bezel is padding on an ink background, not a border: Chrome snaps border widths to whole device
@@ -95,6 +96,13 @@ const Wrapper = p.href ? 'a' : 'div';
     right: -0.238cqw; width: 0.238cqw;
     border-radius: 0 1px 1px 0;
     background: linear-gradient(to bottom, var(--ink) 0 28%, transparent 28% 40%, var(--ink) 40% 100%);
+  }
+  /* Spotlight on the tile colour that follows the pointer, under the screenshot. Motion fades it in on hover
+     (starts transparent, so without JS it never shows). */
+  .tile__glare {
+    position: absolute; top: 0; left: 0; pointer-events: none;
+    width: 75%; aspect-ratio: 1; border-radius: 50%; opacity: 0;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2) 50%, transparent);
   }
   .tile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
   .tile__title { font-size: var(--fs-tile); font-weight: 500; letter-spacing: -0.01em; }

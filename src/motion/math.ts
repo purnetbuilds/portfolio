@@ -12,6 +12,24 @@ export function tiltFromPointer(x: number, y: number, box: Box, max = 3) {
   return { rotateX: r(-ny * max), rotateY: r(nx * max) };
 }
 
+/** Which side of the box centre a point is on, per axis: -1 or 1 (dead centre counts as right / bottom). */
+export function entrySide(x: number, y: number, box: Box) {
+  return {
+    x: x < box.left + box.width / 2 ? -1 : 1,
+    y: y < box.top + box.height / 2 ? -1 : 1,
+  };
+}
+
+/**
+ * Tilt that never sits flat: a base lean toward the side the pointer came in from, plus tilt toward the pointer.
+ * Same axes as tiltFromPointer. Dead centre still leans by `lean` (Y) and 60% of it (X).
+ */
+export function leanTilt(x: number, y: number, box: Box, entry: { x: number; y: number }, lean = 2.5, max = 4) {
+  const nx = clamp((x - box.left) / box.width, 0, 1) * 2 - 1;
+  const ny = clamp((y - box.top) / box.height, 0, 1) * 2 - 1;
+  return { rotateX: r(-(entry.y * lean * 0.6 + ny * max)), rotateY: r(entry.x * lean + nx * max) };
+}
+
 export function magneticOffset(x: number, y: number, box: Box, strength = 0.3) {
   return {
     x: r((x - (box.left + box.width / 2)) * strength),

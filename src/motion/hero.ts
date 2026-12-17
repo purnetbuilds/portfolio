@@ -34,12 +34,37 @@ function idle(root: HTMLElement): Destroy {
   };
 }
 
+const GREET_TAG = 'hero-greet';
+
+/**
+ * One wave across the pitch after it is on screen, so the hero isn't static on load: the icons wiggle in
+ * reading order, then the light sweeps across "effortless". Plays once per page load, touch included.
+ */
+function greet(root: HTMLElement, delay: number): Destroy {
+  const icons = Array.from(root.querySelectorAll<HTMLElement>('[data-motion="hero-icon"]'));
+  const shimmer = root.querySelector<HTMLElement>('[data-motion="hero-shimmer"]');
+  const tl = gsap.timeline({ delay, data: GREET_TAG });
+  icons.forEach((el, i) => {
+    tl.to(el, { keyframes: { rotation: [0, -14, 11, -6, 0], scale: [1, 1.18, 1.1, 1.04, 1] }, duration: 0.6, ease: 'power1.inOut' }, i * 0.18);
+  });
+  if (shimmer) {
+    tl.fromTo(shimmer, { xPercent: -100, opacity: 1 }, { xPercent: 100, duration: 0.9, ease: 'power2.inOut' }, '-=0.25')
+      .set(shimmer, { opacity: 0 });
+  }
+  return () => {
+    tl.kill();
+    gsap.set(icons, { clearProps: 'transform' });
+    if (shimmer) gsap.set(shimmer, { clearProps: 'transform,opacity' });
+  };
+}
+
 export const initHero: MotionInit = (env) => {
   const root = document.querySelector<HTMLElement>('[data-motion="hero"]');
   if (!root || env.reduced) return () => {};
 
   const cleanups: Destroy[] = [];
   const startIdle = () => { if (!env.coarse) cleanups.push(idle(root)); };
+  const startGreet = (delay: number) => { cleanups.push(greet(root, delay)); };
   const ctx = gsap.context(() => {}, root);
   let destroyed = false;
 
@@ -47,6 +72,7 @@ export const initHero: MotionInit = (env) => {
     // Content is already visible (played this session, or revealed by the safety timeout): idle only.
     if (env.revealed) markPlayed();
     startIdle();
+    startGreet(0.6);
   } else {
     const letters = root.querySelectorAll('[data-motion="hero-letter"]');
     const underline = root.querySelector('[data-motion="hero-underline"]');
@@ -78,6 +104,7 @@ export const initHero: MotionInit = (env) => {
               split.revert();
               markPlayed();
               startIdle();
+              startGreet(0.2);
             },
           })
             .to(letters, { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.015 })
