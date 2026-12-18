@@ -99,7 +99,7 @@ test.describe('work grid', () => {
 });
 
 test.describe('between the builds', () => {
-  test('renders 3 app cards with links and an informational How I build card', async ({ page }) => {
+  test('renders 3 app cards and a How I build card that links to the About tools', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('[data-motion="build-card"]');
     await expect(cards).toHaveCount(4);
@@ -109,8 +109,8 @@ test.describe('between the builds', () => {
       await expect(cards.nth(i)).toContainText('Try the app');
     }
     await expect(cards.nth(3)).toContainText('How I build');
-    expect(await cards.nth(3).evaluate((el) => el.tagName)).not.toBe('A');
-    await expect(cards.nth(3).locator('a')).toHaveCount(0);
+    await expect(cards.nth(3)).toHaveAttribute('href', '/about#tools');
+    await expect(cards.nth(3)).toContainText('See my tools');
   });
 
   test('cards are white with ink titles; product colour sits on the stage behind each device', async ({ page }) => {
@@ -125,6 +125,7 @@ test.describe('between the builds', () => {
     for (const [i, bg] of stages.entries()) {
       await expect(cards.nth(i).locator('.build__stage')).toHaveCSS('background-color', bg);
     }
+    await expect(cards.nth(3).locator('.build__flow')).toHaveCSS('background-color', 'rgb(230, 224, 242)');
   });
 
   test('strip scrolls horizontally', async ({ page }) => {

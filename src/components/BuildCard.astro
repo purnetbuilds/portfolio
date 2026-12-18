@@ -13,7 +13,7 @@ interface Props { build: Build }
 const { build: b } = Astro.props;
 ---
 {b.kind === 'app' ? (
-  <a class={`build build--app build--stage-${b.stage}`} href={b.href} data-motion="build-card" draggable="false" style={`--ray: ${b.ray}`}>
+  <a class={`build build--link build--app build--stage-${b.stage}`} href={b.href} data-motion="build-card" draggable="false" style={`--ray: ${b.ray}`}>
     <div class="build__stage">
       {b.device.kind === 'window' ? (
         <div class="win">
@@ -40,7 +40,7 @@ const { build: b } = Astro.props;
     <span class="build__try">Try the app <span class="build__try-chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
   </a>
 ) : (
-  <div class="build build--process" data-motion="build-card">
+  <a class={`build build--link build--process build--stage-${b.stage}`} href={b.href} data-motion="build-card" draggable="false" style={`--ray: ${b.ray}`}>
     <div class="build__flow" aria-hidden="true">
       <ol class="flow">
         {b.steps.map((s, i) => {
@@ -64,10 +64,11 @@ const { build: b } = Astro.props;
     </div>
     <h3 class="build__title">{b.title}</h3>
     <p class="build__desc">{b.description}</p>
-    <ol class="build__steps">
+    <ul class="visually-hidden">
       {b.steps.map((s) => <li>{s}</li>)}
-    </ol>
-  </div>
+    </ul>
+    <span class="build__try">{b.cta} <span class="build__try-chip build__try-chip--next" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+  </a>
 )}
 
 <style>
@@ -86,19 +87,19 @@ const { build: b } = Astro.props;
   .build__desc { font-size: 15px; line-height: 1.4; }
 
   /* Hover: a light ray runs round the border in the product's colour. A conic gradient, masked to a ring. */
-  .build--app::before {
+  .build--link::before {
     content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
     background: conic-gradient(from var(--ray-angle), transparent 0 62%, var(--ray) 80%, transparent 96%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude;
     opacity: 0; transition: opacity 350ms;
   }
-  .build--app:hover::before, .build--app:focus-visible::before { opacity: 1; }
+  .build--link:hover::before, .build--link:focus-visible::before { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .build--app:hover::before, .build--app:focus-visible::before { animation: build-ray 2.6s linear infinite; }
+    .build--link:hover::before, .build--link:focus-visible::before { animation: build-ray 2.6s linear infinite; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .build--app::before { background: var(--ray); }
+    .build--link::before { background: var(--ray); }
   }
 
   /* The stage: product colour sits only here, chosen to contrast with the product. */
@@ -157,8 +158,8 @@ const { build: b } = Astro.props;
   .insight__k b { display: grid; place-items: center; width: 3.9cqw; height: 3.9cqw; border-radius: 1.3cqw; background: rgba(34, 195, 142, .16); font-size: max(6px, 2.3cqw); }
   .insight__t { font-size: max(9px, 3.6cqw); font-weight: 600; white-space: nowrap; }
   .insight__t em { font-style: normal; color: #C2410C; }
-  .build--app:hover .win, .build--app:hover .pixel { transform: translateY(-4px); }
-  .build--app:hover .insight { transform: translate(3px, -6px) scale(1.06); }
+  .build--link:hover .win, .build--link:hover .pixel { transform: translateY(-4px); }
+  .build--link:hover .insight { transform: translate(3px, -6px) scale(1.06); }
 
   /* Try the app: outline at rest, solid ink when the card is hovered or focused. */
   .build__try {
@@ -172,18 +173,18 @@ const { build: b } = Astro.props;
     background: var(--ink); color: var(--surface);
     transition: transform 300ms, background 250ms, color 250ms;
   }
-  .build--app:hover .build__try, .build--app:focus-visible .build__try { background: var(--ink); color: var(--surface); }
-  .build--app:hover .build__try-chip, .build--app:focus-visible .build__try-chip { background: var(--surface); color: var(--ink); transform: rotate(45deg); }
+  .build--link:hover .build__try, .build--link:focus-visible .build__try { background: var(--ink); color: var(--surface); }
+  .build--link:hover .build__try-chip, .build--link:focus-visible .build__try-chip { background: var(--surface); color: var(--ink); transform: rotate(45deg); }
   @media (prefers-reduced-motion: reduce) {
     .win, .pixel, .insight, .build__try-chip { transition: none; }
-    .build--app:hover .win, .build--app:hover .pixel, .build--app:hover .insight, .build--app:hover .build__try-chip { transform: none; }
+    .build--link:hover .win, .build--link:hover .pixel, .build--link:hover .insight, .build--link:hover .build__try-chip { transform: none; }
   }
 
   /* How I build: a tool pipeline in the screenshot slot, so it keeps the other cards' rhythm without faking a product. */
   .build__flow {
     position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin-bottom: var(--s-1);
-    border-radius: 12px; border: 1px solid var(--line);
-    background: radial-gradient(circle, rgba(27, 27, 26, 0.12) 1px, transparent 1.5px) 0 0 / 14px 14px, rgba(255, 255, 255, 0.45);
+    border-radius: 12px;
+    background: radial-gradient(circle, rgba(27, 27, 26, 0.12) 1px, transparent 1.5px) 0 0 / 14px 14px, var(--stage-lilac);
   }
   .flow { position: relative; display: flex; justify-content: space-between; width: 84%; }
   /* The rail runs node centre to node centre (nodes are 48px). */
@@ -207,10 +208,7 @@ const { build: b } = Astro.props;
   }
   @keyframes flow-march { to { background-position: 12px 0; } }
 
-  .build__steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: var(--s-1); }
-  .build__steps li {
-    padding: 4px 10px; border: 1px solid var(--chip-line-on-tile); border-radius: var(--radius-pill);
-    font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.02em;
-  }
+  /* Internal link: the arrow points on and nudges forward instead of turning. */
+  .build--link:hover .build__try-chip--next, .build--link:focus-visible .build__try-chip--next { transform: translateX(2px); }
   @media (max-width: 639px) { .build { width: 280px; } }
 </style>

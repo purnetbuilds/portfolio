@@ -18,7 +18,7 @@ function contrast(a: string, b: string): number {
 
 describe('tokens', () => {
   it('defines every spec color', () => {
-    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-card', 'stage-sage', 'stage-apricot', 'stage-lemongrass', 'pixel-frost']) {
+    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-card', 'stage-sage', 'stage-apricot', 'stage-lemongrass', 'stage-lilac', 'pixel-frost']) {
       expect(tokens[name], name).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
   });

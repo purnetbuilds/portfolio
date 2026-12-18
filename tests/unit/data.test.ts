@@ -61,9 +61,9 @@ describe('builds', () => {
     expect(apps.map((b) => b.stage)).toEqual(['sage', 'apricot', 'lemongrass']);
   });
 
-  it('makes How I build informational with the four tools', () => {
+  it('links How I build to the About page Tools section, with the four tools', () => {
     const card = builds.find((b) => b.kind === 'process');
-    expect(card && 'href' in card).toBe(false);
+    expect(card?.href).toBe('/about#tools');
     expect(card?.steps).toEqual(['Claude Code', 'Figma', 'GitHub', 'Vercel']);
   });
 });

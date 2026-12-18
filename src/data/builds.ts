@@ -4,7 +4,7 @@ import pca from '../assets/builds/pca.png';
 import spendsmart from '../assets/builds/spendsmart-home.png';
 
 /** Colour of the stage behind the device: contrasts with the product, never matches it. */
-export type BuildStage = 'sage' | 'apricot' | 'lemongrass';
+export type BuildStage = 'sage' | 'apricot' | 'lemongrass' | 'lilac';
 
 export interface BuildApp {
   kind: 'app';
@@ -27,6 +27,11 @@ export interface ProcessCard {
   title: string;
   description: string;
   steps: string[];
+  /** Goes to the Tools section of the About page. */
+  href: string;
+  cta: string;
+  stage: BuildStage;
+  ray: string;
 }
 
 export type Build = BuildApp | ProcessCard;
@@ -74,5 +79,9 @@ export const builds: Build[] = [
     title: 'How I build',
     description: 'From first prompt to production, in one loop.',
     steps: ['Claude Code', 'Figma', 'GitHub', 'Vercel'],
+    href: '/about#tools',
+    cta: 'See my tools',
+    stage: 'lilac',
+    ray: '#8E7CC3',
   },
 ];
