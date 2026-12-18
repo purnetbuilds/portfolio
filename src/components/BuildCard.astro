@@ -190,16 +190,17 @@ const { build: b } = Astro.props;
   /* Try the app: outline at rest, solid ink when the card is hovered or focused. */
   .build__try {
     display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: auto;
-    padding: 6px 6px 6px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius-pill);
+    /* Faint at rest like the site's other chips; the solid arrow circle carries the "clickable" cue. */
+    padding: 6.5px 6.5px 6.5px 14.5px; border: 1px solid var(--chip-line-on-tile); border-radius: var(--radius-pill);
     font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.04em; text-transform: uppercase;
-    transition: background 250ms, color 250ms;
+    transition: background 250ms, color 250ms, border-color 250ms;
   }
   .build__try-chip {
     display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
     background: var(--ink); color: var(--surface);
     transition: transform 300ms, background 250ms, color 250ms;
   }
-  .build--link:hover .build__try, .build--link:focus-visible .build__try { background: var(--ink); color: var(--surface); }
+  .build--link:hover .build__try, .build--link:focus-visible .build__try { background: var(--ink); border-color: var(--ink); color: var(--surface); }
   .build--link:hover .build__try-chip, .build--link:focus-visible .build__try-chip { background: var(--surface); color: var(--ink); transform: rotate(45deg); }
   @media (prefers-reduced-motion: reduce) {
     .win, .pixel, .insight, .build__try-chip { transition: none; }
