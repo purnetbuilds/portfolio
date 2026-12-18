@@ -29,7 +29,7 @@ test.describe('hero', () => {
     await expect(pitch).toContainText('AI platforms that make complex work feel');
     await expect(page.locator('[data-motion="hero-impact"]')).toHaveText('effortless');
     await expect(page.locator('[data-motion="hero-icon"]')).toHaveCount(4);
-    await expect(page.locator('[data-motion="hero-pill"]')).toHaveText(['Previously at Dentsu Creative | Kapture CX', 'Systems Prototyper']);
+    await expect(page.locator('[data-motion="hero-pill"]')).toHaveText(['Prev @ Dentsu Creative · Kapture CX', 'Systems Prototyper']);
   });
 });
 
