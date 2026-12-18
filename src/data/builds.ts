@@ -20,7 +20,7 @@ export interface BuildApp {
   /** Colour of the light ray that runs round the card border on hover. */
   ray: string;
   /** window = desktop app in a macOS-style browser window; phone = mobile app in a Pixel 10 frame. */
-  device: { kind: 'window'; url: string } | { kind: 'phone'; insight: { lead: string; accent: string } };
+  device: { kind: 'window'; url: string } | { kind: 'phone'; insight: { label: string; payoff: string; action: string } };
 }
 
 export interface ProcessCard {
@@ -76,7 +76,12 @@ export const builds: Build[] = [
     imageAlt: 'SpendSmart home dashboard showing ₹75.2K spent and ₹42K in EMIs, a monthly budget bar and spending insights',
     stage: 'lemongrass',
     ray: '#9DBB3A',
-    device: { kind: 'phone', insight: { lead: '₹3.1K', accent: 'unused subs' } },
+    device: { kind: 'phone', insight: {
+      label: 'AI suggests',
+      // From the app's data: 4 low-use subscriptions, ₹3,096 a month (src/lib/data/subscriptions.ts in SpendSmart).
+      payoff: 'Save ₹3.1K a month',
+      action: 'Cancel 4 subscriptions you barely use',
+    } },
   },
   {
     kind: 'process',
