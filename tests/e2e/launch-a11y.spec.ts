@@ -1,14 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { motionReady } from './helpers';
 
-test('PM. home link: accessible name contains its visible text (WCAG 2.5.3)', async ({ page }) => {
+test('PM logo home link: its name starts with the letters the logo shows (WCAG 2.5.3)', async ({ page }) => {
   await page.goto('/');
   const mark = page.locator('.nav__mark');
-  const visible = (await mark.innerText()).trim();
-  expect(visible).toBe('PM.');
-  const name = await mark.getAttribute('aria-label');
-  expect(name?.startsWith(visible)).toBe(true);
-  await expect(page.getByRole('link', { name: /^PM\., Purnet Moirangthem, home$/ })).toHaveAttribute('href', '/');
+  await expect(mark.locator('svg')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^PM, Purnet Moirangthem, home$/ })).toHaveAttribute('href', '/');
 });
 
 test.describe('mobile menu toggle announces its state once', () => {
@@ -81,7 +78,7 @@ test('nav stays visible on scroll while keyboard focus is inside it', async ({ p
   await page.goto('/');
   await motionReady(page);
   await page.keyboard.press('Tab'); // skip link
-  await page.keyboard.press('Tab'); // PM. wordmark (inside the nav)
+  await page.keyboard.press('Tab'); // PM logo (inside the nav)
   await expect(page.locator('.nav__mark')).toBeFocused();
   // The dog paw sits beside the wordmark, but only shows when a mouse is present.
   if (await page.locator('[data-dog-toggle]').isVisible()) {

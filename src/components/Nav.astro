@@ -9,11 +9,12 @@ const links: Array<{ label: string; href: string; download?: boolean }> = [
   { label: 'Resume', href: SITE.cvPath, download: true },
   { label: 'Contact', href: '/contact' },
 ];
+import pmMark from '../assets/brand/pm-mark.svg?raw';
 ---
 <header class="nav" data-motion="nav">
   <div class="container nav__inner">
     <div class="nav__brand">
-      <a href="/" class="nav__mark" aria-label="PM., Purnet Moirangthem, home">PM.</a>
+      <a href="/" class="nav__mark" aria-label="PM, Purnet Moirangthem, home"><span class="nav__logo" aria-hidden="true" set:html={pmMark} /></a>
       <!-- Cursor dog on/off. Hidden until CursorDog's script confirms a mouse and allowed motion; it sets the labels. -->
       <!-- Own tooltip rather than title: the browser's needs a still page, and the dog running up cancels it. -->
       <button class="dog-toggle" type="button" aria-pressed="true" aria-label="Hide doggo" data-dog-toggle data-on="true" hidden>
@@ -85,7 +86,10 @@ const links: Array<{ label: string; href: string; download?: boolean }> = [
   :global(body:has([data-menu]:not([hidden]))) .nav { z-index: 70; }
   .nav__inner { display: flex; align-items: center; justify-content: space-between; height: 88px; }
   .nav__brand { display: flex; align-items: center; gap: var(--s-3); }
-  .nav__mark { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  /* PM monogram (src/assets/brand/pm-mark.svg, traced from the Gemini source). Inline so it takes currentColor. */
+  .nav__mark { display: inline-flex; align-items: center; color: var(--ink); }
+  .nav__logo { display: block; height: 24px; aspect-ratio: 1279 / 710; }
+  .nav__logo :global(svg) { display: block; width: 100%; height: 100%; }
   .nav__primary { display: flex; align-items: center; gap: var(--s-6); }
   .dog-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -8px; transition: color 150ms ease; }
   .dog-toggle[hidden] { display: none; }
