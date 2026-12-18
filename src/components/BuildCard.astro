@@ -26,7 +26,7 @@ const { build: b } = Astro.props;
       ) : (
         <>
           <div class="pixel">
-            <Image class="pixel__shot" src={b.image} alt={b.imageAlt} widths={[240, 480]} sizes="128px" loading="lazy" draggable="false" />
+            <Image class="pixel__shot" src={b.image} alt={b.imageAlt} widths={[240, 480]} sizes="(max-width: 639px) 105px, 128px" loading="lazy" draggable="false" />
           </div>
           <div class="insight" aria-hidden="true">
             <span class="insight__k"><b>✦</b>AI insight</span>
@@ -102,7 +102,8 @@ const { build: b } = Astro.props;
   }
 
   /* The stage: product colour sits only here, chosen to contrast with the product. */
-  .build__stage { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: var(--s-1); }
+  /* container-type: the phone and insight card size off the stage width (cqw), so mobile cards (280px) keep the same composition. */
+  .build__stage { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: var(--s-1); container-type: inline-size; }
   .build--stage-sage .build__stage { background: var(--stage-sage); }
   .build--stage-apricot .build__stage { background: var(--stage-apricot); }
   .build--stage-lemongrass .build__stage { background: var(--stage-lemongrass); }
@@ -129,8 +130,8 @@ const { build: b } = Astro.props;
 
   /* Mobile apps: the WiseWay Pixel 10 frame, scaled from 290px, with a Frost rim around a thin black bezel. */
   .pixel {
-    --w: 128px; --k: calc(var(--w) / 290);
-    position: absolute; left: 90px; top: 14px; width: var(--w); aspect-ratio: 72 / 152.8;
+    --w: 41.8cqw; --k: calc(var(--w) / 290);
+    position: absolute; left: 26cqw; top: 4.6cqw; width: var(--w); aspect-ratio: 72 / 152.8;
     padding: calc(4.5 * var(--k)); border: calc(6 * var(--k)) solid transparent; border-radius: calc(44 * var(--k));
     background:
       linear-gradient(#0A0A0A, #0A0A0A) padding-box,
@@ -148,13 +149,13 @@ const { build: b } = Astro.props;
     background: linear-gradient(to bottom, #B3BCD8 0 28%, transparent 28% 40%, #B3BCD8 40% 100%);
   }
   .insight {
-    position: absolute; left: 176px; top: 118px; width: 130px; display: grid; gap: 4px; padding: 7px 9px;
-    border-radius: 10px; background: var(--surface); box-shadow: 0 14px 32px rgba(40, 30, 60, .24);
+    position: absolute; left: 54cqw; top: 37cqw; width: 41cqw; display: grid; gap: 1.3cqw; padding: 2.3cqw 2.9cqw;
+    border-radius: 3.3cqw; background: var(--surface); box-shadow: 0 14px 32px rgba(40, 30, 60, .24);
     transition: transform 450ms cubic-bezier(.3, 1.6, .5, 1);
   }
-  .insight__k { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .05em; text-transform: uppercase; color: #0E7A56; }
-  .insight__k b { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 4px; background: rgba(34, 195, 142, .16); font-size: 7px; }
-  .insight__t { font-size: 11px; font-weight: 600; }
+  .insight__k { display: flex; align-items: center; gap: 2cqw; font-family: var(--font-mono); font-size: max(6px, 2.3cqw); letter-spacing: .05em; text-transform: uppercase; color: #0E7A56; }
+  .insight__k b { display: grid; place-items: center; width: 3.9cqw; height: 3.9cqw; border-radius: 1.3cqw; background: rgba(34, 195, 142, .16); font-size: max(6px, 2.3cqw); }
+  .insight__t { font-size: max(9px, 3.6cqw); font-weight: 600; white-space: nowrap; }
   .insight__t em { font-style: normal; color: #C2410C; }
   .build--app:hover .win, .build--app:hover .pixel { transform: translateY(-4px); }
   .build--app:hover .insight { transform: translate(3px, -6px) scale(1.06); }
