@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { projects, metricText } from '../../src/data/projects';
-import { builds } from '../../src/data/builds';
+import { type BuildApp, builds } from '../../src/data/builds';
 
 describe('projects', () => {
   it('has the four tiles in spec order', () => {
@@ -53,7 +53,7 @@ describe('builds', () => {
   });
 
   it('gives each app a recording that exists under public/', () => {
-    const apps = builds.filter((b) => b.kind === 'app');
+    const apps = builds.filter((b): b is BuildApp => b.kind === 'app');
     for (const b of apps) {
       expect(b.video).toMatch(/^\/video\/builds\/[\w-]+\.webm$/);
       expect(existsSync(`public${b.video}`)).toBe(true);

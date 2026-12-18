@@ -41,17 +41,9 @@ export function parallaxOffset(clientX: number, viewportWidth: number, range = 4
   return r(clamp((clientX / viewportWidth) * 2 - 1, -1, 1) * range);
 }
 
-export function nearestSnap(value: number, points: number[]) {
-  if (!points.length) return value;
-  return points.reduce((best, p) => (Math.abs(p - value) < Math.abs(best - value) ? p : best), points[0]);
-}
-
 export function wheelToScroll(scrollLeft: number, maxScroll: number, deltaX: number, deltaY: number) {
   if (Math.abs(deltaX) >= Math.abs(deltaY)) return { next: scrollLeft, consume: false };
   const next = clamp(scrollLeft + deltaY, 0, maxScroll);
   return { next, consume: next !== scrollLeft };
 }
 
-export function velocityTilt(delta: number, k = 0.35, max = 4) {
-  return r(clamp(-delta * k, -max, max));
-}

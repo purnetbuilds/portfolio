@@ -1,14 +1,12 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Draggable } from 'gsap/Draggable';
-import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { SplitText } from 'gsap/SplitText';
 import type { Destroy, MotionEnv, MotionInit } from './types';
 import { initNav } from './nav';
 import { initHero } from './hero';
 import { initTiles } from './tiles';
 import { initTileMorph } from './tile-morph';
-import { initBuilds } from './builds-drag';
+import { initBuilds } from './builds-scroll';
 import { initBuildVideo } from './build-video';
 import { initMagnetic } from './magnetic';
 import { initFooter } from './footer';
@@ -19,7 +17,7 @@ import { initAbout } from './about';
 import { initAboutArrive } from './about-arrive';
 import { playInView } from './video';
 
-gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const MODULES: MotionInit[] = [
   initNav, initHero, initTiles, initTileMorph, initBuilds, initBuildVideo, initMagnetic, initFooter,

@@ -60,7 +60,7 @@ export const builds: Build[] = [
     href: '/build-lab/pca.html',
     image: pca,
     video: '/video/builds/pca.webm',
-    imageAlt: 'Post Call Analysis My Dashboards screen: a grid of dashboard cards with charts, filter tabs and a sidebar',
+    imageAlt: 'Post Call Analysis assistant screen asking how it can help, with a sidebar and prompt box',
     stage: 'apricot',
     ray: '#E0965C',
     device: { kind: 'window', url: 'pca-phi.vercel.app' },

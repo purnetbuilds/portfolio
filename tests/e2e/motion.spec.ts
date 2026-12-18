@@ -207,32 +207,22 @@ test.describe('tile motion', () => {
 });
 
 test.describe('builds strip motion', () => {
-  test('mouse drag scrolls the strip and does not trigger a card click', async ({ page }, info) => {
+  test('the strip has no drag: a mouse press-and-move does not scroll it', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
     await page.goto('/');
     const track = page.locator('[data-motion="builds-track"]');
     const card = page.locator('a[data-motion="build-card"]').first();
     await card.scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-      (window as unknown as { __clicks: boolean[] }).__clicks = [];
-      window.addEventListener('click', (e) => {
-        (window as unknown as { __clicks: boolean[] }).__clicks.push(e.defaultPrevented);
-        e.preventDefault(); // never navigate away, whatever happens
-      });
-    });
-    const box = (await card.boundingBox())!;
+    // Without drag, press-and-release on a card is a plain click: keep the test on this page.
+    await page.evaluate(() => window.addEventListener('click', (e) => e.preventDefault(), true));
+    const box = (await card.locator('.build__stage').boundingBox())!;
     const y = box.y + box.height / 2;
-    const startX = box.x + box.width - 20;
-    await page.mouse.move(startX, y);
+    await page.mouse.move(box.x + box.width - 20, y);
     await page.mouse.down();
-    await page.mouse.move(startX - 200, y, { steps: 20 });
+    await page.mouse.move(box.x + box.width - 220, y, { steps: 20 });
     await page.mouse.up();
-    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    const clicks = await page.evaluate(() => (window as unknown as { __clicks: boolean[] }).__clicks);
-    // An empty array is the expected path: Draggable swallows the post-drag click before it reaches bubble listeners.
-    // If one does arrive, it must already be cancelled.
-    expect(clicks.length === 0 || clicks.every(Boolean)).toBe(true);
-    expect(new URL(page.url()).pathname).toBe('/');
+    await page.waitForTimeout(300);
+    expect(await track.evaluate((el) => el.scrollLeft)).toBe(0);
   });
 
   test('ctrl+wheel (pinch-zoom) is not blocked and does not scroll the strip', async ({ page }, info) => {

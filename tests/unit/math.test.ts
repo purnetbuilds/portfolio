@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clamp, tiltFromPointer, leanTilt, entrySide, magneticOffset, parallaxOffset, nearestSnap, wheelToScroll, velocityTilt,
+  clamp, tiltFromPointer, leanTilt, entrySide, magneticOffset, parallaxOffset, wheelToScroll,
 } from '../../src/motion/math';
 
 const box = { left: 100, top: 100, width: 200, height: 100 };
@@ -42,17 +42,6 @@ describe('parallaxOffset', () => {
   });
 });
 
-describe('nearestSnap', () => {
-  it('picks the closest point', () => {
-    expect(nearestSnap(170, [0, 364, 728])).toBe(0);
-    expect(nearestSnap(190, [0, 364, 728])).toBe(364);
-    expect(nearestSnap(999, [0, 364, 728])).toBe(728);
-  });
-  it('returns the value when there are no points', () => {
-    expect(nearestSnap(42, [])).toBe(42);
-  });
-});
-
 describe('wheelToScroll', () => {
   it('converts vertical wheel to horizontal scroll inside bounds', () => {
     expect(wheelToScroll(0, 500, 0, 100)).toEqual({ next: 100, consume: true });
@@ -63,14 +52,6 @@ describe('wheelToScroll', () => {
   });
   it('ignores mostly-horizontal gestures (native handles them)', () => {
     expect(wheelToScroll(100, 500, 80, 10)).toEqual({ next: 100, consume: false });
-  });
-});
-
-describe('velocityTilt', () => {
-  it('tilts against motion and caps', () => {
-    expect(velocityTilt(0)).toBe(0);
-    expect(velocityTilt(4)).toBe(-1.4);
-    expect(velocityTilt(-100)).toBe(4);
   });
 });
 
