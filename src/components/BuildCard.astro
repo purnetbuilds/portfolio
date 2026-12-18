@@ -34,7 +34,7 @@ const { build: b } = Astro.props;
           </div>
           <div class="insight" aria-hidden="true">
             <span class="insight__k"><b>✦</b>AI insight</span>
-            <span class="insight__t">{b.device.insight.lead} <em>{b.device.insight.accent}</em></span>
+            <span class="insight__t"><strong>{b.device.insight.lead}</strong> <em>{b.device.insight.accent}</em></span>
           </div>
         </>
       )}
@@ -173,14 +173,17 @@ const { build: b } = Astro.props;
     background: linear-gradient(to bottom, #B3BCD8 0 28%, transparent 28% 40%, #B3BCD8 40% 100%);
   }
   .insight {
-    position: absolute; left: 54cqw; top: 37cqw; width: 41cqw; display: grid; gap: 1.3cqw; padding: 2.3cqw 2.9cqw;
+    position: absolute; left: 54cqw; top: 37cqw; width: 41cqw; display: grid; gap: 1.8cqw; padding: 2.9cqw 3.4cqw;
     border-radius: 3.3cqw; background: var(--surface); box-shadow: 0 14px 32px rgba(40, 30, 60, .24);
     transition: transform 450ms cubic-bezier(.3, 1.6, .5, 1);
   }
-  .insight__k { display: flex; align-items: center; gap: 2cqw; font-family: var(--font-mono); font-size: max(6px, 2.3cqw); letter-spacing: .05em; text-transform: uppercase; color: #0E7A56; }
-  .insight__k b { display: grid; place-items: center; width: 3.9cqw; height: 3.9cqw; border-radius: 1.3cqw; background: rgba(34, 195, 142, .16); font-size: max(6px, 2.3cqw); }
-  .insight__t { font-size: max(9px, 3.6cqw); font-weight: 600; white-space: nowrap; }
-  .insight__t em { font-style: normal; color: #C2410C; }
+  /* The callout speaks in the site's voice (mono label, Instrument Serif italic figure, ink; only the italic is loaded, as everywhere on the site), not the app's
+     (sans semibold, green and orange), so it reads as commentary on the product rather than part of it. */
+  .insight__k { display: flex; align-items: center; gap: 1.4cqw; font-family: var(--font-mono); font-size: max(6px, 2.2cqw); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .insight__k b { font-weight: 400; color: var(--ink); }
+  .insight__t { display: grid; font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--ink); white-space: nowrap; line-height: 1; }
+  .insight__t strong { font-weight: 400; font-size: max(16px, 7.4cqw); letter-spacing: -.01em; }
+  .insight__t em { font-size: max(10px, 4.4cqw); color: var(--ink-soft); }
   .build--link:hover .win, .build--link:hover .pixel { transform: translateY(-4px); }
   .build--link:hover .insight { transform: translate(3px, -6px) scale(1.06); }
 
