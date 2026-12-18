@@ -106,20 +106,24 @@ test.describe('between the builds', () => {
     for (const [i, b] of apps.entries()) {
       await expect(cards.nth(i)).toHaveAttribute('href', b.href);
       await expect(cards.nth(i)).toContainText(b.title);
-      await expect(cards.nth(i)).toContainText('Live');
+      await expect(cards.nth(i)).toContainText('Try the app');
     }
     await expect(cards.nth(3)).toContainText('How I build');
     expect(await cards.nth(3).evaluate((el) => el.tagName)).not.toBe('A');
     await expect(cards.nth(3).locator('a')).toHaveCount(0);
   });
 
-  test('cards use soft pastel backgrounds with ink titles', async ({ page }) => {
+  test('cards are white with ink titles; product colour sits on the stage behind each device', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('[data-motion="build-card"]');
-    const expected = ['rgb(221, 227, 213)', 'rgb(227, 219, 229)', 'rgb(238, 216, 203)', 'rgb(230, 225, 214)'];
-    for (const [i, bg] of expected.entries()) {
-      await expect(cards.nth(i)).toHaveCSS('background-color', bg);
+    for (let i = 0; i < 4; i++) {
+      await expect(cards.nth(i)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(cards.nth(i).locator('.build__title')).toHaveCSS('color', 'rgb(27, 27, 26)');
+    }
+    // sage, apricot, lemongrass: chosen to contrast with each product, not match it
+    const stages = ['rgb(221, 227, 213)', 'rgb(246, 223, 200)', 'rgb(227, 239, 178)'];
+    for (const [i, bg] of stages.entries()) {
+      await expect(cards.nth(i).locator('.build__stage')).toHaveCSS('background-color', bg);
     }
   });
 

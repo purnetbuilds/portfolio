@@ -28,66 +28,6 @@ export const initBuilds: MotionInit = (env) => {
   const tilt = cards.map((c) => gsap.quickTo(c, 'rotation', { duration: 0.4, ease: 'power3.out' }));
   let last = track.scrollLeft;
   let dragged = false;
-  let pressed = false;
-
-  // "Open live" label that trails the pointer over app cards (links only, not the How I build card).
-  // Lives on <body> so the scrolling track can't clip it. Hidden while dragging: the drag is the action then.
-  const label = document.createElement('span');
-  label.className = 'builds-cursor';
-  label.setAttribute('aria-hidden', 'true');
-  label.dataset.motion = 'builds-cursor';
-  // Text plus a round ↗ chip, the same family as the footer "Let's talk" button.
-  const text = document.createElement('span');
-  text.textContent = 'Open live';
-  const chip = document.createElement('span');
-  chip.className = 'builds-cursor__chip';
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', '12');
-  svg.setAttribute('height', '12');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2.25');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', 'M7 17 17 7M8 7h9v9');
-  svg.append(path);
-  chip.append(svg);
-  label.append(text, chip);
-  document.body.append(label);
-  gsap.set(label, { scale: 0.6, opacity: 0 });
-  const lx = gsap.quickTo(label, 'x', { duration: 0.35, ease: 'power3.out' });
-  const ly = gsap.quickTo(label, 'y', { duration: 0.35, ease: 'power3.out' });
-  let overCard = false;
-  const showLabel = (on: boolean) => {
-    gsap.to(label, { scale: on ? 1 : 0.6, opacity: on ? 1 : 0, duration: on ? 0.3 : 0.2, ease: on ? 'back.out(2)' : 'power2.out', overwrite: 'auto' });
-  };
-  const OFFSET = 16;
-  const onCardEnter = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    overCard = true;
-    gsap.set(label, { x: e.clientX + OFFSET, y: e.clientY + OFFSET });
-    if (!pressed) showLabel(true);
-  };
-  const onCardMove = (e: PointerEvent) => { lx(e.clientX + OFFSET); ly(e.clientY + OFFSET); };
-  const onCardLeave = () => { overCard = false; showLabel(false); };
-  const links = cards.filter((c) => c.tagName === 'A');
-  for (const c of links) {
-    c.addEventListener('pointerenter', onCardEnter);
-    c.addEventListener('pointermove', onCardMove);
-    c.addEventListener('pointerleave', onCardLeave);
-  }
-  cleanups.push(() => {
-    for (const c of links) {
-      c.removeEventListener('pointerenter', onCardEnter);
-      c.removeEventListener('pointermove', onCardMove);
-      c.removeEventListener('pointerleave', onCardLeave);
-    }
-    gsap.killTweensOf(label);
-    label.remove();
-  });
 
   const onScrollUpdate = () => {
     const v = velocityTilt(track.scrollLeft - last);
@@ -110,12 +50,10 @@ export const initBuilds: MotionInit = (env) => {
     dragClickables: true,
     cursor: 'grab',
     activeCursor: 'grabbing',
-    onPress() { gsap.killTweensOf(track); last = track.scrollLeft; dragged = false; pressed = true; },
-    onDrag() { if (!dragged) showLabel(false); dragged = true; onScrollUpdate(); },
+    onPress() { gsap.killTweensOf(track); last = track.scrollLeft; dragged = false; },
+    onDrag() { dragged = true; onScrollUpdate(); },
     onThrowUpdate: onScrollUpdate,
     onRelease() {
-      pressed = false;
-      if (overCard) showLabel(true);
       if (dragged) setTimeout(() => { dragged = false; }, 0);
       else if (!this.isThrowing) settle();
     },

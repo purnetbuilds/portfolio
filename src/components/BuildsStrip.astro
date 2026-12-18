@@ -20,20 +20,6 @@ const { builds } = Astro.props;
 </section>
 
 <style>
-  /* Pointer label for app cards; created by motion/builds-drag.ts on <body>, so styled globally. */
-  :global(.builds-cursor) {
-    position: fixed; top: 0; left: 0; z-index: 40; pointer-events: none;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 5px 5px 12px; border-radius: var(--radius-pill);
-    background: var(--ink); color: var(--bg);
-    font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
-    transform-origin: 0 0;
-  }
-  :global(.builds-cursor__chip) {
-    display: inline-flex; align-items: center; justify-content: center;
-    flex: none; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--bg); color: var(--ink);
-  }
   .builds { padding-block: var(--s-4) var(--s-8); }
   .builds__header { display: grid; gap: var(--s-1); margin-bottom: var(--s-3); }
   .builds__intro { font-size: 18px; }
