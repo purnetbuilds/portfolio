@@ -9,6 +9,7 @@ import { initHero } from './hero';
 import { initTiles } from './tiles';
 import { initTileMorph } from './tile-morph';
 import { initBuilds } from './builds-drag';
+import { initBuildVideo } from './build-video';
 import { initMagnetic } from './magnetic';
 import { initFooter } from './footer';
 import { initCaseHero } from './case-hero';
@@ -21,7 +22,7 @@ import { playInView } from './video';
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
 const MODULES: MotionInit[] = [
-  initNav, initHero, initTiles, initTileMorph, initBuilds, initMagnetic, initFooter,
+  initNav, initHero, initTiles, initTileMorph, initBuilds, initBuildVideo, initMagnetic, initFooter,
   initCaseHero, initCaseIndex, initCaseReveal, initAbout, initAboutArrive,
 ];
 

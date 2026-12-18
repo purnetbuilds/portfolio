@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { projects, metricText } from '../../src/data/projects';
 import { builds } from '../../src/data/builds';
@@ -49,6 +50,14 @@ describe('projects', () => {
 describe('builds', () => {
   it('lists Calora, PCA, SpendSmart, then How I build', () => {
     expect(builds.map((b) => b.id)).toEqual(['calora', 'pca', 'spendsmart', 'how-i-build']);
+  });
+
+  it('gives each app a recording that exists under public/', () => {
+    const apps = builds.filter((b) => b.kind === 'app');
+    for (const b of apps) {
+      expect(b.video).toMatch(/^\/video\/builds\/[\w-]+\.webm$/);
+      expect(existsSync(`public${b.video}`)).toBe(true);
+    }
   });
 
   it('links each app to its legacy Build Lab page', () => {

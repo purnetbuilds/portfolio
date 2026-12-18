@@ -164,6 +164,47 @@ test.describe('between the builds', () => {
   });
 });
 
+test.describe('build card recordings', () => {
+  test('stay hidden at rest and fade in while a card is hovered', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch plays in view; covered below');
+    await page.goto('/');
+    await motionReady(page);
+    const card = page.locator('[data-motion="build-card"]').first();
+    const video = card.locator('[data-motion="build-video"]');
+    await card.scrollIntoViewIfNeeded();
+    await expect(video).toHaveCSS('opacity', '0');
+    await card.hover();
+    await expect(video).toHaveClass(/is-playing/, { timeout: 5000 });
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+    await page.mouse.move(5, 5);
+    await expect(video).not.toHaveClass(/is-playing/);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
+
+  test('play on touch when the card is in view', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'hover devices play on hover');
+    await page.goto('/');
+    await motionReady(page);
+    const card = page.locator('[data-motion="build-card"]').first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator('[data-motion="build-video"]')).toHaveClass(/is-playing/, { timeout: 5000 });
+  });
+
+  test('never load under reduced motion', async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const card = page.locator('[data-motion="build-card"]').first();
+    await card.scrollIntoViewIfNeeded();
+    await card.hover().catch(() => {});
+    await page.waitForTimeout(800);
+    const v = card.locator('[data-motion="build-video"]');
+    expect(await v.evaluate((el: HTMLVideoElement) => el.readyState)).toBe(0);
+    await expect(v).toHaveCSS('opacity', '0');
+    await ctx.close();
+  });
+});
+
 test.describe('hero pitch alignment', () => {
   /** Vertical centre of each icon, and of the text line it sits on (a Range over the nearest same-line character). */
   const measureIcons = (page: import('@playwright/test').Page) => page.evaluate(() => {

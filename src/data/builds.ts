@@ -14,6 +14,8 @@ export interface BuildApp {
   href: string;
   image: ImageMetadata;
   imageAlt: string;
+  /** A few seconds of the live app in use (public/, VP9 WebM). Plays over the screenshot on hover, or in view on touch. */
+  video: string;
   stage: BuildStage;
   /** Colour of the light ray that runs round the card border on hover. */
   ray: string;
@@ -44,6 +46,7 @@ export const builds: Build[] = [
     description: 'Dessert shop with AI recommendations and search.',
     href: '/build-lab/calora.html',
     image: calora,
+    video: '/video/builds/calora.webm',
     imageAlt: 'Calora home screen with the headline Where every bite is a choice and cupcake cards',
     stage: 'sage',
     ray: '#7FA36F',
@@ -56,6 +59,7 @@ export const builds: Build[] = [
     description: 'No-code dashboard builder for call insights.',
     href: '/build-lab/pca.html',
     image: pca,
+    video: '/video/builds/pca.webm',
     imageAlt: 'Post Call Analysis assistant screen asking how it can help, with a sidebar and prompt box',
     stage: 'apricot',
     ray: '#E0965C',
@@ -68,6 +72,7 @@ export const builds: Build[] = [
     description: 'Financial advisor powered by Claude.',
     href: '/build-lab/spendsmart.html',
     image: spendsmart,
+    video: '/video/builds/spendsmart.webm',
     imageAlt: 'SpendSmart home dashboard showing ₹75.2K spent and ₹42K in EMIs, a monthly budget bar and spending insights',
     stage: 'lemongrass',
     ray: '#9DBB3A',
