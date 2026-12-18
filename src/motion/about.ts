@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { MotionInit } from './types';
 
 export const WAVE_TAG = 'about-wave';
+/** Fired on document when the intro wave finishes; about-arrive waits for it before gliding to a section. */
+export const WAVE_DONE = 'about:wave-done';
 const WAVE = [0, 22, -10, 18, -6, 0];
 
 export const initAbout: MotionInit = (env) => {
@@ -24,6 +26,7 @@ export const initAbout: MotionInit = (env) => {
     gsap.fromTo(wave, { rotation: 0 }, {
       keyframes: WAVE.slice(1).map((r) => ({ rotation: r, duration: 0.8 / (WAVE.length - 1), ease: 'sine.inOut' })),
       data: WAVE_TAG,
+      onComplete: () => document.dispatchEvent(new Event(WAVE_DONE)),
     });
   };
 

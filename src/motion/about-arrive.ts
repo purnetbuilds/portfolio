@@ -1,12 +1,15 @@
 import type { MotionInit } from './types';
+import { WAVE_DONE } from './about';
 
 /** Sections a link can ask the About page to glide to, e.g. /about?to=tools. */
 const TARGETS = new Set(['tools']);
-const PAUSE_MS = 600;
+/** Glide once the intro wave has finished (~1.7s); cap the wait in case it never plays. */
+const AFTER_WAVE_MS = 150;
+const MAX_WAIT_MS = 2500;
 
 /**
  * Arriving with ?to=<section>: the page loads at the top (so the visitor sees they are on About and the
- * intro plays), then glides down to the section. A query, not a #hash, because a hash makes the browser
+ * intro fade and wave play), then, once the wave is done, glides down to the section. A query, not a #hash, because a hash makes the browser
  * jump before any script runs. The URL is then rewritten to /about#<section> so it stays shareable.
  * Reduced motion jumps straight there; a visitor who scrolls during the pause keeps control.
  */
@@ -36,13 +39,22 @@ export const initAboutArrive: MotionInit = (env) => {
   addEventListener('touchmove', cancel, opts);
   addEventListener('keydown', cancel, opts);
 
-  const timer = window.setTimeout(() => {
+  let done = false;
+  let beat = 0;
+  const glide = () => {
+    if (done) return;
+    done = true;
     if (!cancelled && scrollY < 40) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     clean();
-  }, PAUSE_MS);
+  };
+  const onWaveDone = () => { beat = window.setTimeout(glide, AFTER_WAVE_MS); };
+  document.addEventListener(WAVE_DONE, onWaveDone, { once: true });
+  const cap = window.setTimeout(glide, MAX_WAIT_MS);
 
   return () => {
-    clearTimeout(timer);
+    clearTimeout(cap);
+    clearTimeout(beat);
+    document.removeEventListener(WAVE_DONE, onWaveDone);
     removeEventListener('wheel', cancel);
     removeEventListener('touchmove', cancel);
     removeEventListener('keydown', cancel);

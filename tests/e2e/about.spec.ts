@@ -161,7 +161,7 @@ test.describe('arriving at a section', () => {
   test('/about?to=tools loads at the top, then glides to Tools and tidies the URL', async ({ page }) => {
     await page.goto('/about?to=tools');
     expect(await page.evaluate(() => scrollY)).toBeLessThan(40);
-    await expect(page).toHaveURL(/\/about#tools$/, { timeout: 4000 });
+    await expect(page).toHaveURL(/\/about#tools$/, { timeout: 5000 });
     await expect.poll(async () => page.locator('#tools').evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 4000 })
       .toBeLessThan(120);
   });
