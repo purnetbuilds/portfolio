@@ -10,10 +10,6 @@
   --tile-peach: #F2D6C9;
   --tile-blush: #F0D3DD;
   --tile-sand: #F1DFC3;
-  --build-sage: #DDE3D5;
-  --build-plum: #E3DBE5;
-  --build-orange: #EED8CB;
-  --build-ink: #E6E1D6; /* How I build card; ink text only (never --ink-muted) */
   /* Builds strip refresh: white cards, product colour only on the stage behind each device. */
   --build-card: #FFFFFF;
   --stage-sage: #DDE3D5;

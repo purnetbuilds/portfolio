@@ -18,7 +18,7 @@ function contrast(a: string, b: string): number {
 
 describe('tokens', () => {
   it('defines every spec color', () => {
-    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-sage', 'build-plum', 'build-orange', 'build-ink']) {
+    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-card', 'stage-sage', 'stage-apricot', 'stage-lemongrass', 'pixel-frost']) {
       expect(tokens[name], name).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
   });
@@ -39,15 +39,16 @@ describe('tokens', () => {
     expect(contrast(tokens[fg], tokens.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['build-sage', 'build-plum', 'build-orange', 'build-ink'])('ink on %s meets AA body', (bg) => {
-    expect(contrast(tokens.ink, tokens[bg])).toBeGreaterThanOrEqual(4.5);
+  it('ink on the white build card meets AA body', () => {
+    expect(contrast(tokens.ink, tokens['build-card'])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('uses the approved soft pastel build card colours', () => {
-    expect(tokens['build-sage']).toBe('#DDE3D5');
-    expect(tokens['build-plum']).toBe('#E3DBE5');
-    expect(tokens['build-orange']).toBe('#EED8CB');
-    expect(tokens['build-ink']).toBe('#E6E1D6');
+  it('uses the approved build stage colours (contrast with each product, never match it)', () => {
+    expect(tokens['build-card']).toBe('#FFFFFF');
+    expect(tokens['stage-sage']).toBe('#DDE3D5');
+    expect(tokens['stage-apricot']).toBe('#F6DFC8');
+    expect(tokens['stage-lemongrass']).toBe('#E3EFB2');
+    expect(tokens['pixel-frost']).toBe('#D4DAED');
   });
 
   it('error text colour meets AA on bg', () => {

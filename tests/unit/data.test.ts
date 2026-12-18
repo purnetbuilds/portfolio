@@ -58,7 +58,7 @@ describe('builds', () => {
       '/build-lab/pca.html',
       '/build-lab/spendsmart.html',
     ]);
-    expect(apps.map((b) => b.color)).toEqual(['sage', 'plum', 'orange']);
+    expect(apps.map((b) => b.stage)).toEqual(['sage', 'apricot', 'lemongrass']);
   });
 
   it('makes How I build informational with the four tools', () => {

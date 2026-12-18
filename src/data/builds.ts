@@ -3,7 +3,6 @@ import calora from '../assets/builds/calora.png';
 import pca from '../assets/builds/pca.png';
 import spendsmart from '../assets/builds/spendsmart-home.png';
 
-export type BuildColor = 'sage' | 'plum' | 'orange' | 'ink';
 /** Colour of the stage behind the device: contrasts with the product, never matches it. */
 export type BuildStage = 'sage' | 'apricot' | 'lemongrass';
 
@@ -13,7 +12,6 @@ export interface BuildApp {
   title: string;
   description: string;
   href: string;
-  color: BuildColor;
   image: ImageMetadata;
   imageAlt: string;
   stage: BuildStage;
@@ -29,7 +27,6 @@ export interface ProcessCard {
   title: string;
   description: string;
   steps: string[];
-  color: 'ink';
 }
 
 export type Build = BuildApp | ProcessCard;
@@ -41,7 +38,6 @@ export const builds: Build[] = [
     title: 'Calora',
     description: 'Dessert shop with AI recommendations and search.',
     href: '/build-lab/calora.html',
-    color: 'sage',
     image: calora,
     imageAlt: 'Calora home screen with the headline Where every bite is a choice and cupcake cards',
     stage: 'sage',
@@ -54,7 +50,6 @@ export const builds: Build[] = [
     title: 'Post Call Analysis',
     description: 'No-code dashboard builder for call insights.',
     href: '/build-lab/pca.html',
-    color: 'plum',
     image: pca,
     imageAlt: 'Post Call Analysis assistant screen asking how it can help, with a sidebar and prompt box',
     stage: 'apricot',
@@ -67,7 +62,6 @@ export const builds: Build[] = [
     title: 'SpendSmart',
     description: 'Financial advisor powered by Claude.',
     href: '/build-lab/spendsmart.html',
-    color: 'orange',
     image: spendsmart,
     imageAlt: 'SpendSmart home dashboard showing ₹75.2K spent and ₹42K in EMIs, a monthly budget bar and spending insights',
     stage: 'lemongrass',
@@ -80,6 +74,5 @@ export const builds: Build[] = [
     title: 'How I build',
     description: 'From first prompt to production, in one loop.',
     steps: ['Claude Code', 'Figma', 'GitHub', 'Vercel'],
-    color: 'ink',
   },
 ];
