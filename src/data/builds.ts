@@ -27,7 +27,7 @@ export interface ProcessCard {
   title: string;
   description: string;
   steps: string[];
-  /** Goes to the Tools section of the About page. */
+  /** Lands on the About page top, then glides to Tools (see motion/about-arrive.ts). */
   href: string;
   cta: string;
   stage: BuildStage;
@@ -79,7 +79,7 @@ export const builds: Build[] = [
     title: 'How I build',
     description: 'From first prompt to production, in one loop.',
     steps: ['Claude Code', 'Figma', 'GitHub', 'Vercel'],
-    href: '/about#tools',
+    href: '/about?to=tools',
     cta: 'See my tools',
     stage: 'lilac',
     ray: '#8E7CC3',

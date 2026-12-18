@@ -156,3 +156,22 @@ test.describe('about without JS', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 });
+
+test.describe('arriving at a section', () => {
+  test('/about?to=tools loads at the top, then glides to Tools and tidies the URL', async ({ page }) => {
+    await page.goto('/about?to=tools');
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(40);
+    await expect(page).toHaveURL(/\/about#tools$/, { timeout: 4000 });
+    await expect.poll(async () => page.locator('#tools').evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 4000 })
+      .toBeLessThan(120);
+  });
+
+  test('reduced motion jumps straight to Tools', async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/about?to=tools');
+    await expect(page).toHaveURL(/\/about#tools$/);
+    await expect.poll(async () => page.locator('#tools').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(120);
+    await ctx.close();
+  });
+});

@@ -109,7 +109,7 @@ test.describe('between the builds', () => {
       await expect(cards.nth(i)).toContainText('Try the app');
     }
     await expect(cards.nth(3)).toContainText('How I build');
-    await expect(cards.nth(3)).toHaveAttribute('href', '/about#tools');
+    await expect(cards.nth(3)).toHaveAttribute('href', '/about?to=tools');
     await expect(cards.nth(3)).toContainText('See my tools');
   });
 

@@ -15,13 +15,14 @@ import { initCaseHero } from './case-hero';
 import { initCaseIndex } from './case-index';
 import { initCaseReveal } from './case-reveal';
 import { initAbout } from './about';
+import { initAboutArrive } from './about-arrive';
 import { playInView } from './video';
 
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, SplitText);
 
 const MODULES: MotionInit[] = [
   initNav, initHero, initTiles, initTileMorph, initBuilds, initMagnetic, initFooter,
-  initCaseHero, initCaseIndex, initCaseReveal, initAbout,
+  initCaseHero, initCaseIndex, initCaseReveal, initAbout, initAboutArrive,
 ];
 
 export function readEnv(): MotionEnv {
