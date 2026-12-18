@@ -14,6 +14,12 @@
   --build-plum: #E3DBE5;
   --build-orange: #EED8CB;
   --build-ink: #E6E1D6; /* How I build card; ink text only (never --ink-muted) */
+  /* Builds strip refresh: white cards, product colour only on the stage behind each device. */
+  --build-card: #FFFFFF;
+  --stage-sage: #DDE3D5;
+  --stage-apricot: #F6DFC8;
+  --stage-lemongrass: #E3EFB2; /* pale Pixel 10 Lemongrass */
+  --pixel-frost: #D4DAED; /* Pixel 10 Frost, sampled from the Google Store swatch */
   --error: #B54E26;
   --chip-on-tile: rgba(255, 255, 255, 0.72);
   --wordmark: rgba(27, 27, 26, 0.06);

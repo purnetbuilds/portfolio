@@ -13,16 +13,34 @@ interface Props { build: Build }
 const { build: b } = Astro.props;
 ---
 {b.kind === 'app' ? (
-  <a class={`build build--${b.color}`} href={b.href} data-motion="build-card" draggable="false">
-    <div class="build__screen">
-      <Image src={b.image} alt={b.imageAlt} widths={[340, 680]} sizes="340px" loading="lazy" draggable="false" />
+  <a class={`build build--app build--stage-${b.stage}`} href={b.href} data-motion="build-card" draggable="false" style={`--ray: ${b.ray}`}>
+    <div class="build__stage">
+      {b.device.kind === 'window' ? (
+        <div class="win">
+          <div class="win__bar" aria-hidden="true">
+            <span class="win__dots"><i></i><i></i><i></i></span>
+            <span class="win__url">{b.device.url}</span>
+          </div>
+          <Image class="win__shot" src={b.image} alt={b.imageAlt} widths={[340, 680]} sizes="300px" loading="lazy" draggable="false" />
+        </div>
+      ) : (
+        <>
+          <div class="pixel">
+            <Image class="pixel__shot" src={b.image} alt={b.imageAlt} widths={[240, 480]} sizes="128px" loading="lazy" draggable="false" />
+          </div>
+          <div class="insight" aria-hidden="true">
+            <span class="insight__k"><b>✦</b>AI insight</span>
+            <span class="insight__t">{b.device.insight.lead} <em>{b.device.insight.accent}</em></span>
+          </div>
+        </>
+      )}
     </div>
     <h3 class="build__title">{b.title}</h3>
     <p class="build__desc">{b.description}</p>
-    <span class="build__live"><span class="build__dot" aria-hidden="true"></span>Live</span>
+    <span class="build__try">Try the app <span class="build__try-chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
   </a>
 ) : (
-  <div class={`build build--${b.color} build--process`} data-motion="build-card">
+  <div class="build build--process" data-motion="build-card">
     <div class="build__flow" aria-hidden="true">
       <ol class="flow">
         {b.steps.map((s, i) => {
@@ -53,29 +71,112 @@ const { build: b } = Astro.props;
 )}
 
 <style>
+  @property --ray-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes build-ray { to { --ray-angle: 360deg; } }
   .build {
+    position: relative;
     display: flex; flex-direction: column; gap: var(--s-1);
     width: 340px; height: 100%; padding: var(--s-2);
     border-radius: var(--radius-card);
+    background: var(--build-card); border: 1px solid var(--line);
     color: var(--ink);
   }
-  .build--sage { background: var(--build-sage); }
-  .build--plum { background: var(--build-plum); }
-  .build--orange { background: var(--build-orange); }
-  .build--ink { background: var(--build-ink); }
-  .build:hover { box-shadow: 0 8px 24px var(--shot-shadow); }
   .build:focus-visible { outline-color: var(--ink); }
-  .build__screen { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; border: 1px solid var(--line); box-shadow: 0 2px 8px var(--shot-shadow); margin-bottom: var(--s-1); }
-  .build__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .build__title { font-size: 20px; font-weight: 500; }
   .build__desc { font-size: 15px; line-height: 1.4; }
-  .build__live { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.04em; }
-  .build__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #E5383B; flex: none; }
-  .build__dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    .build__dot::after { animation: live-ping 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
+
+  /* Hover: a light ray runs round the border in the product's colour. A conic gradient, masked to a ring. */
+  .build--app::before {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--ray-angle), transparent 0 62%, var(--ray) 80%, transparent 96%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity 350ms;
   }
-  @keyframes live-ping { 0% { transform: scale(1); opacity: .6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+  .build--app:hover::before, .build--app:focus-visible::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .build--app:hover::before, .build--app:focus-visible::before { animation: build-ray 2.6s linear infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .build--app::before { background: var(--ray); }
+  }
+
+  /* The stage: product colour sits only here, chosen to contrast with the product. */
+  .build__stage { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: var(--s-1); }
+  .build--stage-sage .build__stage { background: var(--stage-sage); }
+  .build--stage-apricot .build__stage { background: var(--stage-apricot); }
+  .build--stage-lemongrass .build__stage { background: var(--stage-lemongrass); }
+
+  /* Desktop apps: macOS-style window. The chrome stays quiet so the product leads. */
+  .win {
+    position: absolute; inset: 12px 12px -8px; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 10px; background: var(--surface); box-shadow: 0 10px 26px rgba(27, 27, 26, 0.16);
+    transition: transform 450ms cubic-bezier(.2, .7, .3, 1);
+  }
+  .win__bar { flex: none; display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 8px; background: #F3F2EE; border-bottom: 1px solid #E6E4DE; }
+  .win__dots { display: flex; gap: 4px; }
+  .win__dots i { width: 6px; height: 6px; border-radius: 50%; opacity: .7; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12); }
+  .win__dots i:nth-child(1) { background: #FF5F57; }
+  .win__dots i:nth-child(2) { background: #FEBC2E; }
+  .win__dots i:nth-child(3) { background: #28C840; }
+  .win__url {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; height: 13px; padding: 0 7px;
+    border-radius: 7px; background: rgba(255, 255, 255, .6);
+    font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .01em; color: #A29E95;
+  }
+  .win__url::before { content: ''; width: 4px; height: 5px; border: 1px solid #BDB9B0; border-bottom-width: 1.5px; border-radius: 1px; opacity: .8; }
+  .win :global(.win__shot) { flex: 1; width: 100%; min-height: 0; object-fit: cover; object-position: top; }
+
+  /* Mobile apps: the WiseWay Pixel 10 frame, scaled from 290px, with a Frost rim around a thin black bezel. */
+  .pixel {
+    --w: 128px; --k: calc(var(--w) / 290);
+    position: absolute; left: 90px; top: 14px; width: var(--w); aspect-ratio: 72 / 152.8;
+    padding: calc(4.5 * var(--k)); border: calc(6 * var(--k)) solid transparent; border-radius: calc(44 * var(--k));
+    background:
+      linear-gradient(#0A0A0A, #0A0A0A) padding-box,
+      linear-gradient(135deg, #EEF1F9 0%, #C9D0E6 24%, #E3E8F5 46%, #B3BCD8 72%, var(--pixel-frost) 100%) border-box;
+    box-shadow: 0 14px 30px rgba(40, 30, 60, .22), 0 2px 4px rgba(0, 0, 0, .10);
+    transition: transform 450ms cubic-bezier(.2, .7, .3, 1);
+  }
+  .pixel :global(.pixel__shot) { display: block; width: 100%; height: 100%; border-radius: calc(34 * var(--k)); object-fit: cover; object-position: top; }
+  .pixel::after {
+    content: ''; position: absolute; z-index: 1; top: calc(16 * var(--k)); left: 50%; translate: -50% 0;
+    width: calc(11 * var(--k)); height: calc(11 * var(--k)); border-radius: 50%; background: #0B0B0B;
+  }
+  .pixel::before {
+    content: ''; position: absolute; right: calc(-8.5 * var(--k)); top: 21%; width: calc(2.5 * var(--k)); height: 23%; border-radius: 0 2px 2px 0;
+    background: linear-gradient(to bottom, #B3BCD8 0 28%, transparent 28% 40%, #B3BCD8 40% 100%);
+  }
+  .insight {
+    position: absolute; left: 176px; top: 118px; width: 130px; display: grid; gap: 4px; padding: 7px 9px;
+    border-radius: 10px; background: var(--surface); box-shadow: 0 14px 32px rgba(40, 30, 60, .24);
+    transition: transform 450ms cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .insight__k { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .05em; text-transform: uppercase; color: #0E7A56; }
+  .insight__k b { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 4px; background: rgba(34, 195, 142, .16); font-size: 7px; }
+  .insight__t { font-size: 11px; font-weight: 600; }
+  .insight__t em { font-style: normal; color: #C2410C; }
+  .build--app:hover .win, .build--app:hover .pixel { transform: translateY(-4px); }
+  .build--app:hover .insight { transform: translate(3px, -6px) scale(1.06); }
+
+  /* Try the app: outline at rest, solid ink when the card is hovered or focused. */
+  .build__try {
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: auto;
+    padding: 6px 6px 6px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius-pill);
+    font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.04em; text-transform: uppercase;
+    transition: background 250ms, color 250ms;
+  }
+  .build__try-chip {
+    display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); color: var(--surface);
+    transition: transform 300ms, background 250ms, color 250ms;
+  }
+  .build--app:hover .build__try, .build--app:focus-visible .build__try { background: var(--ink); color: var(--surface); }
+  .build--app:hover .build__try-chip, .build--app:focus-visible .build__try-chip { background: var(--surface); color: var(--ink); transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .win, .pixel, .insight, .build__try-chip { transition: none; }
+    .build--app:hover .win, .build--app:hover .pixel, .build--app:hover .insight, .build--app:hover .build__try-chip { transform: none; }
+  }
 
   /* How I build: a tool pipeline in the screenshot slot, so it keeps the other cards' rhythm without faking a product. */
   .build__flow {
