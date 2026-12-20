@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import ContactCta from '../components/ContactCta.astro';
 import { ABOUT } from '../data/about';
 import { SITE } from '../data/site';
-import profile from '../assets/about/profile.png';
+import profile from '../assets/about/profile.jpg';
 
 const { principles, tools } = ABOUT;
 ---
@@ -13,8 +13,8 @@ const { principles, tools } = ABOUT;
     <div class="intro__photo" data-about="photo">
       <div class="intro__tile">
         <Image
-          src={profile} alt={ABOUT.photoAlt} width={768} height={1344}
-          widths={[384, 576, 768]} sizes="(min-width: 1024px) 460px, (min-width: 640px) 420px, 100vw"
+          src={profile} alt={ABOUT.photoAlt} width={1149} height={1533}
+          widths={[384, 576, 768, 920, 1149]} sizes="(min-width: 1024px) 460px, (min-width: 640px) 420px, 100vw"
           loading="eager" fetchpriority="high" class="intro__img"
         />
       </div>
