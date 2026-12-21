@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const SITE = 'https://purnet-ux.vercel.app';
-const PAGES = ['/', '/about', '/contact', '/work/auto-qa', '/work/employee-experience', '/work/wiseway'];
+const PAGES = ['/', '/about', '/contact', '/work/auto-qa', '/work/employee-experience', '/work/wiseway', '/work/hospital-booking'];
 
 test.describe('SEO basics', () => {
   test.beforeEach(({}, info) => { test.skip(info.project.name !== 'desktop'); }); // static files: one project is enough

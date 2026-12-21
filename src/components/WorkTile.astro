@@ -5,7 +5,7 @@ import type { Project } from '../data/projects';
 interface Props { project: Project; eager?: boolean }
 const { project: p, eager = false } = Astro.props;
 const m = p.metric;
-// Tiles without an href (e.g. tile 04, "coming soon") render as a plain div: no link, no arrow.
+// Tiles without an href (a "coming soon" project) render as a plain div: no link, no arrow.
 const Wrapper = p.href ? 'a' : 'div';
 ---
 <article class={`tile tile--${p.tile}`} data-motion="tile">

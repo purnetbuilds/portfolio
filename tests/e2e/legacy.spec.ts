@@ -9,7 +9,7 @@ const LEGACY_PAGES = [
 
 // The legacy /work/*.html files are gone: the Astro case studies serve these paths now.
 // The .html → clean redirect is a Vercel feature, checked on the deployment by scripts/check-urls.sh.
-const CASE_PAGES = ['/work/auto-qa', '/work/employee-experience', '/work/wiseway'];
+const CASE_PAGES = ['/work/auto-qa', '/work/employee-experience', '/work/wiseway', '/work/hospital-booking'];
 
 for (const path of LEGACY_PAGES) {
   test(`legacy page ${path} returns 200`, async ({ request }) => {

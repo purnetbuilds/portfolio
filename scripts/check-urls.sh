@@ -30,6 +30,7 @@ for p in / \
   /work/auto-qa /work/auto-qa/ \
   /work/employee-experience /work/employee-experience/ \
   /work/wiseway /work/wiseway/ \
+  /work/hospital-booking /work/hospital-booking/ \
   /build-lab/calora /build-lab/calora.html /build-lab/pca /build-lab/pca.html /build-lab/spendsmart /build-lab/spendsmart.html \
   /contact /about \
   /assets/Purnet_UX_resume.pdf; do

@@ -7,7 +7,7 @@ const projects: { title: string; href?: string; metric?: string }[] = [
   { title: 'Auto QA', href: '/work/auto-qa', metric: '100% WORKFLOW ADOPTION' },
   { title: 'Employee Experience', href: '/work/employee-experience', metric: '~25% EMPLOYEE ADOPTION' },
   { title: 'WiseWay', href: '/work/wiseway', metric: 'ACADEMIC CASE STUDY' },
-  { title: 'Website Redesign', metric: 'LEGACY → ACCESSIBLE' },
+  { title: 'Hospital Booking', href: '/work/hospital-booking', metric: 'SELF-INITIATED CONCEPT' },
 ];
 
 const apps = [
@@ -44,7 +44,7 @@ test.describe('without JavaScript', () => {
 });
 
 test.describe('work grid', () => {
-  test('renders four tiles; the first three link, tile 04 is coming soon', async ({ page }) => {
+  test('renders four tiles, each linking to its case study', async ({ page }) => {
     await page.goto('/');
     const tiles = page.locator('[data-motion="tile"]');
     await expect(tiles).toHaveCount(4);
@@ -64,7 +64,6 @@ test.describe('work grid', () => {
         await expect(tile.locator('[data-motion="tile-metric"]')).toHaveCount(0);
       }
     }
-    await expect(tiles.nth(3)).toContainText('Case study coming soon');
   });
 
   test('clicking a tile opens its case study', async ({ page }) => {

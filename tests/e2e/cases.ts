@@ -18,6 +18,8 @@ export interface CaseFixture {
   calloutPos: { x: number; y: number }[];
   /** Decision visuals are portrait phone screens. */
   portrait: boolean;
+  /** Decisions, counted from 1, that show a video instead of a screenshot. */
+  videos?: number[];
   /** Number of "Read the reasoning" folds. */
   folds: number;
 }
@@ -78,10 +80,32 @@ export const CASES: CaseFixture[] = [
       'Outcome',
     ],
     outcomes: [{ big: 'Validated 3-step booking flow in usability testing' }, { big: '100%', value: 100 }, { big: 'End-to-end dual-sided prototype' }],
+    next: { href: '/work/hospital-booking', title: 'Hospital Booking' },
+    callouts: [],
+    calloutPos: [],
+    portrait: true,
+    folds: 0,
+  },
+  {
+    slug: 'hospital-booking',
+    title: 'Hospital Booking',
+    answer: 'Redesigned how patients book a hospital appointment: three short steps, two details to fill in, and a pass that tells them when to arrive.',
+    chips: ['UX Designer', 'Self-initiated concept'],
+    index: [
+      'Summary',
+      'Problem',
+      'Start with the doctor, not the form',
+      'Give an arrival time, not a vague slot',
+      'Turn the confirmation into a pass',
+      'Let people choose their text size',
+      'Outcome',
+    ],
+    outcomes: [{ big: '~17 → 2', value: 2 }, { big: '3', value: 3 }, { big: 'A working prototype' }],
     next: { href: '/work/auto-qa', title: 'Auto QA' },
     callouts: [],
     calloutPos: [],
     portrait: true,
+    videos: [1],
     folds: 0,
   },
 ];

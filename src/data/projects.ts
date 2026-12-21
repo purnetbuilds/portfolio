@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import autoQa from '../assets/tiles/auto-qa.png';
 import employeeExperience from '../assets/tiles/employee-experience.png';
 import wiseway from '../assets/tiles/wiseway.png';
-import healthcare from '../assets/tiles/healthcare.png';
+import hospitalBooking from '../assets/tiles/hospital-booking.png';
 
 export type TileColor = 'butter' | 'peach' | 'blush' | 'sand';
 
@@ -72,14 +72,14 @@ export const projects: Project[] = [
     media: 'phone',
   },
   {
-    id: 'healthcare',
+    id: 'hospital-booking',
     index: '04',
-    title: 'Website Redesign',
-    metric: { label: 'LEGACY → ACCESSIBLE' },
-    tags: ['Complex IA', 'Cross-Platform UX'],
-    note: 'Case study coming soon',
-    image: healthcare,
-    imageAlt: 'Redesigned hospital website homepage with appointment booking',
+    title: 'Hospital Booking',
+    metric: { label: 'SELF-INITIATED CONCEPT' },
+    tags: ['Healthcare', 'Accessibility', 'Working prototype'],
+    href: '/work/hospital-booking',
+    image: hospitalBooking,
+    imageAlt: 'Hospital homepage with appointment booking on a desktop, an iPad and a phone',
     tile: 'sand',
     media: 'screen',
   },

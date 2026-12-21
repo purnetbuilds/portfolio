@@ -9,7 +9,7 @@ describe('projects', () => {
       ['01', 'Auto QA'],
       ['02', 'Employee Experience'],
       ['03', 'WiseWay'],
-      ['04', 'Website Redesign'],
+      ['04', 'Hospital Booking'],
     ]);
   });
 
@@ -18,18 +18,17 @@ describe('projects', () => {
       '100% WORKFLOW ADOPTION',
       '~25% EMPLOYEE ADOPTION',
       'ACADEMIC CASE STUDY',
-      'LEGACY → ACCESSIBLE',
+      'SELF-INITIATED CONCEPT',
     ]);
   });
 
-  it('links to the case-study pages; tile 04 is coming soon with no link', () => {
+  it('links to the case-study pages', () => {
     expect(projects.map((p) => p.href)).toEqual([
       '/work/auto-qa',
       '/work/employee-experience',
       '/work/wiseway',
-      undefined,
+      '/work/hospital-booking',
     ]);
-    expect(projects[3].note).toBe('Case study coming soon');
   });
 
   it('has spec tags and tile colors', () => {
@@ -37,7 +36,7 @@ describe('projects', () => {
       ['Enterprise SaaS', 'Human-in-the-loop'],
       ['Autonomous Workflows', 'LLM Architecture', 'Multi-persona'],
       ['Mobile UX', 'Senior-focused', 'Cognitive ease'],
-      ['Complex IA', 'Cross-Platform UX'],
+      ['Healthcare', 'Accessibility', 'Working prototype'],
     ]);
     expect(projects.map((p) => p.tile)).toEqual(['butter', 'peach', 'blush', 'sand']);
   });

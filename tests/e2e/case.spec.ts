@@ -137,6 +137,16 @@ for (const c of CASES) {
       for (let i = 1; i <= count; i++) {
         const visuals = page.locator(`#decision-${i} [data-motion="case-visual"]`);
         await expect(visuals).toHaveCount(1);
+        if (c.videos?.includes(i)) {
+          const video = visuals.locator('video');
+          await expect(video).toHaveAttribute('aria-label', /.{10,}/);
+          await expect(video).toHaveAttribute('width', /\d+/);
+          await expect(video).toHaveAttribute('height', /\d+/);
+          const src = (await video.getAttribute('src'))!;
+          expect((await page.request.get(src)).headers()['content-type']).toBe('video/mp4');
+          expect((await page.request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+          continue;
+        }
         const img = visuals.locator('img');
         await expect(img).toHaveAttribute('alt', /.{10,}/);
         await expect(img).toHaveAttribute('width', /\d+/);

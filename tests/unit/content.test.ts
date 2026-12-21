@@ -46,8 +46,8 @@ const sectionsOf = (title: string) =>
 const under = (section: string, name: string) => section.split(new RegExp(`^### ${escapeRe(name)}$`, 'm'))[1]?.split(/^### /m)[0] ?? '';
 
 describe('content files', () => {
-  it('are the three case studies', () => {
-    expect(files).toEqual(['auto-qa.md', 'employee-experience.md', 'wiseway.md']);
+  it('are the four case studies', () => {
+    expect(files).toEqual(['auto-qa.md', 'employee-experience.md', 'hospital-booking.md', 'wiseway.md']);
   });
 
   it.each(files)('%s passes the schema', (file) => {
@@ -94,7 +94,8 @@ describe('content files', () => {
 });
 
 describe('copy fidelity (verbatim from docs/copy/2026-11-27-case-study-copy.md)', () => {
-  for (const e of entries) {
+  // Hospital Booking was written after that doc, so it is not in it.
+  for (const e of entries.filter((x) => x.data.slug !== 'hospital-booking')) {
     const d = e.data;
     describe(d.slug, () => {
       const [tab1, tab2] = ['tab 1', 'tab 2'].map((_, i) => sectionsOf(d.title).filter((x) => x.tab === i + 1));
