@@ -100,7 +100,7 @@ export const CASES: CaseFixture[] = [
       'Let people choose their text size',
       'Outcome',
     ],
-    outcomes: [{ big: '~17 → 2', value: 2 }, { big: '3', value: 3 }, { big: 'A working prototype' }],
+    outcomes: [{ big: '2', value: 2 }, { big: '3', value: 3 }, { big: 'A working prototype' }],
     next: { href: '/work/auto-qa', title: 'Auto QA' },
     callouts: [],
     calloutPos: [],

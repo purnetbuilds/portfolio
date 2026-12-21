@@ -13,7 +13,7 @@ hero:
   imageAlt: "The same hospital homepage on a desktop, an iPad and a phone, each asking Who do you need to see?"
   video: null
 summary:
-  problem: "The hospital's online booking form asked for about 17 details on its first screen, before a patient could choose a doctor or a time."
+  problem: "The hospital's online booking form asked for a long list of personal details on its first screen, before a patient could choose a doctor or a time."
   did: "Designed a three-step booking flow, a set of reusable cards, chips and buttons, and a working prototype that covers changes, cancellations and a doctor being away."
   result: "In the prototype, a patient can choose a doctor, a day and an arrival time, and book with only a name and a mobile number."
 problem:
@@ -55,7 +55,7 @@ decisions:
       src: "../../assets/work/hospital-booking/text-size.png"
       alt: "Homepage in extra large text with the text size menu open, offering Standard, Large and Extra large"
 outcome:
-  - { prefix: "~17 → ", value: 2, label: "details asked before booking", meaning: "The old form's first screen asked for about 17. Here it is the patient's name and a mobile number, plus your own name if you book for someone else." }
+  - { value: 2, label: "details to fill in", meaning: "Only the patient's name and a mobile number, plus your own name if you book for someone else." }
   - { value: 3, label: "text sizes on every screen", meaning: "Every screen works at Standard, Large and Extra large, on phones as narrow as 320px." }
   - { label: "A working prototype", meaning: "Booking, changing, cancelling and a doctor being away all work, and every screen passes automated accessibility checks." }
 ---
