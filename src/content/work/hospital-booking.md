@@ -41,7 +41,7 @@ decisions:
   - label: "Turn the confirmation into a pass"
     claim: "Turn the confirmation into a pass"
     body:
-      - "It puts the arrival time, queue number, room and what to bring in one place. If the doctor is away, the patient gets a new time to accept. The stepped edge is inspired by Manipuri textiles."
+      - "It puts the arrival time, queue number, room and what to bring in one place. If the doctor is away, the patient gets a new time to accept."
     visual:
       type: screen
       src: "../../assets/work/hospital-booking/pass.png"
@@ -53,7 +53,7 @@ decisions:
     visual:
       type: screen
       src: "../../assets/work/hospital-booking/text-size.png"
-      alt: "Homepage in extra large text with the text size menu open, offering Standard, Large and Extra large"
+      alt: "Homepage in large text with the text size menu open, offering Standard, Large and Extra large"
 outcome:
   - { value: 2, label: "details to fill in", meaning: "Only the patient's name and a mobile number, plus your own name if you book for someone else." }
   - { value: 3, label: "text sizes on every screen", meaning: "Every screen works at Standard, Large and Extra large, on phones as narrow as 320px." }
