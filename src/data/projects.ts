@@ -79,7 +79,7 @@ export const projects: Project[] = [
     tags: ['Healthcare', 'Accessibility', 'Working prototype'],
     href: '/work/hospital-booking',
     image: hospitalBooking,
-    imageAlt: 'Hospital homepage with appointment booking on a desktop, an iPad and a phone',
+    imageAlt: 'Hospital homepage on a desktop, asking Who do you need to see?',
     tile: 'sand',
     media: 'screen',
   },

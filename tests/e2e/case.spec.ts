@@ -32,6 +32,14 @@ for (const c of CASES) {
       const hero = page.locator('[data-motion="case-hero"]');
       await expect(hero.locator('.case-hero__answer')).toHaveText(c.answer);
       await expect(hero.locator('.case-hero__chips li')).toHaveText(c.chips);
+      if (c.heroVideo) {
+        const video = hero.locator('[data-motion="case-hero-media"] video');
+        await expect(video).toBeVisible();
+        await expect(video).toHaveAttribute('aria-label', /.{10,}/);
+        expect((await page.request.get((await video.getAttribute('src'))!)).headers()['content-type']).toBe('video/mp4');
+        expect((await page.request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+        return;
+      }
       const img = hero.locator('[data-motion="case-hero-media"] img');
       await expect(img).toBeVisible();
       await expect(img).toHaveAttribute('alt', /.{10,}/);

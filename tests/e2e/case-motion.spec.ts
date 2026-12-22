@@ -22,6 +22,7 @@ test.describe('case hero motion', () => {
 
   for (const c of CASES) {
     test(`${c.slug}: the hero screenshot pans slowly`, async ({ page }) => {
+      test.skip(!!c.heroVideo, 'The hero is a video, with no pan');
       await page.goto(`/work/${c.slug}`);
       await motionReady(page);
       const sel = '[data-motion="case-hero-pan"] img';
@@ -190,7 +191,7 @@ test.describe('case study with reduced motion', () => {
       await motionReady(page);
       await page.waitForTimeout(800);
       expect(await activeTweens(page)).toBe(0);
-      expect(await gsapProp(page, '[data-motion="case-hero-pan"] img', 'y')).toBe(0);
+      if (!c.heroVideo) expect(await gsapProp(page, '[data-motion="case-hero-pan"] img', 'y')).toBe(0);
     });
   }
 
