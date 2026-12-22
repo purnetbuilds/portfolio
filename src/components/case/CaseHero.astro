@@ -138,6 +138,8 @@ const poster = video ? await getImage({ src: image, width: 1600 }) : undefined;
     width: 3px; height: 23%; border-radius: 0 2px 2px 0;
     background: linear-gradient(to bottom, var(--ink) 0 28%, transparent 28% 40%, var(--ink) 40% 100%);
   }
+  /* A hero video carries its own device frame on the section's colour: no window, shadow or corners around it. */
+  .case-hero__media:has(.case-hero__video) { box-shadow: none; border-radius: 0; background: none; }
   .case-hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
   @media (max-width: 1023px) { .case-hero__grid { gap: var(--s-4); } }
   @media (max-width: 639px) {
