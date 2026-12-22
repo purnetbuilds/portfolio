@@ -80,6 +80,8 @@ export function workSchema<I extends z.ZodType>(image: () => I) {
       problem: z.object({ body: z.array(text).min(1).max(3), visual: visual.nullish() }).strict(),
       decisions: z.array(decision).min(3).max(4),
       outcome: z.array(outcome).length(3),
+      // A live build to try, linked once at the end of the story.
+      tryIt: z.object({ href: z.string().url(), label: text }).strict().optional(),
     })
     .strict();
 }

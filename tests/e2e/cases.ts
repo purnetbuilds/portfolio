@@ -22,6 +22,8 @@ export interface CaseFixture {
   videos?: number[];
   /** Number of "Read the reasoning" folds. */
   folds: number;
+  /** The link to a live build at the end of the outcome, if the case has one. */
+  tryIt?: { href: string; label: string };
 }
 
 export const CASES: CaseFixture[] = [
@@ -107,5 +109,6 @@ export const CASES: CaseFixture[] = [
     portrait: true,
     videos: [1],
     folds: 0,
+    tryIt: { href: 'https://shija-booking-prototype.vercel.app', label: 'Try the live prototype' },
   },
 ];

@@ -25,7 +25,8 @@ const widths = (img: ImageMetadata) => {
 };
 const sizes = (img: ImageMetadata) => (isPortrait(img) ? '290px' : '(min-width: 1024px) 816px, 92vw');
 const callouts = v.type === 'screen' && v.callouts?.length ? v.callouts : undefined;
-const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, width: Math.min(1600, v.src.width) }) : undefined;
+// A portrait poster is a phone screen: it plays inside the same phone frame as the still screens.
+const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, width: Math.min(isPortrait(v.src) ? 780 : 1600, v.src.width) }) : undefined;
 ---
 <figure class={`visual visual--${v.type} visual--${tile}`} data-motion="case-visual">
   {v.type === 'beforeAfter' && v.before ? (
@@ -37,6 +38,24 @@ const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, wid
       <div class="visual__half">
         <p class="label visual__tag">After</p>
         <Image src={v.src} alt={v.alt} widths={widths(v.src)} sizes="(min-width: 1024px) 400px, 92vw" loading="lazy" />
+      </div>
+    </div>
+  ) : poster && v.video && isPortrait(v.src) ? (
+    <div class="visual__frame visual__frame--phone">
+      <div class="visual__shot">
+        <video
+          class="visual__phone-video"
+          data-motion="case-video"
+          src={v.video}
+          poster={poster.src}
+          width={v.src.width}
+          height={v.src.height}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={v.alt}
+        ></video>
       </div>
     </div>
   ) : poster && v.video ? (
@@ -89,7 +108,9 @@ const poster = v.type === 'motion' && v.video ? await getImage({ src: v.src, wid
     background: var(--ink);
     box-shadow: 0 12px 32px var(--shot-shadow), inset 0 0 0 1.5px #3A3935;
   }
-  .visual__frame--phone .visual__shot :global(img) { border-radius: 35px; border-radius: min(35px, 12.069cqw); }
+  .visual__frame--phone .visual__shot :global(img),
+  .visual__phone-video { border-radius: 35px; border-radius: min(35px, 12.069cqw); }
+  .visual__phone-video { display: block; width: 100%; height: auto; }
   .visual__frame--phone .visual__shot::after {
     content: ''; position: absolute; z-index: 1; left: 50%; translate: -50% 0;
     top: 21px; width: 11px; height: 11px; /* fallback without cqw */

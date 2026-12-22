@@ -145,6 +145,8 @@ for (const c of CASES) {
           const src = (await video.getAttribute('src'))!;
           expect((await page.request.get(src)).headers()['content-type']).toBe('video/mp4');
           expect((await page.request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+          // A phone-screen video sits in the same phone frame as the still screens.
+          await expect(visuals.locator('.visual__frame--phone video')).toHaveCount(c.portrait ? 1 : 0);
           continue;
         }
         const img = visuals.locator('img');
@@ -155,6 +157,20 @@ for (const c of CASES) {
         await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
         await expect(visuals.locator('.visual__frame--phone')).toHaveCount(c.portrait ? 1 : 0);
       }
+    });
+
+    test('links to a live build only at the end of the outcome, in a new tab', async ({ page }) => {
+      await page.goto(`/work/${c.slug}`);
+      const link = page.locator('.case-try__link');
+      if (!c.tryIt) {
+        await expect(link).toHaveCount(0);
+        return;
+      }
+      await expect(page.locator('#outcome .case-try__link')).toHaveCount(1);
+      await expect(link).toHaveAttribute('href', c.tryIt.href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+      await expect(link).toHaveAccessibleName(`${c.tryIt.label} (opens in a new tab)`);
     });
 
     test('callouts are numbered dots on the screenshot with a matching legend', async ({ page }) => {

@@ -64,6 +64,14 @@ const index = sectionIndex(d.decisions.map((x) => x.label));
       ))}
       <CaseSection id="outcome" heading="Outcome">
         <OutcomeStats items={d.outcome} tile={d.tile} />
+        {d.tryIt && (
+          <p class="case-try">
+            <a class="case-try__link" href={d.tryIt.href} target="_blank" rel="noopener">
+              <span>{d.tryIt.label}</span><span class="visually-hidden"> (opens in a new tab)</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg>
+            </a>
+          </p>
+        )}
       </CaseSection>
     </div>
   </div>
@@ -71,6 +79,15 @@ const index = sectionIndex(d.decisions.map((x) => x.label));
 </Base>
 
 <style>
+  .case-try { margin-top: var(--s-4); }
+  .case-try__link {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 22px;
+    font-size: 17px; font-weight: 500; line-height: 1.2;
+    border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .case-try__link:hover { background: var(--ink); color: var(--bg); }
+  .case-try__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .case-body {
     display: grid; grid-template-columns: 200px minmax(0, 1fr);
     gap: var(--s-8); padding-block: var(--s-10) 0;

@@ -58,4 +58,7 @@ outcome:
   - { value: 2, label: "details to fill in", meaning: "Only the patient's name and a mobile number, plus your own name if you book for someone else." }
   - { value: 3, label: "text sizes on every screen", meaning: "Every screen works at Standard, Large and Extra large, on phones as narrow as 320px." }
   - { label: "A working prototype", meaning: "Booking, changing, cancelling and a doctor being away all work, and every screen passes automated accessibility checks." }
+tryIt:
+  href: "https://shija-booking-prototype.vercel.app"
+  label: "Try the live prototype"
 ---
