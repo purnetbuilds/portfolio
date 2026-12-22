@@ -10,7 +10,7 @@ scope: ["Mobile UX", "Accessibility", "Working prototype"]
 overview: "A concept for Shija Hospitals, a hospital in Imphal, Manipur. I redesigned booking from the homepage to the confirmation as a working prototype, for patients and for the relatives who often book for them."
 hero:
   image: "../../assets/work/hospital-booking/hero-poster.png"
-  imageAlt: "The hospital homepage in one device that changes from a desktop to an iPad to a phone, its layout rearranging to fit each screen"
+  imageAlt: "A family at home using the booking: a daughter on the homepage at her desktop, a son choosing a doctor on an iPad, and a grandmother looking at her booked pass on her phone"
   video: "/video/hospital-booking/hero.mp4"
 summary:
   problem: "The hospital's online booking form asked for a long list of personal details on its first screen, before a patient could choose a doctor or a time."
