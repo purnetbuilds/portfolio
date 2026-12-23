@@ -4,7 +4,7 @@ import pca from '../assets/builds/pca.png';
 import spendsmart from '../assets/builds/spendsmart-home.png';
 
 /** Colour of the stage behind the device: contrasts with the product, never matches it. */
-export type BuildStage = 'sage' | 'apricot' | 'lemongrass' | 'lilac';
+export type BuildStage = 'powder' | 'apricot' | 'lemongrass' | 'lilac';
 
 export interface BuildApp {
   kind: 'app';
@@ -48,7 +48,7 @@ export const builds: Build[] = [
     image: calora,
     video: '/video/builds/calora.webm',
     imageAlt: 'Calora home screen: an open tin of raspberry heart cookies, with more cookies flying out',
-    stage: 'sage',
+    stage: 'powder',
     ray: '#E0447A',
     device: { kind: 'window', url: 'calora-ten.vercel.app' },
   },

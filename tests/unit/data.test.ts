@@ -66,7 +66,7 @@ describe('builds', () => {
       '/build-lab/pca.html',
       '/build-lab/spendsmart.html',
     ]);
-    expect(apps.map((b) => b.stage)).toEqual(['sage', 'apricot', 'lemongrass']);
+    expect(apps.map((b) => b.stage)).toEqual(['powder', 'apricot', 'lemongrass']);
   });
 
   it('links How I build to the About page Tools section, with the four tools', () => {

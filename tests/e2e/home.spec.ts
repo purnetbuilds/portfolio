@@ -119,8 +119,8 @@ test.describe('between the builds', () => {
       await expect(cards.nth(i)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(cards.nth(i).locator('.build__title')).toHaveCSS('color', 'rgb(27, 27, 26)');
     }
-    // sage, apricot, lemongrass: chosen to contrast with each product, not match it
-    const stages = ['rgb(221, 227, 213)', 'rgb(246, 223, 200)', 'rgb(227, 239, 178)'];
+    // powder blue, apricot, lemongrass: chosen to contrast with each product, not match it
+    const stages = ['rgb(207, 226, 241)', 'rgb(246, 223, 200)', 'rgb(227, 239, 178)'];
     for (const [i, bg] of stages.entries()) {
       await expect(cards.nth(i).locator('.build__stage')).toHaveCSS('background-color', bg);
     }

@@ -18,7 +18,7 @@ function contrast(a: string, b: string): number {
 
 describe('tokens', () => {
   it('defines every spec color', () => {
-    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-card', 'stage-sage', 'stage-apricot', 'stage-lemongrass', 'stage-lilac', 'pixel-frost']) {
+    for (const name of ['bg', 'ink', 'ink-muted', 'line', 'accent', 'tile-butter', 'tile-peach', 'tile-blush', 'tile-sand', 'build-card', 'stage-powder', 'stage-apricot', 'stage-lemongrass', 'stage-lilac', 'pixel-frost']) {
       expect(tokens[name], name).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
   });
@@ -45,7 +45,7 @@ describe('tokens', () => {
 
   it('uses the approved build stage colours (contrast with each product, never match it)', () => {
     expect(tokens['build-card']).toBe('#FFFFFF');
-    expect(tokens['stage-sage']).toBe('#DDE3D5');
+    expect(tokens['stage-powder']).toBe('#CFE2F1');
     expect(tokens['stage-apricot']).toBe('#F6DFC8');
     expect(tokens['stage-lemongrass']).toBe('#E3EFB2');
     expect(tokens['pixel-frost']).toBe('#D4DAED');
