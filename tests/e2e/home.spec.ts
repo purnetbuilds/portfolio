@@ -11,7 +11,7 @@ const projects: { title: string; href?: string; metric?: string }[] = [
 ];
 
 const apps = [
-  { title: 'Calora', href: '/build-lab/calora.html' },
+  { title: 'Calora', href: 'https://calora-ten.vercel.app/' },
   { title: 'Post Call Analysis', href: '/build-lab/pca.html' },
   { title: 'SpendSmart', href: '/build-lab/spendsmart.html' },
 ];

@@ -59,10 +59,10 @@ describe('builds', () => {
     }
   });
 
-  it('links each app to its legacy Build Lab page', () => {
+  it('opens Calora directly and the other apps in their Build Lab page', () => {
     const apps = builds.filter((b) => b.kind === 'app');
     expect(apps.map((b) => b.href)).toEqual([
-      '/build-lab/calora.html',
+      'https://calora-ten.vercel.app/',
       '/build-lab/pca.html',
       '/build-lab/spendsmart.html',
     ]);

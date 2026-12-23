@@ -44,7 +44,7 @@ export const builds: Build[] = [
     id: 'calora',
     title: 'Calora',
     description: 'Cookie tins for every diet. Scroll to open one.',
-    href: '/build-lab/calora.html',
+    href: 'https://calora-ten.vercel.app/',
     image: calora,
     video: '/video/builds/calora.webm',
     imageAlt: 'Calora home screen: an open tin of raspberry heart cookies, with more cookies flying out',
