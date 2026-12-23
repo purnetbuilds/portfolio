@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 const LEGACY_PAGES = [
-  '/build-lab/pca.html',
-  '/build-lab/spendsmart.html',
   '/404.html',
 ];
 
@@ -35,30 +33,21 @@ test('/contact is the Astro page', async ({ request }) => {
   expect(await res.text()).toContain('Send me a');
 });
 
-for (const app of ['pca', 'spendsmart']) {
-  test(`build-lab/${app} back link goes to /#builds`, async ({ page }) => {
-    // These legacy pages embed live external demos; the back link only needs the HTML, not every iframe load.
-    await page.goto(`/build-lab/${app}.html`, { waitUntil: "domcontentloaded" });
-    const back = page.locator('a.nav-back');
-    await expect(back).toHaveAttribute('href', '/#builds');
-    await expect(back).toHaveAttribute('aria-label', "Back to Purnet's portfolio");
-    await expect(back).toHaveText('Back');
-  });
-}
-
 test('CV PDF is served', async ({ request }) => {
   const res = await request.get('/assets/Purnet_UX_resume.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
 });
 
-test('old Calora page forwards to the live site', async ({ request }) => {
-  for (const path of ['/build-lab/calora.html', '/build-lab/calora']) {
-    const res = await request.get(path, { maxRedirects: 0 });
-    test.skip(res.status() === 404, 'vercel.json redirects not served by the local preview');
-    expect(res.status(), path).toBeGreaterThanOrEqual(300);
-    expect(res.headers()['location'], path).toContain('https://calora-ten.vercel.app');
-  }
+test('old Build Lab pages forward to the live apps', async ({ request }) => {
+  const apps = { calora: 'calora-ten', pca: 'pca-phi', spendsmart: 'spendsmart-pink' };
+  for (const [page, site] of Object.entries(apps))
+    for (const path of [`/build-lab/${page}.html`, `/build-lab/${page}`]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      test.skip(res.status() === 404, 'vercel.json redirects not served by the local preview');
+      expect(res.status(), path).toBeGreaterThanOrEqual(300);
+      expect(res.headers()['location'], path).toContain(`https://${site}.vercel.app`);
+    }
 });
 
 test('old CV URL redirects to the current CV', async ({ request }) => {

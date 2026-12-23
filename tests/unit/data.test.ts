@@ -59,12 +59,12 @@ describe('builds', () => {
     }
   });
 
-  it('opens Calora directly and the other apps in their Build Lab page', () => {
+  it('opens the live site of each app directly', () => {
     const apps = builds.filter((b) => b.kind === 'app');
     expect(apps.map((b) => b.href)).toEqual([
       'https://calora-ten.vercel.app/',
-      '/build-lab/pca.html',
-      '/build-lab/spendsmart.html',
+      'https://pca-phi.vercel.app/',
+      'https://spendsmart-pink.vercel.app/',
     ]);
     expect(apps.map((b) => b.stage)).toEqual(['powder', 'apricot', 'lemongrass']);
   });
