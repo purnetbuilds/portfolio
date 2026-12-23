@@ -43,7 +43,7 @@ export const builds: Build[] = [
     kind: 'app',
     id: 'calora',
     title: 'Calora',
-    description: 'Cookie tins for every diet. Scroll to open one.',
+    description: 'Cookie shop where every flavor opens like a tin.',
     href: 'https://calora-ten.vercel.app/',
     image: calora,
     video: '/video/builds/calora.webm',
